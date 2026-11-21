@@ -64,6 +64,37 @@ return [
             ]) : [],
         ],
 
+        /*
+        |--------------------------------------------------------------------------
+        | School Attendance System (read-only external source of truth)
+        |--------------------------------------------------------------------------
+        |
+        | E-Perpus never stores student identity as a primary record. Student
+        | identity is looked up against this connection. A dedicated read-only
+        | account must be used in every environment.
+        |
+        */
+        'absensi' => [
+            'driver' => env('DB_ABSENSI_DRIVER', 'mysql'),
+            'host' => env('DB_ABSENSI_HOST', '127.0.0.1'),
+            'port' => env('DB_ABSENSI_PORT', '3306'),
+            'database' => env('DB_ABSENSI_DATABASE', 'absensi'),
+            'username' => env('DB_ABSENSI_USERNAME', ''),
+            'password' => env('DB_ABSENSI_PASSWORD', ''),
+            'unix_socket' => env('DB_ABSENSI_SOCKET', ''),
+            'charset' => env('DB_ABSENSI_CHARSET', 'utf8mb4'),
+            'collation' => env('DB_ABSENSI_COLLATION', 'utf8mb4_unicode_ci'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                PDO::ATTR_TIMEOUT => (int) env('DB_ABSENSI_TIMEOUT', 3),
+                PDO::ATTR_PERSISTENT => false,
+                Mysql::ATTR_SSL_CA => env('DB_ABSENSI_SSL_CA'),
+            ]) : [],
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),
