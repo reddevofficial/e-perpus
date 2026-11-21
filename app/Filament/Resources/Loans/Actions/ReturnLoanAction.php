@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Filament\Resources\Loans\Actions;
+
+use App\Enums\BookCondition;
+use App\Enums\LoanStatus;
+use App\Exceptions\InvalidReturnException;
+use App\Models\Loan;
+use App\Services\Return\ReturnService;
+use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+
+/**
+ * Partial return wizard: every open copy can be ticked individually and given
+ * its own condition. Removed rows are simply not returned in this pass.
+ */
+class ReturnLoanAction
+{
+    public static function make(): Action
+    {
+        return Action::make('return')
+            ->label('Record return')
+            ->icon('heroicon-o-arrow-uturn-left')
+            ->color('primary')
+            ->visible(fn (Loan $record) => $record->status === LoanStatus::Active
+                && $record->openItems()->exists()
+                && Auth::user()?->can('return', $record))
+            ->modalHeading(fn (Loan $record) => 'Return copies for '.$record->loan_number)
+            ->modalDescription('Remove any copy that is not being returned yet. Partial returns keep the loan active.')
+            ->modalSubmitActionLabel('Record return')
+            ->schema([
+                Repeater::make('items')
+                    ->label('Copies being returned')
+                    ->schema([
+                        Hidden::make('loan_item_id'),
+                        TextInput::make('inventory_number')
+                            ->label('Inventory number')
+                            ->disabled()
+                            ->dehydrated(false),
+                        Select::make('condition')
+                            ->label('Condition on return')
+                            ->options(BookCondition::class)
+                            ->default(BookCondition::Good->value)
+                            ->required(),
+                    ])
+                    ->columns(2)
+                    ->default(fn (Loan $record) => $record->openItems()
+                        ->with('bookCopy')
+                        ->get()
+                        ->mapWithKeys(fn ($item) => [
+                            (string) Str::uuid() => [
+                                'loan_item_id' => $item->getKey(),
+                                'inventory_number' => $item->bookCopy?->inventory_number,
+                                'condition' => BookCondition::Good->value,
+                            ],
+                        ])
+                        ->all())
+                    ->addable(false)
+                    ->minItems(1)
+                    ->required()
+                    ->columnSpanFull(),
+                DatePicker::make('returned_at')
+                    ->label('Return date')
+                    ->default(today())
+                    ->maxDate(today())
+                    ->required(),
+                Textarea::make('notes')
+                    ->rows(2)
+                    ->columnSpanFull(),
+            ])
+            ->action(function (array $data, Loan $record, Action $action) {
+                try {
+                    $return = app(ReturnService::class)->process(
+                        loan: $record,
+                        items: array_values($data['items'] ?? []),
+                        staff: Auth::user(),
+                        returnedAt: $data['returned_at'],
+                        notes: $data['notes'] ?? null,
+                    );
+                } catch (InvalidReturnException $e) {
+                    Notification::make()
+                        ->danger()
+                        ->title('Return could not be recorded')
+                        ->body($e->getMessage())
+                        ->send();
+
+                    $action->halt();
+                }
+
+                $record->refresh();
+
+                Notification::make()
+                    ->success()
+                    ->title($return->items()->count().' copy(ies) returned')
+                    ->body($record->status === LoanStatus::Completed
+                        ? 'All copies are back. The loan is now completed.'
+                        : 'The loan remains active for the remaining copies.')
+                    ->send();
+            })
+            ->successRedirectUrl(fn (Loan $record) => LoanResource::getUrl('view', ['record' => $record]));
+    }
+}

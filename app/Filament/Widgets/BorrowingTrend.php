@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Filament\Widgets;
+
+use App\Services\Reporting\DashboardStatsService;
+use Filament\Widgets\ChartWidget;
+
+class BorrowingTrend extends ChartWidget
+{
+    protected ?string $heading = 'Borrowing activity (last 6 months)';
+
+    protected static ?int $sort = 2;
+
+    protected int|string|array $columnSpan = 2;
+
+    protected ?string $maxHeight = '260px';
+
+    protected function getData(): array
+    {
+        $data = app(DashboardStatsService::class)->monthlyLoans(6);
+
+        return [
+            'datasets' => [
+                [
+                    'label' => 'Loans created',
+                    'data' => $data['values'],
+                    'borderColor' => '#10b981',
+                    'backgroundColor' => 'rgba(16, 185, 129, 0.15)',
+                    'fill' => true,
+                    'tension' => 0.35,
+                ],
+            ],
+            'labels' => $data['labels'],
+        ];
+    }
+
+    protected function getType(): string
+    {
+        return 'line';
+    }
+}
