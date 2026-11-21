@@ -13,20 +13,6 @@ use Illuminate\Support\Facades\DB;
 
 beforeEach(fn () => setUpAttendanceDatabase());
 
-function borrowFor($test, array $copyIds, ?string $uuid = null, array $overrides = [])
-{
-    $staff = $overrides['staff'] ?? librarianUser();
-    $request = pendingRequestFor($uuid ?? attendanceUuid('active'));
-
-    return app(LoanService::class)->borrow(
-        $request,
-        $copyIds,
-        $staff,
-        $overrides['borrowedAt'] ?? now(),
-        $overrides['dueDate'] ?? now()->addDays(7),
-    );
-}
-
 it('creates a loan, moves stock and closes the request', function () {
     $staff = librarianUser();
     $book = makeBookWithCopies(2);
