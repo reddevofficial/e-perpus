@@ -1,58 +1,117 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# E-Perpus — School Library Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+E-Perpus is a complete library circulation system for a school library. Students identify
+themselves with the student card (QR containing the student UUID from the school attendance
+system), the library tablet validates that UUID against the attendance database, and staff
+finish the transaction at the circulation desk.
 
-## About Laravel
-
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+QR scan  ->  UUID verified against attendance DB  ->  pending request
+         ->  staff selects book + physical copy  ->  loan created  ->  inventory updated
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+A scan **never** creates a loan, reserves a copy, or changes stock. Only a librarian can turn a
+verified request into a loan, and the physical copy is locked and re-validated at that moment.
 
-## Contributing
+## Features
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- **Filament admin panel** (`/admin`) with a role-aware dashboard and four navigation groups:
+  Master Data, Circulation, Reports, System.
+- **Tablet scanner** (`/scanner`) with device pairing, camera scanning, manual UUID fallback,
+  duplicate-read protection, throttling and audible feedback.
+- **Master data**: categories, authors, publishers, books (soft deleted), physical copies with
+  unique inventory numbers and barcodes.
+- **Circulation**: pending borrowing requests, loans with multiple items, partial and full
+  returns, damaged-copy handling, overdue tracking.
+- **External attendance integration**: reads student identity from a separate, read-only
+  `absensi` connection whose table and column names are fully configurable. Fails closed when
+  the attendance database cannot be reached.
+- **Reports**: most borrowed books, inventory, borrowing report, student history, CSV export.
+- **System**: staff accounts and roles, scanner devices, runtime library settings, activity log.
+- **Integrity**: all stock movement happens in `DB::transaction` with `lockForUpdate`, plus a
+  database-level unique index that makes a second open loan for the same copy impossible.
 
-## Code of Conduct
+## Stack
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Layer | Technology |
+| --- | --- |
+| Framework | Laravel 13.43 (PHP 8.3+) |
+| Admin | Filament 5 + Livewire 4 |
+| Public UI | Blade + Tailwind CSS 4 + Alpine.js |
+| Scanner | html5-qrcode |
+| Database | MariaDB / MySQL |
+| Tests | Pest 4 |
+| Permissions | spatie/laravel-permission |
 
-## Security Vulnerabilities
+## Quick start
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# create an empty database, then set the DB_* values in .env
+php artisan migrate --seed
+npm install && npm run build
+php artisan serve
+```
+
+`php artisan migrate --seed` creates roles, permissions, default settings and — only when
+`DEMO_ADMIN_PASSWORD` is set — demo library data. For a production install omit `--seed` after
+creating your first administrator, see [docs/deployment.md](docs/deployment.md).
+
+Open:
+
+- Admin panel: <http://localhost:8000/admin>
+- Tablet scanner: <http://localhost:8000/scanner>
+
+### Demo data
+
+With `DEMO_ADMIN_PASSWORD` set, the demo seeder creates:
+
+| What | Value |
+| --- | --- |
+| Administrator | `DEMO_ADMIN_EMAIL` (`admin@e-perpus.test`) |
+| Librarian | `DEMO_LIBRARIAN_EMAIL` (`librarian@e-perpus.test`) |
+| Password | `DEMO_ADMIN_PASSWORD` |
+| Scanner code | `TAB-DEMO1` |
+| Scanner PIN | `DEMO_SCANNER_PAIRING_CODE` (`246810`) |
+| Sample student | `9f1b7a10-1111-4a1b-8c1a-000000000101` (Ayu Lestari, XI PPLG A) |
+
+The sample student lives in the simulated attendance DB created by
+`php artisan absensi:demo`. The demo seeder refuses to run in production.
+
+## Documentation
+
+| Document | Contents |
+| --- | --- |
+| [docs/architecture.md](docs/architecture.md) | Layers, services, circulation workflow, design decisions |
+| [docs/erd.md](docs/erd.md) | Entity relationship diagram and table notes |
+| [docs/attendance-integration.md](docs/attendance-integration.md) | Attendance DB mapping, inspection, fail-closed behaviour |
+| [docs/deployment.md](docs/deployment.md) | Production deployment, env vars, scheduler, backups |
+| [docs/user-guide.md](docs/user-guide.md) | Daily use for librarians and scanner setup |
+| [docs/testing.md](docs/testing.md) | Test coverage, database setup, running the suite |
+
+## Common commands
+
+```bash
+php artisan test                     # full Pest suite
+php artisan absensi:inspect          # list attendance tables/columns
+php artisan absensi:demo             # create simulated attendance data (dev only)
+php artisan migrate --seed           # schema + roles/settings (+ demo when configured)
+php artisan library:issue-admin      # create the first administrator interactively
+npm run build                        # compile Tailwind and scanner JS
+```
+
+## Roles
+
+| Role | Can do |
+| --- | --- |
+| Administrator | Everything: master data, circulation, reports, staff, scanner devices, settings, logs |
+| Librarian | Master data (except delete), circulation, returns, reports, activity log |
+| Scanner device | No login. Authorized per device through `/scanner` pairing only |
+
+There is intentionally no student login.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT.
