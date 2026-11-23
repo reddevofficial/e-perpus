@@ -1325,3 +1325,36 @@ students in the attendance database (read-only) and re-creates the missing accou
 - Real console run: `STUDENT_SEED_LIMIT=3 php artisan db:seed --class=StudentAccountSeeder` → “3 created,
   0 already existed, 0 failed”, progress bar rendered; second run → “0 created, 2 existing”.
 - Full suite **261 passed (932 assertions)**; Pint PASS.
+
+### Session 35b — README rewritten as a handover document
+
+`README.md` was rewritten for whoever continues the project (adik kelas):
+- Correct entry points: `/` → `/siswa/login`, staff panel at **`/petugas`** (the old README still said
+  `/admin` everywhere), scanning on `/petugas/borrowing-requests`.
+- New **“Student accounts (important)”** section: where UUID/NIPD/password come from, the three automatic
+  paths (seeding → `StudentAccountSeeder`, hourly `library:sync-student-accounts` at `:15`, first-login
+  provisioning) and the manual commands, explicitly including
+  `php artisan library:sync-student-accounts   # alternatif/manual, kapan pun`.
+- `.env` switches documented: `STUDENT_AUTO_PROVISION`, `STUDENT_SEED_ON_MIGRATE`, `STUDENT_SEED_LIMIT`,
+  `STUDENT_PASSWORD_FORMAT`, plus the read-only `ABSENSI_DB_*` block and `absensi:inspect`/`absensi:demo`.
+- New **“Continuing development (read this first)”**: workflow, house rules (services over Blade,
+  transactions + `lockForUpdate`, two-language keys in both `lang/` trees, token-only theming,
+  attendance DB read-only), a “where things live” map, testing baseline (**261 tests / 932 assertions**)
+  and the deployment pitfalls (`sudo -u apache php artisan optimize:clear`, `npm run build`, cron for
+  `schedule:run`).
+- Feature list refreshed: no more “QR student card” in the student area (removed earlier), mentions
+  Nomor Induk Buku scanning, bilingual UI and branded error pages; stack table now Laravel ^13.17/PHP 8.3+.
+- Demo credentials corrected to the real defaults (`admin@e-perpus.com`, `petugas@e-perpus.com`).
+
+### Session 35c — school crest on the README header
+
+- `README.md` now opens with the centered **SMKN 2 Banjarmasin crest**
+  (`public/images/smkn-2-logo-512.png`), the product name and a one-line identity
+  (“Sistem Informasi Perpustakaan SMKN 2 Banjarmasin · Laravel 13 · Filament 5 · Livewire 4 ·
+  Tailwind CSS 4”). The image was checked against the crest artwork (shield, “SEKOLAH MENENGAH
+  KEJURUAN NEGERI 2”, “SMKN 2 BANJARMASIN” ribbon), so the right file is referenced.
+- The logo was already used by the app itself; a test now pins it down for the panel too:
+  `AdminPanelThemeTest` “shows the SMKN 2 Banjarmasin crest as the panel brand logo and favicon”
+  (brand logo `images/smkn-2-logo-192.png` + `images/favicon.png` in the panel HTML). The student
+  login and the error pages were already covered by `StudentPortalTest` and `ErrorPageTest`.
+- Full suite **262 passed (935 assertions)**; Pint PASS.

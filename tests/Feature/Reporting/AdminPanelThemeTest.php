@@ -18,6 +18,13 @@ it('loads the custom panel theme instead of the default one', function () {
         ->assertSee('build/assets/theme-', false);
 });
 
+it('shows the SMKN 2 Banjarmasin crest as the panel brand logo and favicon', function () {
+    $this->actingAs($this->admin)->get('/petugas')
+        ->assertOk()
+        ->assertSee('images/smkn-2-logo-192.png', false)
+        ->assertSee('images/favicon.png', false);
+});
+
 it('serves the shared Instrument Sans font inside the panel', function () {
     $this->actingAs($this->admin)->get('/petugas')
         ->assertOk()
