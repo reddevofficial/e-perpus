@@ -12,10 +12,7 @@ enum LoanStatus: string implements HasColor, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Active => 'Active',
-            self::Completed => 'Completed',
-        };
+        return __('enum.'.$this->value);
     }
 
     public function getColor(): string

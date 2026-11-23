@@ -25,11 +25,17 @@ class BorrowingReport extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentChartBar;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Reports';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('panel.groups.reports');
+    }
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $navigationLabel = 'Borrowing Report';
+    public static function getNavigationLabel(): string
+    {
+        return __('panel.nav.borrowing_report');
+    }
 
     protected static ?string $title = 'Borrowing report';
 
@@ -42,7 +48,7 @@ class BorrowingReport extends Page implements HasTable
     {
         return [
             Action::make('export')
-                ->label('Export CSV')
+                ->label(__('fields.export_csv'))
                 ->icon('heroicon-o-arrow-down-tray')
                 ->url(route('reports.export', 'borrowing'))
                 ->openUrlInNewTab(),
@@ -56,26 +62,26 @@ class BorrowingReport extends Page implements HasTable
             ->defaultSort('borrowed_at', 'desc')
             ->columns([
                 TextColumn::make('loan_number')
-                    ->label('Loan #')
+                    ->label(__('fields.loan_2'))
                     ->searchable()
                     ->copyable(),
                 TextColumn::make('student_name_snapshot')
-                    ->label('Student')
+                    ->label(__('fields.student'))
                     ->searchable()
                     ->description(fn (Loan $record) => collect([
                         $record->student_number_snapshot,
                         $record->student_class_snapshot,
                     ])->filter()->implode(' · ')),
-                TextColumn::make('items_count')->label('Copies'),
-                TextColumn::make('borrowed_at')->label('Borrowed')->date()->sortable(),
-                TextColumn::make('due_date')->label('Due')->date()->sortable(),
-                TextColumn::make('returned_at')->label('Returned')->dateTime()->placeholder('—'),
+                TextColumn::make('items_count')->label(__('fields.copies')),
+                TextColumn::make('borrowed_at')->label(__('fields.borrowed'))->date()->sortable(),
+                TextColumn::make('due_date')->label(__('fields.due'))->date()->sortable(),
+                TextColumn::make('returned_at')->label(__('fields.returned'))->dateTime()->placeholder('—'),
                 TextColumn::make('status')->badge(),
             ])
             ->filters([
                 SelectFilter::make('status')->options(LoanStatus::class),
                 Filter::make('borrowed_between')
-                    ->label('Borrowed between')
+                    ->label(__('fields.borrowed_between'))
                     ->form([
                         DatePicker::make('from'),
                         DatePicker::make('until'),

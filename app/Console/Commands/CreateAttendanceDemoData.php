@@ -42,6 +42,25 @@ class CreateAttendanceDemoData extends Command
             return self::FAILURE;
         }
 
+        // Hard safety guard: this command writes tables. It must never touch the
+        // real school attendance database (ICT Project), so it only runs against
+        // the simulated students/classes schema in a disposable database.
+        $targetDatabase = (string) $connection->getDatabaseName();
+        $configuredTable = (string) config('absensi.table');
+        $demoDatabase = (string) env('ABSENSI_DEMO_DATABASE', '');
+        $looksDisposable = (bool) preg_match('/(^|_)(dev|test|demo)$/i', $targetDatabase)
+            || ($demoDatabase !== '' && $demoDatabase === $targetDatabase);
+
+        if ($configuredTable !== 'students' || ! $looksDisposable) {
+            $this->error('Refusing to write demo tables into this attendance database.');
+            $this->line("Connection: {$targetDatabase}, configured student table: {$configuredTable}");
+            $this->line('absensi:demo only builds the simulated students/classes schema in a disposable');
+            $this->line('database (name ending in _dev, _test or _demo, or ABSENSI_DEMO_DATABASE).');
+            $this->line('The real ICT Project database is read-only for E-Perpus.');
+
+            return self::FAILURE;
+        }
+
         if ($this->option('fresh')) {
             Schema::connection(config('absensi.connection'))->dropIfExists('students');
             Schema::connection(config('absensi.connection'))->dropIfExists('classes');

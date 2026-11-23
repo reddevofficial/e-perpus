@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\BookCopy;
 use App\Models\Loan;
+use App\Services\Reporting\OverdueSummaryService;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -27,6 +28,7 @@ class ReportExportController extends Controller
             'borrowing' => $this->borrowing(),
             'most-borrowed' => $this->mostBorrowed(),
             'student-history' => $this->borrowing('student-borrowing-history'),
+            'overdue' => $this->overdue(),
             default => abort(404),
         };
     }
@@ -34,7 +36,7 @@ class ReportExportController extends Controller
     private function inventory(): StreamedResponse
     {
         return $this->download('book-inventory-'.now()->format('Ymd-His').'.csv', [
-            'Inventory number', 'Title', 'ISBN', 'Condition', 'Status', 'Times lent',
+            'Nomor Induk Buku', 'Title', 'ISBN', 'Condition', 'Status', 'Times lent',
         ], function () {
             foreach (BookCopy::query()->with('book')->withCount('loanItems')->orderBy('inventory_number')->cursor() as $copy) {
                 yield [
@@ -89,6 +91,35 @@ class ReportExportController extends Controller
                     $book->category?->name,
                     $book->times_borrowed,
                     $book->copies_count,
+                ];
+            }
+        });
+    }
+
+    /**
+     * Same rows as the Overdue Summary screen, using the shared service so the
+     * export can never disagree with the on-screen report.
+     */
+    private function overdue(): StreamedResponse
+    {
+        $summary = app(OverdueSummaryService::class)->summary();
+
+        return $this->download('overdue-summary-'.now()->format('Ymd-His').'.csv', [
+            'Loan number', 'Student', 'Student number', 'Class', 'Nomor Induk Buku', 'Title',
+            'ISBN', 'Borrowed at', 'Due date', 'Days overdue',
+        ], function () use ($summary) {
+            foreach ($summary['rows'] as $row) {
+                yield [
+                    $row['loan_number'],
+                    $row['student_name'],
+                    $row['student_number'],
+                    $row['student_class'],
+                    $row['inventory_number'],
+                    $row['book_title'],
+                    $row['isbn'],
+                    $row['borrowed_at'],
+                    $row['due_date'],
+                    $row['days_overdue'],
                 ];
             }
         });

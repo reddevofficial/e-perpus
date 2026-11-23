@@ -22,31 +22,31 @@ class LibraryStats extends StatsOverviewWidget
 
         return [
             Stat::make('Book titles', number_format($stats['books']))
-                ->description('Bibliographic records')
+                ->description(__('fields.hint_bibliographic_records'))
                 ->descriptionIcon('heroicon-m-book-open')
-                ->color('primary'),
+                ->extraAttributes(['class' => 'ep-stat ep-stat--emerald']),
             Stat::make('Physical copies', number_format($stats['copies']))
                 ->description("{$stats['available']} available")
                 ->descriptionIcon('heroicon-m-archive-box')
-                ->color('info'),
+                ->extraAttributes(['class' => 'ep-stat ep-stat--sky']),
             Stat::make('Borrowed copies', number_format($stats['borrowed']))
                 ->description("{$stats['maintenance']} in maintenance · {$stats['lost']} lost")
                 ->descriptionIcon('heroicon-m-arrow-right-circle')
-                ->color('warning'),
+                ->extraAttributes(['class' => 'ep-stat ep-stat--amber']),
             Stat::make('Pending requests', number_format($stats['pending_requests']))
-                ->description('Waiting at the counter')
+                ->description(__('fields.hint_waiting_at_the_counter'))
                 ->descriptionIcon('heroicon-m-clipboard-document-list')
-                ->color($stats['pending_requests'] > 0 ? 'warning' : 'success')
+                ->extraAttributes(['class' => 'ep-stat ep-stat--violet'])
                 ->url(BorrowingRequestResource::getUrl('index')),
             Stat::make('Active loans', number_format($stats['active_loans']))
                 ->description("{$stats['today_loans']} borrowed today")
                 ->descriptionIcon('heroicon-m-arrow-path')
-                ->color('success')
+                ->extraAttributes(['class' => 'ep-stat ep-stat--indigo'])
                 ->url(LoanResource::getUrl('index')),
             Stat::make('Overdue loans', number_format($stats['overdue_loans']))
-                ->description('Need follow-up')
+                ->description(__('fields.hint_need_follow_up'))
                 ->descriptionIcon('heroicon-m-exclamation-triangle')
-                ->color($stats['overdue_loans'] > 0 ? 'danger' : 'success')
+                ->extraAttributes(['class' => 'ep-stat ep-stat--rose'])
                 ->url(LoanResource::getUrl('index')),
         ];
     }

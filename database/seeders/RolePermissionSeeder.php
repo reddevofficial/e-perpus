@@ -24,6 +24,9 @@ class RolePermissionSeeder extends Seeder
         $librarian = Role::findOrCreate(Roles::Librarian, 'web');
         $librarian->syncPermissions(Roles::LibrarianPermissions);
 
+        // Students hold no permissions: their only access is their own profile.
+        Role::findOrCreate(Roles::Student, 'web')->syncPermissions([]);
+
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

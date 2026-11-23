@@ -13,11 +13,7 @@ enum BookCondition: string implements HasColor, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Good => 'Good',
-            self::Fair => 'Fair',
-            self::Damaged => 'Damaged',
-        };
+        return __('enum.'.$this->value);
     }
 
     public function getColor(): string

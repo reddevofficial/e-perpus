@@ -114,7 +114,7 @@ erDiagram
         bigint processed_by FK
         timestamp processed_at
         text rejection_reason
-        bigint scanner_device_id FK
+        bigint scanner_device_id FK   -- legacy, NULL for scan-station requests
         timestamps
     }
 

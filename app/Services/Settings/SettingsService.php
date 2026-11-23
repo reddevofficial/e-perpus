@@ -94,8 +94,8 @@ class SettingsService
             'borrowing.max_pending_requests' => config('library.borrowing.max_pending_requests'),
             'borrowing.block_when_overdue' => config('library.borrowing.block_when_overdue'),
             'borrowing.allow_multiple_copies_same_book' => config('library.borrowing.allow_multiple_copies_same_book'),
-            'scanner.auto_reset_seconds' => config('library.scanner.auto_reset_seconds'),
-            'scanner.duplicate_window_seconds' => config('library.scanner.duplicate_window_seconds'),
+            'borrowing.pending_request_ttl_minutes' => config('library.borrowing.pending_request_ttl_minutes'),
+            'scanner.scans_per_minute' => config('library.scanner.scans_per_minute'),
         ];
     }
 

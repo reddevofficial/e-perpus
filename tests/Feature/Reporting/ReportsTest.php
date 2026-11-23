@@ -80,18 +80,18 @@ it('detects overdue loans and computes days overdue', function () {
 it('renders the admin dashboard and report pages for an administrator', function () {
     $admin = adminUser();
 
-    $this->actingAs($admin)->get('/admin')->assertOk();
-    $this->actingAs($admin)->get('/admin/most-borrowed-books')->assertOk();
-    $this->actingAs($admin)->get('/admin/inventory-report')->assertOk();
-    $this->actingAs($admin)->get('/admin/borrowing-report')->assertOk();
-    $this->actingAs($admin)->get('/admin/student-history')->assertOk();
+    $this->actingAs($admin)->get('/petugas')->assertOk();
+    $this->actingAs($admin)->get('/petugas/most-borrowed-books')->assertOk();
+    $this->actingAs($admin)->get('/petugas/inventory-report')->assertOk();
+    $this->actingAs($admin)->get('/petugas/borrowing-report')->assertOk();
+    $this->actingAs($admin)->get('/petugas/student-history')->assertOk();
 });
 
 it('lets librarians view reports', function () {
     $librarian = librarianUser();
 
-    $this->actingAs($librarian)->get('/admin/borrowing-report')->assertOk();
-    $this->actingAs($librarian)->get('/admin/most-borrowed-books')->assertOk();
+    $this->actingAs($librarian)->get('/petugas/borrowing-report')->assertOk();
+    $this->actingAs($librarian)->get('/petugas/most-borrowed-books')->assertOk();
 });
 
 it('exports the inventory report as CSV', function () {
@@ -104,13 +104,13 @@ it('exports the inventory report as CSV', function () {
     expect($response->headers->get('content-type'))->toContain('text/csv');
 
     $csv = $response->streamedContent();
-    expect($csv)->toContain('Inventory number')
+    expect($csv)->toContain('Nomor Induk Buku')
         ->and($csv)->toContain('INV-EXPORT-1')
         ->and($csv)->toContain('Buku Uji Ekspor');
 });
 
 it('protects report exports with the reports permission', function () {
-    $this->get(route('reports.export', 'inventory'))->assertRedirect('/admin/login');
+    $this->get(route('reports.export', 'inventory'))->assertRedirect('/petugas/login');
 
     $user = User::factory()->create(['is_active' => true]);
     $this->actingAs($user)->get(route('reports.export', 'inventory'))->assertForbidden();

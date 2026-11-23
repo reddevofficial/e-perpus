@@ -16,6 +16,13 @@ final class Roles
 
     public const Librarian = 'librarian';
 
+    /**
+     * Student account holder. Students can sign in only to their own
+     * self-service area; they never get staff permissions.
+     */
+    public const Student = 'student';
+
+    /** Staff roles that may enter the admin panel. */
     public const ALL = [self::Administrator, self::Librarian];
 
     public const Permissions = [
@@ -25,6 +32,7 @@ final class Roles
         'publishers.view', 'publishers.create', 'publishers.update', 'publishers.delete',
         'books.view', 'books.create', 'books.update', 'books.delete',
         'book_copies.view', 'book_copies.create', 'book_copies.update', 'book_copies.delete',
+        'students.view',
 
         // Circulation
         'borrowing_requests.view', 'borrowing_requests.process', 'borrowing_requests.reject',
@@ -35,7 +43,6 @@ final class Roles
 
         // System
         'users.view', 'users.create', 'users.update', 'users.delete',
-        'scanner_devices.view', 'scanner_devices.create', 'scanner_devices.update', 'scanner_devices.delete',
         'settings.view', 'settings.update',
         'activity_logs.view',
     ];
@@ -47,6 +54,7 @@ final class Roles
         'publishers.view',
         'books.view', 'books.create', 'books.update',
         'book_copies.view', 'book_copies.create', 'book_copies.update',
+        'students.view',
         'borrowing_requests.view', 'borrowing_requests.process', 'borrowing_requests.reject',
         'loans.view', 'loans.create', 'loans.return',
         'reports.view',

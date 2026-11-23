@@ -22,7 +22,7 @@ class PublishersTable
                     ->toggleable(),
                 TextColumn::make('books_count')
                     ->counts('books')
-                    ->label('Books')
+                    ->label(__('fields.books'))
                     ->badge(),
             ])
             ->defaultSort('name')

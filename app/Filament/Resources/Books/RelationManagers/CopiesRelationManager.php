@@ -27,11 +27,11 @@ class CopiesRelationManager extends RelationManager
         return $schema
             ->components([
                 TextInput::make('inventory_number')
-                    ->label('Inventory number')
+                    ->label('Nomor Induk Buku')
                     ->required()
                     ->maxLength(50)
                     ->unique(ignoreRecord: true)
-                    ->helperText('Unique for this physical copy, e.g. INV-00123.'),
+                    ->helperText('Unik untuk setiap eksemplar fisik, contoh INV-00123.'),
                 TextInput::make('barcode')
                     ->maxLength(64)
                     ->unique(ignoreRecord: true),
@@ -55,7 +55,7 @@ class CopiesRelationManager extends RelationManager
             ->recordTitleAttribute('inventory_number')
             ->columns([
                 TextColumn::make('inventory_number')
-                    ->label('Inventory')
+                    ->label('Nomor Induk')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('barcode')
@@ -66,7 +66,7 @@ class CopiesRelationManager extends RelationManager
                     ->badge(),
                 TextColumn::make('loan_items_count')
                     ->counts('loanItems')
-                    ->label('Times lent'),
+                    ->label(__('fields.times_lent')),
             ])
             ->filters([])
             ->headerActions([

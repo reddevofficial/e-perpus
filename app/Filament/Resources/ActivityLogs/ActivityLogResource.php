@@ -16,11 +16,17 @@ class ActivityLogResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'System';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('panel.groups.system');
+    }
 
     protected static ?int $navigationSort = 4;
 
-    protected static ?string $navigationLabel = 'Activity Logs';
+    public static function getNavigationLabel(): string
+    {
+        return __('panel.nav.activity_logs');
+    }
 
     public static function table(Table $table): Table
     {

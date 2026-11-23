@@ -31,17 +31,17 @@ class ProcessBorrowingRequestAction
     public static function make(): Action
     {
         return Action::make('process')
-            ->label('Process borrowing')
+            ->label(__('fields.process_borrowing'))
             ->icon('heroicon-o-arrow-right-circle')
             ->color('success')
             ->visible(fn (BorrowingRequest $record) => $record->isPending()
                 && Auth::user()?->can('process', $record))
             ->modalHeading(fn (BorrowingRequest $record) => 'Lend books to '.$record->student_name_snapshot)
-            ->modalDescription('Select a title, then choose one or more available physical inventory numbers.')
+            ->modalDescription('Pilih judul, lalu centang satu atau beberapa nomor induk buku yang tersedia.')
             ->modalSubmitActionLabel('Create loan')
             ->schema([
                 Select::make('book_id')
-                    ->label('Book (search by ISBN, title or inventory number)')
+                    ->label('Buku (cari ISBN, judul, atau nomor induk buku)')
                     ->searchable()
                     ->required()
                     ->live()
@@ -59,7 +59,7 @@ class ProcessBorrowingRequestAction
                         : null)
                     ->columnSpanFull(),
                 Select::make('copy_ids')
-                    ->label('Available inventory numbers')
+                    ->label('Nomor induk buku yang tersedia')
                     ->multiple()
                     ->required()
                     ->options(function (Get $get) {
@@ -87,12 +87,12 @@ class ProcessBorrowingRequestAction
                     })
                     ->columnSpanFull(),
                 DatePicker::make('borrowed_at')
-                    ->label('Borrowing date')
+                    ->label(__('fields.borrowing_date'))
                     ->required()
                     ->default(today())
                     ->maxDate(today()),
                 DatePicker::make('due_date')
-                    ->label('Due date')
+                    ->label(__('fields.due_date'))
                     ->required()
                     ->default(fn () => today()->addDays(
                         app(BorrowingEligibilityService::class)->loanDurationDays()

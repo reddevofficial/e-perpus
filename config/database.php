@@ -75,23 +75,26 @@ return [
         |
         */
         'absensi' => [
-            'driver' => env('DB_ABSENSI_DRIVER', 'mysql'),
-            'host' => env('DB_ABSENSI_HOST', '127.0.0.1'),
-            'port' => env('DB_ABSENSI_PORT', '3306'),
-            'database' => env('DB_ABSENSI_DATABASE', 'absensi'),
-            'username' => env('DB_ABSENSI_USERNAME', ''),
-            'password' => env('DB_ABSENSI_PASSWORD', ''),
-            'unix_socket' => env('DB_ABSENSI_SOCKET', ''),
-            'charset' => env('DB_ABSENSI_CHARSET', 'utf8mb4'),
-            'collation' => env('DB_ABSENSI_COLLATION', 'utf8mb4_unicode_ci'),
+            // External, read-only school attendance database (ICT Project).
+            // New deployments use ABSENSI_DB_*; DB_ABSENSI_* stays supported so
+            // existing environments keep working.
+            'driver' => env('ABSENSI_DB_CONNECTION', env('DB_ABSENSI_DRIVER', 'mysql')),
+            'host' => env('ABSENSI_DB_HOST', env('DB_ABSENSI_HOST', '127.0.0.1')),
+            'port' => env('ABSENSI_DB_PORT', env('DB_ABSENSI_PORT', '3306')),
+            'database' => env('ABSENSI_DB_DATABASE', env('DB_ABSENSI_DATABASE', 'absensi')),
+            'username' => env('ABSENSI_DB_USERNAME', env('DB_ABSENSI_USERNAME', '')),
+            'password' => env('ABSENSI_DB_PASSWORD', env('DB_ABSENSI_PASSWORD', '')),
+            'unix_socket' => env('ABSENSI_DB_SOCKET', env('DB_ABSENSI_SOCKET', '')),
+            'charset' => env('ABSENSI_DB_CHARSET', 'utf8mb4'),
+            'collation' => env('ABSENSI_DB_COLLATION', 'utf8mb4_unicode_ci'),
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::ATTR_TIMEOUT => (int) env('DB_ABSENSI_TIMEOUT', 3),
+                PDO::ATTR_TIMEOUT => (int) env('ABSENSI_DB_TIMEOUT', 3),
                 PDO::ATTR_PERSISTENT => false,
-                Mysql::ATTR_SSL_CA => env('DB_ABSENSI_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('ABSENSI_DB_SSL_CA'),
             ]) : [],
         ],
 

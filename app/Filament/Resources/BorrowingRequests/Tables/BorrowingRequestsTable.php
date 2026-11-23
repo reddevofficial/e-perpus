@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\BorrowingRequests\Tables;
 
 use App\Enums\BorrowingRequestStatus;
+use App\Filament\Resources\BorrowingRequests\Actions\CancelBorrowingRequestAction;
 use App\Filament\Resources\BorrowingRequests\Actions\ProcessBorrowingRequestAction;
 use App\Filament\Resources\BorrowingRequests\Actions\RejectBorrowingRequestAction;
 use App\Filament\Resources\BorrowingRequests\BorrowingRequestResource;
@@ -18,12 +19,12 @@ class BorrowingRequestsTable
         return $table
             ->columns([
                 TextColumn::make('request_number')
-                    ->label('Request #')
+                    ->label(__('fields.request_2'))
                     ->searchable()
                     ->copyable()
                     ->sortable(),
                 TextColumn::make('student_name_snapshot')
-                    ->label('Student')
+                    ->label(__('fields.student'))
                     ->searchable()
                     ->sortable()
                     ->description(fn ($record) => collect([
@@ -34,22 +35,22 @@ class BorrowingRequestsTable
                     ->badge()
                     ->sortable(),
                 TextColumn::make('requested_at')
-                    ->label('Scanned')
+                    ->label(__('fields.scanned'))
                     ->since()
                     ->dateTimeTooltip()
                     ->sortable(),
                 TextColumn::make('processor.name')
-                    ->label('Processed by')
+                    ->label(__('fields.processed_by'))
                     ->placeholder('—')
                     ->toggleable(),
                 TextColumn::make('processed_at')
-                    ->label('Processed at')
+                    ->label(__('fields.processed_at'))
                     ->dateTime()
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('requested_at', 'desc')
-            ->poll('15s')
+            ->poll('5s')
             ->filters([
                 SelectFilter::make('status')
                     ->options(BorrowingRequestStatus::class)
@@ -58,6 +59,7 @@ class BorrowingRequestsTable
             ->recordActions([
                 ViewAction::make(),
                 ProcessBorrowingRequestAction::make(),
+                CancelBorrowingRequestAction::make(),
                 RejectBorrowingRequestAction::make(),
             ])
             ->recordUrl(fn ($record) => BorrowingRequestResource::getUrl('view', ['record' => $record]));

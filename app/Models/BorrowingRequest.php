@@ -75,6 +75,20 @@ class BorrowingRequest extends Model
         return $query->where('status', BorrowingRequestStatus::Pending);
     }
 
+    /**
+     * Pending requests older than the configured lifetime. They occupy the
+     * unique pending_key slot, so they must be released before the student can
+     * scan again.
+     */
+    public function scopeStale(Builder $query, int $ttlMinutes): Builder
+    {
+        if ($ttlMinutes <= 0) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->pending()->where('requested_at', '<', now()->subMinutes($ttlMinutes));
+    }
+
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         $term = trim((string) $term);
@@ -93,6 +107,14 @@ class BorrowingRequest extends Model
     public function isPending(): bool
     {
         return $this->status === BorrowingRequestStatus::Pending;
+    }
+
+    public function isStale(int $ttlMinutes): bool
+    {
+        return $this->isPending()
+            && $ttlMinutes > 0
+            && $this->requested_at !== null
+            && $this->requested_at->lt(now()->subMinutes($ttlMinutes));
     }
 
     public function markBorrowed(User $staff): void

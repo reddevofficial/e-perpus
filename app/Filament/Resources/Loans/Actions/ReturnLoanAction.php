@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Loans\Actions;
 use App\Enums\BookCondition;
 use App\Enums\LoanStatus;
 use App\Exceptions\InvalidReturnException;
+use App\Filament\Resources\Loans\LoanResource;
 use App\Models\Loan;
 use App\Services\Return\ReturnService;
 use Filament\Actions\Action;
@@ -27,26 +28,26 @@ class ReturnLoanAction
     public static function make(): Action
     {
         return Action::make('return')
-            ->label('Record return')
+            ->label(__('fields.record_return'))
             ->icon('heroicon-o-arrow-uturn-left')
             ->color('primary')
             ->visible(fn (Loan $record) => $record->status === LoanStatus::Active
                 && $record->openItems()->exists()
                 && Auth::user()?->can('return', $record))
             ->modalHeading(fn (Loan $record) => 'Return copies for '.$record->loan_number)
-            ->modalDescription('Remove any copy that is not being returned yet. Partial returns keep the loan active.')
+            ->modalDescription(__('fields.hint_remove_any_copy_that_is_not_being_returned_yet_partial'))
             ->modalSubmitActionLabel('Record return')
             ->schema([
                 Repeater::make('items')
-                    ->label('Copies being returned')
+                    ->label(__('fields.copies_being_returned'))
                     ->schema([
                         Hidden::make('loan_item_id'),
                         TextInput::make('inventory_number')
-                            ->label('Inventory number')
+                            ->label('Nomor Induk Buku')
                             ->disabled()
                             ->dehydrated(false),
                         Select::make('condition')
-                            ->label('Condition on return')
+                            ->label(__('fields.condition_on_return'))
                             ->options(BookCondition::class)
                             ->default(BookCondition::Good->value)
                             ->required(),
@@ -68,7 +69,7 @@ class ReturnLoanAction
                     ->required()
                     ->columnSpanFull(),
                 DatePicker::make('returned_at')
-                    ->label('Return date')
+                    ->label(__('fields.return_date'))
                     ->default(today())
                     ->maxDate(today())
                     ->required(),
@@ -80,7 +81,7 @@ class ReturnLoanAction
                 try {
                     $return = app(ReturnService::class)->process(
                         loan: $record,
-                        items: array_values($data['items'] ?? []),
+                        items: self::normaliseItems($data['items'] ?? []),
                         staff: Auth::user(),
                         returnedAt: $data['returned_at'],
                         notes: $data['notes'] ?? null,
@@ -106,5 +107,29 @@ class ReturnLoanAction
                     ->send();
             })
             ->successRedirectUrl(fn (Loan $record) => LoanResource::getUrl('view', ['record' => $record]));
+    }
+
+    /**
+     * Filament may hand the repeater state back with the enum instance in the
+     * `condition` key; the service (and the audit log) always receive the plain
+     * backing value.
+     *
+     * @param  array<int|string, array<string, mixed>>  $items
+     * @return list<array<string, mixed>>
+     */
+    private static function normaliseItems(array $items): array
+    {
+        return collect($items)
+            ->map(function (array $item): array {
+                $condition = $item['condition'] ?? null;
+
+                if ($condition instanceof BookCondition) {
+                    $item['condition'] = $condition->value;
+                }
+
+                return $item;
+            })
+            ->values()
+            ->all();
     }
 }

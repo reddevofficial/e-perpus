@@ -18,17 +18,17 @@ class RecentLoans extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Recent loans')
+            ->heading(__('panel.widgets.recent_loans'))
             ->query(Loan::query()->withCount('items')->latest('borrowed_at')->limit(8))
             ->columns([
                 TextColumn::make('loan_number')
-                    ->label('Loan #')
+                    ->label(__('fields.loan_2'))
                     ->searchable(),
                 TextColumn::make('student_name_snapshot')
-                    ->label('Student')
+                    ->label(__('fields.student'))
                     ->description(fn (Loan $record) => $record->student_class_snapshot),
-                TextColumn::make('items_count')->label('Copies'),
-                TextColumn::make('due_date')->label('Due')->date(),
+                TextColumn::make('items_count')->label(__('fields.copies')),
+                TextColumn::make('due_date')->label(__('fields.due'))->date(),
                 TextColumn::make('status')->badge(),
             ])
             ->paginated(false)
@@ -36,7 +36,7 @@ class RecentLoans extends TableWidget
                 ViewAction::make()
                     ->url(fn (Loan $record) => LoanResource::getUrl('view', ['record' => $record])),
             ])
-            ->emptyStateHeading('No loans yet')
-            ->emptyStateDescription('Process a pending request to create the first loan.');
+            ->emptyStateHeading(__('fields.hint_no_loans_yet'))
+            ->emptyStateDescription(__('fields.hint_process_a_pending_request_to_create_the_first_loan'));
     }
 }

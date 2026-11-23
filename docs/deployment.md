@@ -8,7 +8,7 @@
 | PHP extensions | `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`, `gd` or `imagick` |
 | Database | MariaDB 10.6+ or MySQL 8.0+ |
 | Node.js (build only) | 20+ |
-| Web server | Nginx or Apache, HTTPS required for the scanner camera |
+| Web server | Nginx or Apache (HTTPS recommended for the admin panel) |
 
 ## 1. Server preparation
 
@@ -92,22 +92,21 @@ sudo find storage bootstrap/cache -type f -exec chmod 664 {} \;
 
 | Variable | Notes |
 | --- | --- |
-| `DB_ABSENSI_HOST`, `DB_ABSENSI_PORT` | attendance DB host |
-| `DB_ABSENSI_DATABASE` | attendance schema |
-| `DB_ABSENSI_USERNAME`, `DB_ABSENSI_PASSWORD` | **SELECT-only** user |
-| `DB_ABSENSI_TIMEOUT` | seconds, default 3 |
-| `DB_ABSENSI_SSL_CA` | optional CA path for TLS |
-| `ABSENSI_STUDENT_TABLE` | e.g. `students` |
-| `ABSENSI_COLUMN_UUID` | column holding the QR UUID |
-| `ABSENSI_COLUMN_NAME` | student name column |
+| `ABSENSI_DB_HOST`, `ABSENSI_DB_PORT` | attendance DB host |
+| `ABSENSI_DB_DATABASE` | attendance schema (`absensi` for the ICT Project) |
+| `ABSENSI_DB_USERNAME`, `ABSENSI_DB_PASSWORD` | **SELECT-only** user |
+| `ABSENSI_DB_TIMEOUT` | seconds, default 3 |
+| `ABSENSI_DB_SSL_CA` | optional CA path for TLS |
+| `ABSENSI_STUDENT_TABLE` | verified default `murid` |
+| `ABSENSI_COLUMN_UUID` | column holding the QR UUID (`uuid`) |
+| `ABSENSI_COLUMN_NAME` | student name column (`nama`) |
 | `ABSENSI_COLUMN_NUMBER` | student number (NISN) column |
-| `ABSENSI_COLUMN_CLASS` | class column, or blank when joined |
-| `ABSENSI_COLUMN_ACTIVE` | active flag column, blank to disable |
-| `ABSENSI_ACTIVE_VALUE` | value meaning active, e.g. `1` |
-| `ABSENSI_CLASS_TABLE` | optional class table |
-| `ABSENSI_CLASS_FOREIGN_KEY` | FK on the student table |
-| `ABSENSI_CLASS_OWNER_KEY` | PK on the class table |
-| `ABSENSI_CLASS_NAME_COLUMN` | class name column |
+| `ABSENSI_COLUMN_CLASS` | flat class column, blank when the class is joined |
+| `ABSENSI_COLUMN_ACTIVE` | status column (`status`), blank to disable |
+| `ABSENSI_ACTIVE_VALUE` | value meaning active, `aktif` for the ICT Project |
+| `ABSENSI_DELETED_AT_COLUMN` | soft-delete column, blank to disable |
+| `ABSENSI_CLASS_TABLE` | legacy single class table; leave blank for the ICT multi-join |
+| `ABSENSI_CLASS_EXPRESSION` | class name SQL expression for the joined tables |
 | `ABSENSI_CACHE_TTL` | identity cache seconds, default 30 |
 
 Consult [attendance-integration.md](attendance-integration.md) and run
@@ -163,8 +162,9 @@ server {
 }
 ```
 
-**HTTPS is required** for the tablet camera (`getUserMedia`). Without a secure context the scanner
-falls back to manual UUID entry only.
+HTTPS is recommended for the admin panel but **not required for scanning**: the Borrowing requests
+page reads a USB/Bluetooth HID barcode scanner as keyboard input, so it works over plain HTTP on
+the LAN as well.
 
 ## 5. Performance and maintenance
 
@@ -176,12 +176,19 @@ php artisan migrate --force     # after each release
 php artisan optimize:clear      # before debugging
 ```
 
-No queue worker or scheduler is required for core circulation. If you add notifications later,
-run `php artisan queue:work` and add the standard scheduler cron entry:
+A scheduler entry **is required**: pending borrowing requests that were scanned but never processed
+expire automatically (`library:expire-requests`), and the daily overdue snapshot is written at
+07:00 (`library:overdue-summary`). Without the cron entry, stale requests keep blocking the
+student's pending slot until staff cancel them manually and no snapshot files are produced.
 
 ```cron
 * * * * * cd /var/www/e-perpus && php artisan schedule:run >> /dev/null 2>&1
 ```
+
+Overdue snapshots are written to `storage/app/private/overdue-summaries/`; include that folder in
+your backups if you want to keep the history. No queue worker is required for core circulation —
+the summary command sends no external notification. If you add notifications later, run
+`php artisan queue:work` as well.
 
 ## 6. Backups
 
@@ -208,8 +215,10 @@ sudo systemctl reload php8.3-fpm
 1. `GET /up` returns 200.
 2. `/admin/login` loads over HTTPS; an administrator can sign in.
 3. **Settings** saves and reloads.
-4. **Scanner devices** creates a device and shows a one-time pairing PIN.
-5. Tablet pairs at `/scanner`, rear camera opens, a real student card produces a pending request.
+4. **Circulation → Borrowing requests** opens for a librarian account.
+5. Scanning a real student card while on that page adds a pending request to the table.
+6. `php artisan library:student-account <uuid>` creates a student login whose password is the
+   student's date of birth (`STUDENT_PASSWORD_FORMAT`, default `dmY`).
 6. Staff processes that request; a copy's status becomes `borrowed`.
 7. Return it; the copy is `available` again.
 8. CSV export from a report downloads.
@@ -218,9 +227,13 @@ sudo systemctl reload php8.3-fpm
 
 | Symptom | Check |
 | --- | --- |
-| Scanner shows `unavailable` | `DB_ABSENSI_*`, network/firewall, `php artisan absensi:inspect` |
-| Camera does not start | HTTPS, browser camera permission, `navigator.mediaDevices` support |
-| Pairing PIN rejected | device active, PIN regenerated, watch for throttle (wait 60 s) |
+| Scan notification says *Verification unavailable* | `ABSENSI_DB_*`, network/firewall, `php artisan absensi:inspect` |
+| Scan notification says *Too many scans* | `scanner.scans_per_minute` setting; wait a minute |
+| Scans do nothing at all | the page must be `/admin/borrowing-requests` and the browser window focused |
+| `There is no role named student` | run `php artisan db:seed --class=RolePermissionSeeder` after deploying |
+| Student has no date of birth | `absensi.columns.birth_date` mapping, `absensi:inspect --table=murid` |
 | "No available copies" | copy statuses in **Book copies**, book filters on the request form |
 | 403 in admin | role/permission, `is_active` flag |
-| 419 on scan | tablet session expired; pair the device again |
+| 419 / session expired | the admin session timed out; sign in again, the page resumes scanning |
+| Hardware scanner types nothing | scanner not in HID/keyboard mode, QR symbology disabled, or the station window lost focus |
+| Hardware scanner adds stray characters | scanner prefix/suffix configured; keep Enter/Tab suffix only and use a US layout |

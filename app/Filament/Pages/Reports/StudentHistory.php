@@ -24,11 +24,17 @@ class StudentHistory extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserCircle;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Reports';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('panel.groups.reports');
+    }
 
     protected static ?int $navigationSort = 4;
 
-    protected static ?string $navigationLabel = 'Student History';
+    public static function getNavigationLabel(): string
+    {
+        return __('panel.nav.student_history');
+    }
 
     protected static ?string $title = 'Student borrowing history';
 
@@ -41,7 +47,7 @@ class StudentHistory extends Page implements HasTable
     {
         return [
             Action::make('export')
-                ->label('Export CSV')
+                ->label(__('fields.export_csv'))
                 ->icon('heroicon-o-arrow-down-tray')
                 ->url(route('reports.export', 'student-history'))
                 ->openUrlInNewTab(),
@@ -56,29 +62,29 @@ class StudentHistory extends Page implements HasTable
             ->searchPlaceholder('Search student name, number, class or loan number')
             ->columns([
                 TextColumn::make('student_name_snapshot')
-                    ->label('Student')
+                    ->label(__('fields.student'))
                     ->searchable()
                     ->description(fn (Loan $record) => collect([
                         $record->student_number_snapshot,
                         $record->student_class_snapshot,
                     ])->filter()->implode(' · ')),
                 TextColumn::make('student_number_snapshot')
-                    ->label('Student number')
+                    ->label(__('fields.student_number'))
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('loan_number')
-                    ->label('Loan #')
+                    ->label(__('fields.loan_2'))
                     ->searchable()
                     ->copyable(),
-                TextColumn::make('borrowed_at')->label('Borrowed')->date()->sortable(),
-                TextColumn::make('due_date')->label('Due')->date(),
-                TextColumn::make('returned_at')->label('Returned')->dateTime()->placeholder('—'),
+                TextColumn::make('borrowed_at')->label(__('fields.borrowed'))->date()->sortable(),
+                TextColumn::make('due_date')->label(__('fields.due'))->date(),
+                TextColumn::make('returned_at')->label(__('fields.returned'))->dateTime()->placeholder('—'),
                 TextColumn::make('status')->badge(),
-                TextColumn::make('items_count')->label('Copies'),
+                TextColumn::make('items_count')->label(__('fields.copies')),
             ])
             ->filters([
                 SelectFilter::make('student_class_snapshot')
-                    ->label('Class')
+                    ->label(__('fields.class'))
                     ->options(fn () => Loan::query()
                         ->whereNotNull('student_class_snapshot')
                         ->distinct()
@@ -87,7 +93,7 @@ class StudentHistory extends Page implements HasTable
                         ->all())
                     ->searchable(),
                 Filter::make('borrowed_between')
-                    ->label('Borrowed between')
+                    ->label(__('fields.borrowed_between'))
                     ->form([
                         DatePicker::make('from'),
                         DatePicker::make('until'),

@@ -24,11 +24,17 @@ class MostBorrowedBooks extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Reports';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('panel.groups.reports');
+    }
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $navigationLabel = 'Most Borrowed Books';
+    public static function getNavigationLabel(): string
+    {
+        return __('panel.nav.most_borrowed');
+    }
 
     protected static ?string $title = 'Most borrowed books';
 
@@ -41,7 +47,7 @@ class MostBorrowedBooks extends Page implements HasTable
     {
         return [
             Action::make('export')
-                ->label('Export CSV')
+                ->label(__('fields.export_csv'))
                 ->icon('heroicon-o-arrow-down-tray')
                 ->url(route('reports.export', 'most-borrowed'))
                 ->openUrlInNewTab(),
@@ -63,30 +69,30 @@ class MostBorrowedBooks extends Page implements HasTable
                     ->sortable()
                     ->wrap(),
                 TextColumn::make('isbn')
-                    ->label('ISBN')
+                    ->label(__('fields.isbn'))
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('category.name')
-                    ->label('Category')
+                    ->label(__('fields.category'))
                     ->badge()
                     ->toggleable(),
                 TextColumn::make('times_borrowed')
-                    ->label('Times borrowed')
+                    ->label(__('fields.times_borrowed'))
                     ->badge()
                     ->color('success')
                     ->sortable(),
                 TextColumn::make('copies_count')
-                    ->label('Copies')
+                    ->label(__('fields.copies'))
                     ->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('category_id')
                     ->relationship('category', 'name')
-                    ->label('Category')
+                    ->label(__('fields.category'))
                     ->searchable()
                     ->preload(),
                 Filter::make('borrowed_between')
-                    ->label('Borrowed between')
+                    ->label(__('fields.borrowed_between'))
                     ->form([
                         DatePicker::make('from'),
                         DatePicker::make('until'),

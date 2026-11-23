@@ -19,7 +19,7 @@ class CategoriesTable
                     ->sortable(),
                 TextColumn::make('books_count')
                     ->counts('books')
-                    ->label('Books')
+                    ->label(__('fields.books'))
                     ->badge(),
                 TextColumn::make('description')
                     ->limit(60)

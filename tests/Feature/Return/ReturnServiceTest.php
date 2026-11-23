@@ -153,3 +153,35 @@ it('keeps inventory consistent through a borrow and return cycle', function () {
     expect($nextLoan->items)->toHaveCount(1)
         ->and($copy->refresh()->status)->toBe(BookCopyStatus::Borrowed);
 });
+
+it('accepts a BookCondition enum instance for the return condition', function () {
+    [$loan] = activeLoanWithCopies(1);
+    $item = $loan->items->first();
+
+    $return = app(ReturnService::class)->process(
+        $loan,
+        [['loan_item_id' => $item->getKey(), 'condition' => BookCondition::Damaged]],
+        librarianUser(),
+        now(),
+    );
+
+    expect($return->items->first()->return_condition)->toBe(BookCondition::Damaged)
+        ->and($loan->items->first()->bookCopy->refresh()->status)->toBe(BookCopyStatus::Maintenance);
+});
+
+it('falls back to Good for a missing or unknown condition', function () {
+    [$loan] = activeLoanWithCopies(2);
+    $items = $loan->items->values();
+
+    $return = app(ReturnService::class)->process(
+        $loan,
+        [
+            ['loan_item_id' => $items[0]->getKey(), 'condition' => 'not-a-condition'],
+            ['loan_item_id' => $items[1]->getKey()],
+        ],
+        librarianUser(),
+        now(),
+    );
+
+    expect($return->items->pluck('return_condition')->unique()->all())->toBe([BookCondition::Good]);
+});

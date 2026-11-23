@@ -15,12 +15,7 @@ enum BookCopyStatus: string implements HasColor, HasIcon, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Available => 'Available',
-            self::Borrowed => 'Borrowed',
-            self::Maintenance => 'Maintenance',
-            self::Lost => 'Lost',
-        };
+        return __('enum.'.$this->value);
     }
 
     public function getColor(): string

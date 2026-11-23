@@ -20,8 +20,8 @@ class PendingRequests extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Pending borrowing requests')
-            ->description('Created by student card scans at the tablet.')
+            ->heading(__('panel.widgets.pending_requests'))
+            ->description(__('fields.hint_created_by_student_card_scans_at_the_tablet'))
             ->query(
                 BorrowingRequest::query()
                     ->pending()
@@ -30,13 +30,13 @@ class PendingRequests extends TableWidget
             )
             ->columns([
                 TextColumn::make('student_name_snapshot')
-                    ->label('Student')
+                    ->label(__('fields.student'))
                     ->description(fn (BorrowingRequest $record) => collect([
                         $record->student_number_snapshot,
                         $record->student_class_snapshot,
                     ])->filter()->implode(' · ')),
                 TextColumn::make('requested_at')
-                    ->label('Scanned')
+                    ->label(__('fields.scanned'))
                     ->since(),
                 TextColumn::make('status')->badge(),
             ])
@@ -47,7 +47,7 @@ class PendingRequests extends TableWidget
                 ProcessBorrowingRequestAction::make(),
                 RejectBorrowingRequestAction::make(),
             ])
-            ->emptyStateHeading('No pending requests')
-            ->emptyStateDescription('Scans from the library tablet will appear here.');
+            ->emptyStateHeading(__('fields.hint_no_pending_requests'))
+            ->emptyStateDescription(__('fields.hint_scans_from_the_library_tablet_will_appear_here'));
     }
 }

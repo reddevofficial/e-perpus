@@ -17,13 +17,19 @@ class LoanResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowPath;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Circulation';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('panel.groups.circulation');
+    }
 
     protected static ?int $navigationSort = 2;
 
     protected static ?string $recordTitleAttribute = 'loan_number';
 
-    protected static ?string $navigationLabel = 'Loans';
+    public static function getNavigationLabel(): string
+    {
+        return __('panel.nav.loans');
+    }
 
     public static function table(Table $table): Table
     {

@@ -22,6 +22,9 @@ class User extends Authenticatable implements FilamentUser
         'password',
         'is_active',
         'last_login_at',
+        'student_uuid',
+        'nipd',
+        'locale',
     ];
 
     protected $hidden = [
@@ -40,13 +43,19 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * Only active library staff may enter the admin panel. Students never
-     * have accounts, and scanner devices are authorized separately.
+     * Only active library staff may enter the admin panel. Student accounts
+     * are self-service only and never see the staff panel.
      */
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_active
+            && ! $this->hasRole(Roles::Student)
             && $this->hasAnyRole(Roles::ALL);
+    }
+
+    public function isStudent(): bool
+    {
+        return $this->hasRole(Roles::Student);
     }
 
     public function isAdministrator(): bool

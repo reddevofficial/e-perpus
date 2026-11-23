@@ -20,7 +20,7 @@ class BooksTable
         return $table
             ->columns([
                 ImageColumn::make('cover_image')
-                    ->label('Cover')
+                    ->label(__('fields.cover'))
                     ->height(48)
                     ->width(36)
                     ->toggleable(),
@@ -30,27 +30,27 @@ class BooksTable
                     ->wrap()
                     ->description(fn ($record) => $record->author?->name),
                 TextColumn::make('isbn')
-                    ->label('ISBN')
+                    ->label(__('fields.isbn'))
                     ->searchable()
                     ->copyable()
                     ->toggleable(),
                 TextColumn::make('category.name')
-                    ->label('Category')
+                    ->label(__('fields.category'))
                     ->badge()
                     ->sortable(),
                 TextColumn::make('publisher.name')
-                    ->label('Publisher')
+                    ->label(__('fields.publisher'))
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('available_copies_count')
                     ->counts('availableCopies')
-                    ->label('Available')
+                    ->label(__('fields.available'))
                     ->badge()
                     ->color(fn (int $state) => $state > 0 ? 'success' : 'danger'),
                 TextColumn::make('copies_count')
                     ->counts('copies')
-                    ->label('Copies'),
+                    ->label(__('fields.copies')),
                 TextColumn::make('publication_year')
-                    ->label('Year')
+                    ->label(__('fields.year'))
                     ->sortable()
                     ->toggleable(),
             ])
@@ -58,15 +58,15 @@ class BooksTable
             ->filters([
                 SelectFilter::make('category_id')
                     ->relationship('category', 'name')
-                    ->label('Category')
+                    ->label(__('fields.category'))
                     ->searchable()
                     ->preload(),
                 SelectFilter::make('author_id')
                     ->relationship('author', 'name')
-                    ->label('Author')
+                    ->label(__('fields.author'))
                     ->searchable(),
                 SelectFilter::make('availability')
-                    ->label('Availability')
+                    ->label(__('fields.availability'))
                     ->options([
                         'available' => 'Has available copies',
                         'none' => 'No available copies',

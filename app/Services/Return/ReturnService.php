@@ -30,7 +30,10 @@ class ReturnService
     ) {}
 
     /**
-     * @param  array<int, array{loan_item_id: int|string, condition?: string}>  $items
+     * @param  array<int, array{loan_item_id: int|string, condition?: string|BookCondition|null}>  $items
+     *
+     * The condition may arrive as the enum instance (Filament form state) or as
+     * its backing value (tests, API payloads). Anything unknown falls back to Good.
      *
      * @throws InvalidReturnException
      */
@@ -38,9 +41,11 @@ class ReturnService
         Loan $loan,
         array $items,
         User $staff,
-        CarbonInterface $returnedAt,
+        CarbonInterface|string $returnedAt,
         ?string $notes = null,
     ): BookReturn {
+        $returnedAt = Carbon::parse($returnedAt);
+
         $items = collect($items)
             ->filter(fn ($item) => filled($item['loan_item_id'] ?? null))
             ->keyBy(fn ($item) => (int) $item['loan_item_id']);
@@ -85,9 +90,11 @@ class ReturnService
                 'notes' => $notes,
             ]);
 
+            $conditions = [];
+
             foreach ($loanItems as $item) {
-                $condition = BookCondition::tryFrom((string) ($items[$item->getKey()]['condition'] ?? ''))
-                    ?? BookCondition::Good;
+                $condition = $this->condition($items[$item->getKey()]['condition'] ?? null);
+                $conditions[$item->getKey()] = $condition;
 
                 $item->forceFill([
                     'book_return_id' => $return->getKey(),
@@ -126,7 +133,7 @@ class ReturnService
                     'return_id' => $return->getKey(),
                     'copies' => $loanItems->map(fn (LoanItem $item) => [
                         'id' => $item->book_copy_id,
-                        'condition' => $items[$item->getKey()]['condition'] ?? null,
+                        'condition' => $conditions[$item->getKey()]->value,
                     ])->all(),
                     'returned_at' => Carbon::parse($returnedAt)->toDateTimeString(),
                 ],
@@ -137,5 +144,23 @@ class ReturnService
         }, attempts: 3);
 
         return $return->refresh()->load('items.bookCopy');
+    }
+
+    /**
+     * Normalises the condition coming from the UI (enum instance) or from a
+     * string payload. A missing or unknown value is treated as Good so a return
+     * is never blocked by a stale option.
+     */
+    private function condition(mixed $value): BookCondition
+    {
+        if ($value instanceof BookCondition) {
+            return $value;
+        }
+
+        if (is_string($value)) {
+            return BookCondition::tryFrom(trim($value)) ?? BookCondition::Good;
+        }
+
+        return BookCondition::Good;
     }
 }

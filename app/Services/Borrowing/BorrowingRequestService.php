@@ -11,6 +11,7 @@ use App\Services\ActivityLogger;
 use App\Services\Settings\SettingsService;
 use App\Services\Student\StudentLookupService;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,6 +33,10 @@ class BorrowingRequestService
     {
         // Throws StudentNotFound / StudentInactive / AttendanceDatabaseUnavailable.
         $student = $this->students->findByUuid($uuid);
+
+        // A scan that was never processed would otherwise hold the unique
+        // pending slot forever and block the student. Release it first.
+        $this->expireStaleForStudent($student->uuid);
 
         $this->assertNoPendingRequest($student);
         $this->eligibility->assertStudentMayBorrow($student->uuid, 1);
@@ -72,6 +77,110 @@ class BorrowingRequestService
         );
 
         return $request->refresh();
+    }
+
+    /**
+     * Cancels every pending request older than the configured lifetime.
+     *
+     * @return int number of requests cancelled
+     */
+    public function expireStale(?int $ttlMinutes = null): int
+    {
+        $ttl = $ttlMinutes ?? $this->ttlMinutes();
+
+        if ($ttl <= 0) {
+            return 0;
+        }
+
+        $stale = BorrowingRequest::query()->stale($ttl)->get();
+
+        if ($stale->isEmpty()) {
+            return 0;
+        }
+
+        $cancelled = DB::transaction(function () use ($stale, $ttl) {
+            /** @var Collection<int, BorrowingRequest> $locked */
+            $locked = BorrowingRequest::query()
+                ->whereIn('id', $stale->modelKeys())
+                ->where('status', BorrowingRequestStatus::Pending)
+                ->lockForUpdate()
+                ->get();
+
+            $reason = "Automatically cancelled: not processed within {$ttl} minutes.";
+
+            foreach ($locked as $request) {
+                $request->markCancelled(null, $reason);
+
+                $this->logger->log(
+                    action: 'borrowing_request.expired',
+                    description: "Request {$request->request_number} for {$request->student_name_snapshot} expired without being processed.",
+                    subject: $request,
+                    properties: [
+                        'student_uuid' => $request->student_uuid,
+                        'requested_at' => $request->requested_at?->toDateTimeString(),
+                        'ttl_minutes' => $ttl,
+                    ],
+                );
+            }
+
+            return $locked->count();
+        }, attempts: 3);
+
+        return $cancelled;
+    }
+
+    /**
+     * Releases a single student's stale request so a fresh scan can succeed
+     * without waiting for the scheduler.
+     */
+    public function expireStaleForStudent(string $uuid): int
+    {
+        $ttl = $this->ttlMinutes();
+
+        if ($ttl <= 0) {
+            return 0;
+        }
+
+        $stale = BorrowingRequest::query()
+            ->stale($ttl)
+            ->where('student_uuid', $uuid)
+            ->first();
+
+        if (! $stale) {
+            return 0;
+        }
+
+        return DB::transaction(function () use ($stale, $ttl) {
+            /** @var BorrowingRequest|null $locked */
+            $locked = BorrowingRequest::query()
+                ->whereKey($stale->getKey())
+                ->where('status', BorrowingRequestStatus::Pending)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $locked) {
+                return 0;
+            }
+
+            $locked->markCancelled(
+                null,
+                "Automatically cancelled: not processed within {$ttl} minutes.",
+            );
+
+            $this->logger->log(
+                action: 'borrowing_request.expired',
+                description: "Request {$locked->request_number} for {$locked->student_name_snapshot} expired and was released on a new scan.",
+                subject: $locked,
+                properties: ['student_uuid' => $locked->student_uuid, 'ttl_minutes' => $ttl],
+            );
+
+            return 1;
+        }, attempts: 3);
+    }
+
+    public function ttlMinutes(): int
+    {
+        return max(0, $this->settings->getInt('borrowing.pending_request_ttl_minutes', 30));
     }
 
     private function assertNoPendingRequest(StudentData $student): void

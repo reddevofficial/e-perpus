@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BookCondition;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,5 +46,25 @@ class LoanItem extends Model
     public function isReturned(): bool
     {
         return $this->returned_at !== null;
+    }
+
+    /**
+     * Copies still out, matched by the code printed on the copy: the nomor induk
+     * buku (`inventory_number`) or its barcode. Used by the desk scanner on the
+     * Loans page to open the return dialog for the loan holding that copy.
+     */
+    public function scopeOpenForCode(Builder $query, string $code): Builder
+    {
+        $code = trim($code);
+
+        if ($code === '') {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereNull('returned_at')
+            ->whereHas('bookCopy', function (Builder $copy) use ($code): void {
+                $copy->where('inventory_number', $code)
+                    ->orWhere('barcode', $code);
+            });
     }
 }

@@ -23,11 +23,17 @@ class InventoryReport extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Reports';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('panel.groups.reports');
+    }
 
     protected static ?int $navigationSort = 2;
 
-    protected static ?string $navigationLabel = 'Book Inventory';
+    public static function getNavigationLabel(): string
+    {
+        return __('panel.nav.inventory_report');
+    }
 
     protected static ?string $title = 'Book inventory report';
 
@@ -40,7 +46,7 @@ class InventoryReport extends Page implements HasTable
     {
         return [
             Action::make('export')
-                ->label('Export CSV')
+                ->label(__('fields.export_csv'))
                 ->icon('heroicon-o-arrow-down-tray')
                 ->url(route('reports.export', 'inventory'))
                 ->openUrlInNewTab(),
@@ -54,23 +60,23 @@ class InventoryReport extends Page implements HasTable
             ->defaultSort('inventory_number')
             ->columns([
                 TextColumn::make('inventory_number')
-                    ->label('Inventory')
+                    ->label('Nomor Induk')
                     ->searchable()
                     ->copyable()
                     ->sortable(),
                 TextColumn::make('book.title')
-                    ->label('Title')
+                    ->label(__('fields.title'))
                     ->searchable()
                     ->wrap(),
                 TextColumn::make('book.isbn')
-                    ->label('ISBN')
+                    ->label(__('fields.isbn'))
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('condition')->badge(),
                 TextColumn::make('status')->badge(),
                 TextColumn::make('loan_items_count')
                     ->counts('loanItems')
-                    ->label('Lent'),
+                    ->label(__('fields.lent')),
             ])
             ->filters([
                 SelectFilter::make('status')->options(BookCopyStatus::class),

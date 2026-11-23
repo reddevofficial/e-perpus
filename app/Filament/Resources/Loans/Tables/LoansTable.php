@@ -19,12 +19,12 @@ class LoansTable
         return $table
             ->columns([
                 TextColumn::make('loan_number')
-                    ->label('Loan #')
+                    ->label(__('fields.loan_2'))
                     ->searchable()
                     ->copyable()
                     ->sortable(),
                 TextColumn::make('student_name_snapshot')
-                    ->label('Student')
+                    ->label(__('fields.student'))
                     ->searchable()
                     ->sortable()
                     ->description(fn ($record) => collect([
@@ -33,25 +33,25 @@ class LoansTable
                     ])->filter()->implode(' · ')),
                 TextColumn::make('items_count')
                     ->counts('items')
-                    ->label('Copies'),
+                    ->label(__('fields.copies')),
                 TextColumn::make('borrowed_at')
-                    ->label('Borrowed')
+                    ->label(__('fields.borrowed'))
                     ->date()
                     ->sortable(),
                 TextColumn::make('due_date')
-                    ->label('Due')
+                    ->label(__('fields.due'))
                     ->date()
                     ->sortable()
                     ->color(fn ($record) => $record->isOverdue() ? 'danger' : null),
                 TextColumn::make('status')
                     ->badge(),
                 TextColumn::make('overdue')
-                    ->label('Overdue')
+                    ->label(__('fields.overdue'))
                     ->state(fn ($record) => $record->isOverdue() ? $record->daysOverdue().' days' : '—')
                     ->badge()
                     ->color(fn ($state) => $state === '—' ? 'gray' : 'danger'),
                 TextColumn::make('staff.name')
-                    ->label('Staff')
+                    ->label(__('fields.staff'))
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('borrowed_at', 'desc')
@@ -59,10 +59,10 @@ class LoansTable
                 SelectFilter::make('status')
                     ->options(LoanStatus::class),
                 Filter::make('overdue')
-                    ->label('Overdue only')
+                    ->label(__('fields.overdue_only'))
                     ->query(fn (Builder $query) => $query->overdue()),
                 Filter::make('borrowed_between')
-                    ->label('Borrowed between')
+                    ->label(__('fields.borrowed_between'))
                     ->form([
                         DatePicker::make('from'),
                         DatePicker::make('until'),

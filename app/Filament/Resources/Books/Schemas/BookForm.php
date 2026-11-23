@@ -15,7 +15,7 @@ class BookForm
     {
         return $schema
             ->components([
-                Section::make('Bibliographic information')
+                Section::make(__('fields.bibliographic_information'))
                     ->columns(2)
                     ->schema([
                         TextInput::make('title')
@@ -23,10 +23,10 @@ class BookForm
                             ->maxLength(255)
                             ->columnSpanFull(),
                         TextInput::make('isbn')
-                            ->label('ISBN')
+                            ->label(__('fields.isbn'))
                             ->maxLength(20)
                             ->unique(ignoreRecord: true)
-                            ->helperText('One ISBN describes the title; physical copies are managed separately.'),
+                            ->helperText(__('fields.hint_one_isbn_describes_the_title_physical_copies_are_manage')),
                         TextInput::make('publication_year')
                             ->numeric()
                             ->minValue(1000)
@@ -58,12 +58,12 @@ class BookForm
                             ->default('id')
                             ->maxLength(10),
                         TextInput::make('page_count')
-                            ->label('Pages')
+                            ->label(__('fields.pages'))
                             ->numeric()
                             ->minValue(1)
                             ->maxValue(10000),
                     ]),
-                Section::make('Description and cover')
+                Section::make(__('fields.description_and_cover'))
                     ->columns(2)
                     ->schema([
                         Textarea::make('description')

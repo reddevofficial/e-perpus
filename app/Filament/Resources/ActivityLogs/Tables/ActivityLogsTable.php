@@ -17,12 +17,12 @@ class ActivityLogsTable
         return $table
             ->columns([
                 TextColumn::make('created_at')
-                    ->label('When')
+                    ->label(__('fields.when'))
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('user.name')
-                    ->label('Staff')
-                    ->placeholder('System')
+                    ->label(__('fields.staff'))
+                    ->placeholder(__('fields.system'))
                     ->searchable(),
                 TextColumn::make('action')
                     ->badge()
@@ -32,13 +32,13 @@ class ActivityLogsTable
                     ->wrap()
                     ->searchable(),
                 TextColumn::make('subject_type')
-                    ->label('Record')
+                    ->label(__('fields.record'))
                     ->formatStateUsing(fn ($state, $record) => $state
                         ? class_basename($state).' #'.$record->subject_id
                         : '—')
                     ->toggleable(),
                 TextColumn::make('ip_address')
-                    ->label('IP')
+                    ->label(__('fields.ip'))
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
@@ -52,9 +52,9 @@ class ActivityLogsTable
                     ->searchable(),
                 SelectFilter::make('user_id')
                     ->relationship('user', 'name')
-                    ->label('Staff'),
+                    ->label(__('fields.staff')),
                 Filter::make('created_between')
-                    ->label('Date range')
+                    ->label(__('fields.date_range'))
                     ->form([
                         DatePicker::make('from'),
                         DatePicker::make('until'),

@@ -17,13 +17,19 @@ class BorrowingRequestResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Circulation';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('panel.groups.circulation');
+    }
 
     protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'request_number';
 
-    protected static ?string $navigationLabel = 'Borrowing Requests';
+    public static function getNavigationLabel(): string
+    {
+        return __('panel.nav.borrowing_requests');
+    }
 
     public static function table(Table $table): Table
     {

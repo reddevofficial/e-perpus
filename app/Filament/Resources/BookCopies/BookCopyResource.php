@@ -20,13 +20,19 @@ class BookCopyResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Master Data';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('panel.groups.master_data');
+    }
 
     protected static ?int $navigationSort = 5;
 
     protected static ?string $recordTitleAttribute = 'inventory_number';
 
-    protected static ?string $navigationLabel = 'Book Copies';
+    public static function getNavigationLabel(): string
+    {
+        return __('panel.nav.book_copies');
+    }
 
     public static function form(Schema $schema): Schema
     {

@@ -7,11 +7,12 @@ use App\Models\BookCopy;
 use App\Models\BorrowingRequest;
 use App\Models\Loan;
 use App\Models\LoanItem;
-use App\Models\ScannerDevice;
 use App\Models\User;
+use App\Services\Student\StudentAccountService;
 use App\Support\Roles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\IctAttendanceSchema;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -108,6 +109,11 @@ function librarianUser(array $attributes = []): User
     return $user;
 }
 
+function studentPortalUser(string $uuid = IctAttendanceSchema::ACTIVE_UUID): User
+{
+    return app(StudentAccountService::class)->provisionByUuid($uuid);
+}
+
 function makeBookWithCopies(int $copies = 1, array $bookAttributes = [], array $copyAttributes = []): Book
 {
     $book = Book::factory()->create($bookAttributes);
@@ -136,15 +142,6 @@ function pendingRequestFor(?string $uuid = null, array $attributes = []): Borrow
         'requested_at' => now(),
         ...$attributes,
     ]);
-}
-
-function pairedScannerDeviceSession(?ScannerDevice $device = null): array
-{
-    $device ??= ScannerDevice::factory()->create();
-
-    return [
-        'scanner_device_id' => $device->getKey(),
-    ];
 }
 
 /**

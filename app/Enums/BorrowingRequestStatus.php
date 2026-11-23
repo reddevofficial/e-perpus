@@ -15,12 +15,7 @@ enum BorrowingRequestStatus: string implements HasColor, HasIcon, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
-            self::Pending => 'Pending',
-            self::Borrowed => 'Borrowed',
-            self::Rejected => 'Rejected',
-            self::Cancelled => 'Cancelled',
-        };
+        return __('enum.'.$this->value);
     }
 
     public function getColor(): string

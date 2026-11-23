@@ -21,17 +21,18 @@ class UsersTable
                     ->sortable(),
                 TextColumn::make('email')
                     ->searchable()
+                    ->placeholder(__('fields.nipd_login'))
                     ->copyable(),
                 TextColumn::make('roles.name')
                     ->badge()
-                    ->label('Roles'),
+                    ->label(__('fields.roles')),
                 IconColumn::make('is_active')
                     ->boolean()
-                    ->label('Active'),
+                    ->label(__('fields.active')),
                 TextColumn::make('last_login_at')
-                    ->label('Last sign-in')
+                    ->label(__('fields.last_sign_in'))
                     ->dateTime()
-                    ->placeholder('Never')
+                    ->placeholder(__('fields.never'))
                     ->toggleable(),
                 TextColumn::make('created_at')
                     ->dateTime()
@@ -41,10 +42,10 @@ class UsersTable
             ->filters([
                 SelectFilter::make('roles')
                     ->relationship('roles', 'name')
-                    ->label('Role'),
+                    ->label(__('fields.role')),
                 SelectFilter::make('is_active')
                     ->options([1 => 'Active', 0 => 'Disabled'])
-                    ->label('Status'),
+                    ->label(__('fields.status')),
             ])
             ->recordActions([
                 EditAction::make(),

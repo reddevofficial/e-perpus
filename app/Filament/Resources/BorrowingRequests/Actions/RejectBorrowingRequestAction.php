@@ -14,16 +14,16 @@ class RejectBorrowingRequestAction
     public static function make(): Action
     {
         return Action::make('reject')
-            ->label('Reject')
+            ->label(__('fields.reject'))
             ->icon('heroicon-o-x-circle')
             ->color('danger')
             ->visible(fn (BorrowingRequest $record) => $record->isPending()
                 && Auth::user()?->can('reject', $record))
-            ->modalHeading('Reject borrowing request')
-            ->modalDescription('The student will keep their library privileges; only this request is closed.')
+            ->modalHeading(__('fields.reject_borrowing_request'))
+            ->modalDescription(__('fields.hint_the_student_will_keep_their_library_privileges_only_thi'))
             ->schema([
                 Textarea::make('reason')
-                    ->label('Reason')
+                    ->label(__('fields.reason'))
                     ->required()
                     ->maxLength(500)
                     ->rows(3),

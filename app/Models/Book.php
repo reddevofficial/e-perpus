@@ -67,7 +67,7 @@ class Book extends Model
         return $this->copies()->where('status', BookCopyStatus::Available->value);
     }
 
-    /** Search by ISBN, title, author or inventory number. */
+    /** Search by ISBN, title, author or nomor induk buku. */
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         $term = trim((string) $term);

@@ -43,10 +43,10 @@ class Settings extends Page
             'max_books' => $values['borrowing.max_books_per_student'] ?? config('library.borrowing.max_books_per_student'),
             'loan_days' => $values['borrowing.loan_duration_days'] ?? config('library.borrowing.loan_duration_days'),
             'max_pending' => $values['borrowing.max_pending_requests'] ?? config('library.borrowing.max_pending_requests'),
+            'pending_ttl' => $values['borrowing.pending_request_ttl_minutes'] ?? config('library.borrowing.pending_request_ttl_minutes'),
             'block_overdue' => $values['borrowing.block_when_overdue'] ?? config('library.borrowing.block_when_overdue'),
             'multiple_same_title' => $values['borrowing.allow_multiple_copies_same_book'] ?? config('library.borrowing.allow_multiple_copies_same_book'),
-            'scanner_reset' => $values['scanner.auto_reset_seconds'] ?? config('library.scanner.auto_reset_seconds'),
-            'scanner_duplicate' => $values['scanner.duplicate_window_seconds'] ?? config('library.scanner.duplicate_window_seconds'),
+            'scanner_scans' => $values['scanner.scans_per_minute'] ?? config('library.scanner.scans_per_minute'),
         ]);
     }
 
@@ -55,42 +55,45 @@ class Settings extends Page
         return $schema
             ->statePath('data')
             ->components([
-                Section::make('Library identity')
-                    ->description('Shown in the admin panel and on the tablet scanner.')
+                Section::make(__('fields.library_identity'))
+                    ->description(__('fields.hint_shown_in_the_admin_panel'))
                     ->columns(2)
                     ->schema([
-                        TextInput::make('library_name')->label('Library name')->required()->maxLength(100),
-                        TextInput::make('library_school')->label('School name')->required()->maxLength(150),
-                        TextInput::make('library_tagline')->label('Tagline')->maxLength(150)->columnSpanFull(),
+                        TextInput::make('library_name')->label(__('fields.library_name'))->required()->maxLength(100),
+                        TextInput::make('library_school')->label(__('fields.school_name'))->required()->maxLength(150),
+                        TextInput::make('library_tagline')->label(__('fields.tagline'))->maxLength(150)->columnSpanFull(),
                     ]),
-                Section::make('Borrowing rules')
+                Section::make(__('fields.borrowing_rules'))
                     ->columns(2)
                     ->schema([
                         TextInput::make('max_books')
-                            ->label('Maximum copies per student')
+                            ->label(__('fields.maximum_copies_per_student'))
                             ->numeric()->minValue(1)->maxValue(20)->required(),
                         TextInput::make('loan_days')
-                            ->label('Loan duration (days)')
+                            ->label(__('fields.loan_duration_days'))
                             ->numeric()->minValue(1)->maxValue(90)->required(),
                         TextInput::make('max_pending')
-                            ->label('Maximum pending requests per student')
+                            ->label(__('fields.maximum_pending_requests_per_student'))
                             ->numeric()->minValue(1)->maxValue(5)->required(),
+                        TextInput::make('pending_ttl')
+                            ->label(__('fields.pending_request_lifetime_minutes'))
+                            ->numeric()->minValue(0)->maxValue(1440)->required()
+                            ->helperText(__('fields.hint_unprocessed_scans_older_than_this_are_cancelled_automat')),
                         Toggle::make('block_overdue')
-                            ->label('Block new borrowing while a student has overdue books')
+                            ->label(__('fields.block_new_borrowing_while_a_student_has_overdue_books'))
                             ->default(true),
                         Toggle::make('multiple_same_title')
-                            ->label('Allow multiple copies of the same title in one loan')
+                            ->label(__('fields.allow_multiple_copies_of_the_same_title_in_one_loan'))
                             ->default(false),
                     ]),
-                Section::make('Scanner behaviour')
+                Section::make(__('fields.card_scanning'))
+                    ->description(__('fields.hint_card_scans_received_on_the_borrowing_requests_page'))
                     ->columns(2)
                     ->schema([
-                        TextInput::make('scanner_reset')
-                            ->label('Auto reset delay (seconds)')
-                            ->numeric()->minValue(3)->maxValue(60)->required(),
-                        TextInput::make('scanner_duplicate')
-                            ->label('Duplicate read window (seconds)')
-                            ->numeric()->minValue(1)->maxValue(60)->required(),
+                        TextInput::make('scanner_scans')
+                            ->label(__('fields.maximum_scans_per_minute'))
+                            ->helperText(__('fields.hint_protects_the_desk_from_a_scanner_stuck_on_repeat'))
+                            ->numeric()->minValue(1)->maxValue(120)->required(),
                     ]),
             ]);
     }
@@ -106,10 +109,10 @@ class Settings extends Page
             'borrowing.max_books_per_student' => (int) $data['max_books'],
             'borrowing.loan_duration_days' => (int) $data['loan_days'],
             'borrowing.max_pending_requests' => (int) $data['max_pending'],
+            'borrowing.pending_request_ttl_minutes' => (int) $data['pending_ttl'],
             'borrowing.block_when_overdue' => (bool) $data['block_overdue'],
             'borrowing.allow_multiple_copies_same_book' => (bool) $data['multiple_same_title'],
-            'scanner.auto_reset_seconds' => (int) $data['scanner_reset'],
-            'scanner.duplicate_window_seconds' => (int) $data['scanner_duplicate'],
+            'scanner.scans_per_minute' => (int) $data['scanner_scans'],
         ];
 
         foreach ($map as $key => $value) {
@@ -119,7 +122,7 @@ class Settings extends Page
         Notification::make()
             ->success()
             ->title('Settings saved')
-            ->body('New borrowing and scanner rules apply immediately.')
+            ->body('New borrowing and scanning rules apply immediately.')
             ->send();
     }
 }

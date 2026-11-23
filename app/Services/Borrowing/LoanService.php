@@ -43,8 +43,8 @@ class LoanService
         BorrowingRequest $request,
         array $copyIds,
         User $staff,
-        CarbonInterface $borrowedAt,
-        CarbonInterface $dueDate,
+        CarbonInterface|string $borrowedAt,
+        CarbonInterface|string $dueDate,
         ?string $notes = null,
     ): Loan {
         $copyIds = array_values(array_unique(array_map('intval', $copyIds)));
@@ -91,6 +91,19 @@ class LoanService
 
             if ($unavailable !== []) {
                 throw CopyUnavailableException::forInventoryNumbers($unavailable);
+            }
+
+            // Defence in depth: even when staff mistakenly flipped a copy back
+            // to "available" while it is still out, the open loan item blocks a
+            // second loan. Without this the unique open_copy_id index would
+            // surface as an unhandled QueryException.
+            $stillOnLoan = $copies
+                ->filter(fn (BookCopy $copy) => $copy->openLoanItems()->exists())
+                ->pluck('inventory_number')
+                ->all();
+
+            if ($stillOnLoan !== []) {
+                throw CopyUnavailableException::forInventoryNumbers($stillOnLoan);
             }
 
             if (! $this->eligibility->allowMultipleCopiesSameBook()

@@ -14,17 +14,18 @@ class UserForm
     {
         return $schema
             ->components([
-                Section::make('Account')
+                Section::make(__('fields.account'))
                     ->columns(2)
                     ->schema([
                         TextInput::make('name')
                             ->required()
                             ->maxLength(150),
                         TextInput::make('email')
-                            ->label('Email address')
+                            ->label(__('fields.email_address'))
                             ->email()
-                            ->required()
-                            ->unique(ignoreRecord: true),
+                            ->required(fn ($record) => ! $record?->isStudent())
+                            ->unique(ignoreRecord: true)
+                            ->helperText(__('fields.hint_staff_accounts_only_students_sign_in_with_their_nipd_an')),
                         TextInput::make('password')
                             ->password()
                             ->revealable()
@@ -39,9 +40,9 @@ class UserForm
                             ->multiple()
                             ->preload()
                             ->required()
-                            ->helperText('Administrator: full access. Librarian: circulation and collection management.'),
+                            ->helperText(__('fields.hint_administrator_full_access_librarian_circulation_and_col')),
                         Toggle::make('is_active')
-                            ->label('Can sign in')
+                            ->label(__('fields.can_sign_in'))
                             ->default(true)
                             ->required(),
                     ]),

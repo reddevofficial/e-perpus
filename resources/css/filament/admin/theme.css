@@ -1,0 +1,393 @@
+/**
+ * Admin panel theme — visual parity with the student portal.
+ *
+ * The frontend palette lives in `resources/css/app.css` (`@theme`). Here the
+ * same Teal–Ink values are applied to Filament's own component classes, so the
+ * panel and `/siswa` look like one product without touching any Filament markup.
+ *
+ * These rules are deliberately outside Tailwind's `@layer`s: unlayered CSS wins
+ * over layered utilities, which is what lets one rule restyle a Filament
+ * component that carries `bg-white`/`rounded-xl` utilities. Every rule that sets
+ * a colour therefore also has a `.dark` twin, or dark mode would regress.
+ */
+
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+:root {
+    --ep-canvas: #f7fafa;
+    --ep-ink: #0f2a28;
+    --ep-muted: #6b8a85;
+    --ep-line: #ddedea;
+    --ep-brand-50: #f0fdfa;
+    --ep-brand-100: #ccfbf1;
+    --ep-brand-200: #99f6e4;
+    --ep-brand-500: #0d9488;
+    --ep-brand-700: #0f766e;
+    --ep-brand-900: #134e4a;
+    --ep-radius: 1rem;
+    --ep-shadow: 0 12px 28px -24px rgb(15 42 40 / 0.55);
+}
+
+/* -------------------------------------------------------------------------
+   Layout surfaces
+   ------------------------------------------------------------------------- */
+
+body.fi-body {
+    background-color: var(--ep-canvas);
+    color: var(--ep-ink);
+    font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+}
+
+.fi-sidebar {
+    background-color: #fff;
+    border-inline-end: 1px solid var(--ep-line);
+}
+
+.fi-topbar {
+    background-color: rgb(255 255 255 / 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--ep-line);
+    box-shadow: none;
+}
+
+.fi-page-header-heading-title {
+    color: var(--ep-ink);
+    letter-spacing: -0.015em;
+}
+
+.fi-page-header-heading-subheading,
+.fi-page-header-description {
+    color: var(--ep-muted);
+}
+
+/* -------------------------------------------------------------------------
+   Sidebar navigation — pill items, teal active state (like the portal menu)
+   ------------------------------------------------------------------------- */
+
+.fi-sidebar-item-button {
+    border-radius: 0.75rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.fi-sidebar-item-button:hover {
+    background-color: var(--ep-brand-50);
+}
+
+.fi-sidebar-item.fi-sidebar-item-active > .fi-sidebar-item-button {
+    background-color: var(--ep-brand-700);
+    color: #fff;
+}
+
+.fi-sidebar-item.fi-sidebar-item-active > .fi-sidebar-item-button .fi-sidebar-item-label,
+.fi-sidebar-item.fi-sidebar-item-active > .fi-sidebar-item-button .fi-icon {
+    color: #fff;
+}
+
+.fi-sidebar-group-label,
+.fi-sidebar-group-button .fi-sidebar-group-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ep-muted);
+}
+
+.fi-sidebar-header,
+.fi-sidebar-footer {
+    border-color: var(--ep-line);
+}
+
+/* -------------------------------------------------------------------------
+   Cards, sections and tables
+   ------------------------------------------------------------------------- */
+
+/*
+   Only *contained* sections are cards. Filament renders classes, forms and the
+   stats-overview widget inside `.fi-section-not-contained`, which must stay
+   borderless — otherwise the dashboard wraps its six stat cards in one big box.
+*/
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-table,
+.fi-wi-stats-overview-stat,
+.fi-dropdown-panel {
+    background-color: #fff;
+    border: 1px solid var(--ep-line);
+    border-radius: var(--ep-radius);
+    box-shadow: var(--ep-shadow);
+}
+
+.fi-section-header-heading,
+.fi-ta-header-heading {
+    color: var(--ep-ink);
+    letter-spacing: -0.01em;
+}
+
+.fi-section-header-description,
+.fi-ta-header-description {
+    color: var(--ep-muted);
+}
+
+.fi-ta-header {
+    background-color: #fff;
+    border-bottom: 1px solid var(--ep-line);
+}
+
+.fi-ta-header-cell {
+    color: var(--ep-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background-color: var(--ep-canvas);
+    border-bottom: 1px solid var(--ep-line);
+}
+
+.fi-ta-cell {
+    border-bottom: 1px solid var(--ep-line);
+}
+
+.fi-ta-row.fi-clickable:hover,
+.fi-ta-row.fi-striped,
+.fi-ta-row > td {
+    background-color: transparent;
+}
+
+.fi-ta-row.fi-clickable:hover {
+    background-color: var(--ep-brand-50);
+}
+
+.fi-ta-empty-state .fi-ta-empty-state-heading {
+    color: var(--ep-ink);
+}
+
+/* -------------------------------------------------------------------------
+   Controls
+   ------------------------------------------------------------------------- */
+
+.fi-input-wrp,
+.fi-select-input-wrp {
+    border-radius: 0.75rem;
+    border: 1px solid var(--ep-line);
+    background-color: #fff;
+}
+
+.fi-input-wrp:focus-within,
+.fi-select-input-wrp:focus-within {
+    border-color: var(--ep-brand-500);
+    box-shadow: 0 0 0 3px rgb(13 148 136 / 0.15);
+}
+
+.fi-btn {
+    border-radius: 0.75rem;
+    font-weight: 600;
+}
+
+.fi-badge {
+    border-radius: 9999px;
+}
+
+.fi-breadcrumbs-item-label {
+    color: var(--ep-muted);
+}
+
+a.fi-link,
+.fi-link {
+    color: var(--ep-brand-700);
+}
+
+/* -------------------------------------------------------------------------
+   Sidebar scrollbar
+   -------------------------------------------------------------------------
+   The default desktop scrollbar is a 15 px grey slab that cuts into the white
+   sidebar. It follows the theme instead: slim, teal thumb, transparent track,
+   and `scrollbar-gutter` so collapsing the sidebar does not shift the labels.
+   ------------------------------------------------------------------------- */
+
+.fi-sidebar-nav {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(13 148 136 / 0.45) transparent;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+}
+
+.fi-sidebar-nav::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.fi-sidebar-nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.fi-sidebar-nav::-webkit-scrollbar-thumb {
+    background-color: rgb(13 148 136 / 0.45);
+    border-radius: 9999px;
+}
+
+.fi-sidebar-nav::-webkit-scrollbar-thumb:hover,
+.fi-sidebar-nav::-webkit-scrollbar-thumb:active {
+    background-color: var(--ep-brand-700);
+}
+
+.dark .fi-sidebar-nav {
+    scrollbar-color: rgb(153 246 228 / 0.35) transparent;
+}
+
+.dark .fi-sidebar-nav::-webkit-scrollbar-thumb {
+    background-color: rgb(153 246 228 / 0.35);
+}
+
+.dark .fi-sidebar-nav::-webkit-scrollbar-thumb:hover,
+.dark .fi-sidebar-nav::-webkit-scrollbar-thumb:active {
+    background-color: var(--ep-brand-200);
+}
+
+/* -------------------------------------------------------------------------
+   Dark mode twins
+   -------------------------------------------------------------------------
+   Dark mode is *black* green, not green: the surfaces are a near-black neutral
+   with a faint teal cast, and only the accents (active nav item, links, focus
+   rings) stay teal. Deep-teal panels read as “all green” and flatten the
+   hierarchy, so the canvas, sidebar and cards use three distinct near-blacks.
+   ------------------------------------------------------------------------- */
+
+.dark {
+    --ep-canvas-dark: #060b0a;
+    --ep-surface-dark: #0b1211;
+    --ep-raised-dark: #101817;
+    --ep-line-dark: rgb(255 255 255 / 0.08);
+}
+
+.dark body.fi-body {
+    background-color: var(--ep-canvas-dark);
+    color: #e7efee;
+}
+
+.dark .fi-sidebar,
+.dark .fi-topbar {
+    background-color: var(--ep-surface-dark);
+    border-color: var(--ep-line-dark);
+}
+
+.dark .fi-topbar {
+    background-color: rgb(11 18 17 / 0.9);
+}
+
+.dark .fi-sidebar-item-button {
+    color: #cddad8;
+}
+
+.dark .fi-sidebar-item-button:hover {
+    background-color: rgb(255 255 255 / 0.05);
+    color: #fff;
+}
+
+.dark .fi-sidebar-item.fi-sidebar-item-active > .fi-sidebar-item-button {
+    background-color: var(--ep-brand-700);
+    color: #fff;
+}
+
+.dark .fi-sidebar-group-label,
+.dark .fi-sidebar-group-button .fi-sidebar-group-label {
+    color: #7f938f;
+}
+
+.dark .fi-section:not(.fi-section-not-contained),
+.dark .fi-ta-ctn,
+.dark .fi-wi-table,
+.dark .fi-wi-stats-overview-stat,
+.dark .fi-dropdown-panel,
+.dark .fi-modal-window {
+    background-color: var(--ep-raised-dark);
+    border-color: var(--ep-line-dark);
+    box-shadow: none;
+}
+
+.dark .fi-ta-header,
+.dark .fi-ta-header-cell {
+    background-color: #0a100f;
+    border-color: var(--ep-line-dark);
+    color: #8ba29d;
+}
+
+.dark .fi-ta-cell {
+    border-color: var(--ep-line-dark);
+}
+
+.dark .fi-ta-row.fi-clickable:hover {
+    background-color: rgb(255 255 255 / 0.04);
+}
+
+.dark .fi-input-wrp,
+.dark .fi-select-input-wrp {
+    background-color: #0a100f;
+    border-color: rgb(255 255 255 / 0.1);
+}
+
+.dark .fi-input-wrp:focus-within,
+.dark .fi-select-input-wrp:focus-within {
+    border-color: var(--ep-brand-500);
+    box-shadow: 0 0 0 3px rgb(13 148 136 / 0.22);
+}
+
+.dark .fi-section-header-heading,
+.dark .fi-ta-header-heading,
+.dark .fi-page-header-heading-title,
+.dark .fi-modal-heading {
+    color: #f1f8f7;
+}
+
+.dark .fi-section-header-description,
+.dark .fi-ta-header-description,
+.dark .fi-page-header-heading-subheading,
+.dark .fi-breadcrumbs-item-label {
+    color: #8ba29d;
+}
+
+.dark a.fi-link,
+.dark .fi-link {
+    color: var(--ep-brand-200);
+}
+
+.dark .fi-sidebar-header,
+.dark .fi-sidebar-footer {
+    border-color: var(--ep-line-dark);
+}
+
+/* -------------------------------------------------------------------------
+   Page scrollbar
+   -------------------------------------------------------------------------
+   Same slim teal bar as the student area, so the whole product scrolls alike.
+   ------------------------------------------------------------------------- */
+
+html {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(13 148 136 / 0.4) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: rgb(13 148 136 / 0.35);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+    background-color: var(--ep-brand-700);
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}

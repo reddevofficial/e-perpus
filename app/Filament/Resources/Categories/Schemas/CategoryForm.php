@@ -13,7 +13,7 @@ class CategoryForm
         return $schema
             ->components([
                 TextInput::make('name')
-                    ->label('Category name')
+                    ->label(__('fields.category_name'))
                     ->required()
                     ->maxLength(100)
                     ->unique(ignoreRecord: true)
@@ -21,7 +21,7 @@ class CategoryForm
                 TextInput::make('slug')
                     ->maxLength(120)
                     ->unique(ignoreRecord: true)
-                    ->helperText('Leave blank to generate automatically from the name.'),
+                    ->helperText(__('fields.hint_leave_blank_to_generate_automatically_from_the_name')),
                 Textarea::make('description')
                     ->rows(3)
                     ->columnSpanFull(),

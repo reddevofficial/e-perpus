@@ -36,8 +36,18 @@ class InspectAttendanceDatabase extends Command
 
         $filter = $this->option('table');
         $names = collect($tables)
-            ->map(fn ($table) => is_array($table) ? ($table['name'] ?? null) : ($table->name ?? null))
+            ->map(fn ($table) => [
+                'name' => is_array($table) ? ($table['name'] ?? null) : ($table->name ?? null),
+                'schema' => is_array($table) ? ($table['schema'] ?? null) : ($table->schema ?? null),
+            ])
+            // MySQL lists every non-system schema; keep only this connection's
+            // database so equally named tables elsewhere cannot be inspected.
+            ->when($database, fn ($collection) => $collection->filter(
+                fn (array $table) => $table['schema'] === null || $table['schema'] === $database
+            ))
+            ->pluck('name')
             ->filter()
+            ->unique()
             ->when($filter, fn ($collection) => $collection->filter(fn ($name) => $name === $filter))
             ->values();
 
