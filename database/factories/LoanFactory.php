@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\LoanKind;
 use App\Enums\LoanStatus;
 use App\Models\Loan;
 use App\Models\User;
@@ -24,6 +25,11 @@ class LoanFactory extends Factory
             'due_date' => now()->addDays(7)->toDateString(),
             'status' => LoanStatus::Active,
         ];
+    }
+
+    public function textbook(): static
+    {
+        return $this->state(fn () => ['kind' => LoanKind::Textbook]);
     }
 
     public function overdue(): static

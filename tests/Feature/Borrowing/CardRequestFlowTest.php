@@ -3,6 +3,7 @@
 use App\Enums\BorrowingRequestStatus;
 use App\Filament\Resources\BorrowingRequests\Pages\ListBorrowingRequests;
 use App\Models\BorrowingRequest;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Livewire\Livewire;
@@ -52,7 +53,7 @@ it('creates the same pending request from the desk when the tablet cannot scan',
     $this->actingAs(librarianUser());
 
     Livewire::test(ListBorrowingRequests::class)
-        ->callAction('createFromCard', ['uuid' => attendanceUuid('active')])
+        ->callAction(TestAction::make('createFromCard')->table(), ['uuid' => attendanceUuid('active')])
         ->assertHasNoActionErrors();
 
     $request = BorrowingRequest::sole();
@@ -68,7 +69,7 @@ it('does not duplicate a pending request created from the desk', function () {
     pendingRequestFor(attendanceUuid('active'));
 
     Livewire::test(ListBorrowingRequests::class)
-        ->callAction('createFromCard', ['uuid' => attendanceUuid('active')]);
+        ->callAction(TestAction::make('createFromCard')->table(), ['uuid' => attendanceUuid('active')]);
 
     $this->assertDatabaseCount('borrowing_requests', 1);
 });

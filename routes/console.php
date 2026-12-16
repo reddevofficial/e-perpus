@@ -27,3 +27,10 @@ Schedule::command('library:overdue-summary')
     ->dailyAt('07:00')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
+
+// School books for the ISBN lookup in the book form. Writes one index file to
+// storage; the lookup keeps working on the previous one when SIBI is down.
+Schedule::command('library:sync-sibi-catalogue')
+    ->weeklyOn(0, '02:30')
+    ->timezone(config('app.timezone'))
+    ->withoutOverlapping();

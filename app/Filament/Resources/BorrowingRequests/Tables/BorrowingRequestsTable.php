@@ -4,6 +4,7 @@ namespace App\Filament\Resources\BorrowingRequests\Tables;
 
 use App\Enums\BorrowingRequestStatus;
 use App\Filament\Resources\BorrowingRequests\Actions\CancelBorrowingRequestAction;
+use App\Filament\Resources\BorrowingRequests\Actions\CreateBorrowingRequestFromCardAction;
 use App\Filament\Resources\BorrowingRequests\Actions\ProcessBorrowingRequestAction;
 use App\Filament\Resources\BorrowingRequests\Actions\RejectBorrowingRequestAction;
 use App\Filament\Resources\BorrowingRequests\BorrowingRequestResource;
@@ -61,6 +62,9 @@ class BorrowingRequestsTable
                 ProcessBorrowingRequestAction::make(),
                 CancelBorrowingRequestAction::make(),
                 RejectBorrowingRequestAction::make(),
+            ])
+            ->toolbarActions([
+                CreateBorrowingRequestFromCardAction::make(),
             ])
             ->recordUrl(fn ($record) => BorrowingRequestResource::getUrl('view', ['record' => $record]));
     }

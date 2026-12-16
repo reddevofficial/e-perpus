@@ -7,6 +7,7 @@ use App\Enums\BookCopyStatus;
 use App\Models\BookCopy;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
@@ -65,6 +66,7 @@ class BookCopiesTable
                     ->visible(fn (BookCopy $record) => ! $record->hasLoanHistory()),
             ])
             ->toolbarActions([
+                CreateAction::make(),
                 BulkActionGroup::make([
                     BulkAction::make('deleteSelected')
                         ->label(__('fields.delete_selected'))

@@ -50,7 +50,7 @@ class CreateStudentAccount extends Command
             return self::FAILURE;
         }
 
-        $format = (string) config('library.students.password_format', 'dmY');
+        $format = (string) config('library.students.password_format', 'Ymd');
 
         $this->info('Student account ready.');
         $this->table(['Field', 'Value'], [
@@ -63,7 +63,7 @@ class CreateStudentAccount extends Command
             ['Account state', $user->wasRecentlyCreated ? 'created' : 'updated'],
         ]);
 
-        $this->line('The password itself is not printed. Students sign in with their NIPD and their date of birth (ddmmyyyy).');
+        $this->line('The password itself is not printed. Students sign in with their NIPD and their date of birth (yyyymmdd).');
 
         return self::SUCCESS;
     }

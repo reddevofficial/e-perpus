@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Book extends Model
 {
@@ -25,6 +26,8 @@ class Book extends Model
         'description',
         'cover_image',
         'language',
+        'is_textbook',
+        'textbook_classes',
         'page_count',
     ];
 
@@ -33,6 +36,8 @@ class Book extends Model
         return [
             'publication_year' => 'integer',
             'page_count' => 'integer',
+            'is_textbook' => 'boolean',
+            'textbook_classes' => 'array',
         ];
     }
 
@@ -54,6 +59,38 @@ class Book extends Model
     public function copies(): HasMany
     {
         return $this->hasMany(BookCopy::class);
+    }
+
+    /** Buku paket only. */
+    public function scopeTextbooks(Builder $query): Builder
+    {
+        return $query->where('is_textbook', true);
+    }
+
+    /** The reading collection, without buku paket. */
+    public function scopeGeneral(Builder $query): Builder
+    {
+        return $query->where('is_textbook', false);
+    }
+
+    /**
+     * `textbook_classes` holds the start of a class name, in whole words: "XI"
+     * covers "XI PPLG A" but not "XII PPLG A". Empty means every class.
+     */
+    public function isTextbookForClass(?string $className): bool
+    {
+        if (! $this->is_textbook) {
+            return false;
+        }
+
+        if (blank($this->textbook_classes)) {
+            return true;
+        }
+
+        $className = Str::squish((string) $className).' ';
+
+        return collect($this->textbook_classes)
+            ->contains(fn (string $prefix): bool => str_starts_with($className, $prefix.' '));
     }
 
     /** Every physical copy loan item, used by borrowing reports. */

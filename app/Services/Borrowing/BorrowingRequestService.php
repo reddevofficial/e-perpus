@@ -39,7 +39,7 @@ class BorrowingRequestService
         $this->expireStaleForStudent($student->uuid);
 
         $this->assertNoPendingRequest($student);
-        $this->eligibility->assertStudentMayBorrow($student->uuid, 1);
+        $this->eligibility->assertStudentMayRequest($student->uuid, $student->className);
 
         try {
             $request = DB::transaction(function () use ($student, $device) {

@@ -30,9 +30,9 @@ Route::prefix('siswa')->name('siswa.')->group(function (): void {
     Route::middleware('student.area')->group(function (): void {
         Route::livewire('/', 'siswa.dashboard')->name('dashboard');
         Route::livewire('pinjaman', 'siswa.loans')->name('loans');
+        Route::livewire('buku-paket', 'siswa.textbooks')->name('textbooks');
         Route::livewire('riwayat', 'siswa.history')->name('history');
         Route::livewire('bookmark', 'siswa.bookmarks')->name('bookmarks');
-        Route::livewire('progres', 'siswa.progress')->name('progress');
         Route::livewire('notifikasi', 'siswa.notifications')->name('notifications');
         Route::livewire('profil', 'siswa.profile')->name('profile');
         Route::livewire('buku', 'siswa.books')->name('books');

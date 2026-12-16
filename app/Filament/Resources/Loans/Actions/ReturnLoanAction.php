@@ -42,6 +42,7 @@ class ReturnLoanAction
                     ->label(__('fields.copies_being_returned'))
                     ->schema([
                         Hidden::make('loan_item_id'),
+                        Hidden::make('title')->dehydrated(false),
                         TextInput::make('inventory_number')
                             ->label(__('fields.inventory_number'))
                             ->disabled()
@@ -52,13 +53,15 @@ class ReturnLoanAction
                             ->default(BookCondition::Good->value)
                             ->required(),
                     ])
+                    ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
                     ->columns(2)
                     ->default(fn (Loan $record) => $record->openItems()
-                        ->with('bookCopy')
+                        ->with('bookCopy.book')
                         ->get()
                         ->mapWithKeys(fn ($item) => [
                             (string) Str::uuid() => [
                                 'loan_item_id' => $item->getKey(),
+                                'title' => $item->bookCopy?->book?->title,
                                 'inventory_number' => $item->bookCopy?->inventory_number,
                                 'condition' => BookCondition::Good->value,
                             ],

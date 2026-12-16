@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Books\RelationManagers;
 
 use App\Enums\BookCondition;
 use App\Enums\BookCopyStatus;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -75,16 +74,13 @@ class CopiesRelationManager extends RelationManager
                     ->placeholder('—'),
             ])
             ->filters([])
-            ->headerActions([
-                CreateAction::make(),
-            ])
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make()
                     ->visible(fn ($record) => $record->loanItems()->count() === 0),
             ])
             ->toolbarActions([
-                BulkActionGroup::make([]),
+                CreateAction::make(),
             ]);
     }
 }

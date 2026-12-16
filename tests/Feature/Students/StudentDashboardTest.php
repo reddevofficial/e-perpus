@@ -1,13 +1,13 @@
 <?php
 
 use App\Services\Student\BookmarkService;
-use App\Services\Student\ReadingProgressService;
+use App\Services\Student\StudentDashboardService;
 use Livewire\Livewire;
 use Tests\Support\IctAttendanceSchema;
 
 /**
- * Student dashboard (/siswa): featured book, stats, recommendations, continue
- * reading, popular books, bookmarks, reading progress and notifications —
+ * Student dashboard (/siswa): featured book, stats, recommendations,
+ * popular books, bookmarks and notifications —
  * all derived from real records.
  */
 beforeEach(function () {
@@ -52,21 +52,7 @@ it('shows empty states when the library has no data', function () {
         ->get(route('siswa.dashboard'))
         ->assertOk()
         ->assertSee('Belum ada rekomendasi')
-        ->assertDontSee('Lanjutkan membaca')
         ->assertDontSee('Buku populer');
-});
-
-it('shows continue reading with the real progress percentage', function () {
-    $book = makeBookWithCopies(1, ['title' => 'Laskar Pelangi']);
-
-    app(ReadingProgressService::class)->update(IctAttendanceSchema::ACTIVE_UUID, $book->getKey(), 40);
-
-    $this->actingAs(studentPortalUser())
-        ->get(route('siswa.dashboard'))
-        ->assertOk()
-        ->assertSee('Lanjutkan membaca')
-        ->assertSee('Laskar Pelangi')
-        ->assertSee('40% selesai');
 });
 
 it('toggles a bookmark from the dashboard and persists it', function () {
@@ -93,37 +79,6 @@ it('toggles a bookmark from the dashboard and persists it', function () {
         ->assertDispatched('notify');
 
     $this->assertDatabaseMissing('bookmarks', ['book_id' => $book->getKey()]);
-});
-
-it('saves reading progress from the book detail page', function () {
-    $book = makeBookWithCopies(1, ['title' => 'Filosofi Teras']);
-
-    Livewire::actingAs(studentPortalUser())
-        ->test('siswa.book', ['book' => $book])
-        ->set('readingProgress', 65)
-        ->call('saveProgress')
-        ->assertHasNoErrors()
-        ->assertDispatched('notify');
-
-    $this->assertDatabaseHas('reading_progress', [
-        'student_uuid' => IctAttendanceSchema::ACTIVE_UUID,
-        'book_id' => $book->getKey(),
-        'progress' => 65,
-    ]);
-
-    $this->actingAs(studentPortalUser())
-        ->get(route('siswa.progress'))
-        ->assertOk()
-        ->assertSee('Filosofi Teras')
-        ->assertSee('65%');
-});
-
-it('keeps the progress within 0..100', function () {
-    $book = makeBookWithCopies(1, ['title' => 'Clamps']);
-
-    app(ReadingProgressService::class)->update(IctAttendanceSchema::ACTIVE_UUID, $book->getKey(), 120);
-
-    expect(app(ReadingProgressService::class)->percentFor(IctAttendanceSchema::ACTIVE_UUID, $book))->toBe(100);
 });
 
 it('shows notifications for overdue loans', function () {
@@ -156,4 +111,55 @@ it('has no coloured stat card section left on the dashboard', function () {
         ->assertDontSee('from-teal-100', false)
         ->assertDontSee('bg-teal-600', false)
         ->assertDontSee('bg-rose-600', false);
+});
+
+it('lists the books a student still has, the most urgent first', function () {
+    $later = activeLoanForStudent(IctAttendanceSchema::ACTIVE_UUID, 1, ['due_date' => today()->addDays(6)->toDateString()]);
+    $sooner = activeLoanForStudent(IctAttendanceSchema::ACTIVE_UUID, 1, ['due_date' => today()->addDays(2)->toDateString()]);
+
+    $titleOf = fn ($loan) => $loan->items->first()->bookCopy->book->title;
+
+    $this->actingAs(studentPortalUser())
+        ->get(route('siswa.dashboard'))
+        ->assertOk()
+        ->assertSeeInOrder([$titleOf($sooner).' perlu dikembalikan dalam 2 hari.', 'Sedang Anda pinjam', $titleOf($sooner), '2 hari lagi', $titleOf($later), '6 hari lagi'])
+        ->assertDontSee('Cara meminjam buku');
+});
+
+it('explains how to borrow when the student has no loans', function () {
+    $this->actingAs(studentPortalUser())
+        ->get(route('siswa.dashboard'))
+        ->assertOk()
+        ->assertSee('Anda tidak punya pinjaman')
+        ->assertSee('Cara meminjam buku')
+        ->assertDontSee('Sedang Anda pinjam');
+});
+
+it('links each category to the filtered catalogue', function () {
+    $book = makeBookWithCopies();
+
+    $this->actingAs(studentPortalUser())
+        ->get(route('siswa.dashboard'))
+        ->assertOk()
+        ->assertSee(route('siswa.books', ['kategori' => $book->category_id]), false);
+});
+
+it('puts returned books on the shelf of the student who read them', function () {
+    $loan = activeLoanForStudent(IctAttendanceSchema::ACTIVE_UUID);
+    $book = $loan->items->first()->bookCopy->book;
+
+    $this->actingAs(studentPortalUser())
+        ->get(route('siswa.dashboard'))
+        ->assertOk()
+        ->assertSee('Rak ini masih kosong');
+
+    $loan->items->first()->update(['returned_at' => now()]);
+
+    expect(app(StudentDashboardService::class)->finishedBooks(IctAttendanceSchema::ACTIVE_UUID)->modelKeys())->toBe([$book->getKey()])
+        ->and(app(StudentDashboardService::class)->finishedBooks(IctAttendanceSchema::DELETED_UUID))->toBeEmpty();
+
+    $this->get(route('siswa.dashboard'))
+        ->assertOk()
+        ->assertDontSee('Rak ini masih kosong')
+        ->assertSee('Setiap buku yang Anda kembalikan berdiri di sini.');
 });

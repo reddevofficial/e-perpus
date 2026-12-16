@@ -30,4 +30,24 @@ class BorrowingNotAllowedException extends RuntimeException
     {
         return new self('Aturan perpustakaan hanya mengizinkan satu eksemplar dari judul yang sama per transaksi peminjaman.');
     }
+
+    public static function notATextbookForClass(string $title, ?string $className): self
+    {
+        return new self("\"{$title}\" bukan buku paket untuk ".(filled($className) ? "kelas {$className}." : 'siswa ini.'));
+    }
+
+    public static function textbookAlreadyHeld(string $title): self
+    {
+        return new self("Siswa masih memegang \"{$title}\". Catat pengembaliannya dulu.");
+    }
+
+    public static function textbookTwice(): self
+    {
+        return new self('Setiap judul buku paket hanya dipinjamkan satu eksemplar per siswa.');
+    }
+
+    public static function textbookInGeneralLoan(string $title): self
+    {
+        return new self("\"{$title}\" adalah buku paket. Pilih jenis peminjaman Buku paket.");
+    }
 }

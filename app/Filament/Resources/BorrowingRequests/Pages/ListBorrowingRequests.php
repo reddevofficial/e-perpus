@@ -7,7 +7,6 @@ use App\Exceptions\BorrowingNotAllowedException;
 use App\Exceptions\DuplicateBorrowingRequestException;
 use App\Exceptions\StudentInactiveException;
 use App\Exceptions\StudentNotFoundException;
-use App\Filament\Resources\BorrowingRequests\Actions\CreateBorrowingRequestFromCardAction;
 use App\Filament\Resources\BorrowingRequests\BorrowingRequestResource;
 use App\Services\Borrowing\BorrowingRequestService;
 use Filament\Notifications\Notification;
@@ -29,13 +28,6 @@ use Throwable;
 class ListBorrowingRequests extends ListRecords
 {
     protected static string $resource = BorrowingRequestResource::class;
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            CreateBorrowingRequestFromCardAction::make(),
-        ];
-    }
 
     #[On('scan-card')]
     public function scan(string $uuid): void

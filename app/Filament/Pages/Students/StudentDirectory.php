@@ -11,13 +11,11 @@ use App\Services\Reporting\OverdueSummaryService;
 use App\Services\Student\StudentLookupService;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Forms\Components\TextInput;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
@@ -66,6 +64,9 @@ class StudentDirectory extends Page implements HasTable
 
         return $table
             ->query(fn () => $service->query()->orderBy('name'))
+            ->searchable()
+            ->searchUsing(fn ($query, string $search) => $service->applySearch($query, $search))
+            ->searchPlaceholder(__('fields.name_student_number_or_card_uuid'))
             ->columns([
                 TextColumn::make('name')
                     ->label(__('fields.student'))
@@ -100,17 +101,6 @@ class StudentDirectory extends Page implements HasTable
                     ->fontFamily('mono'),
             ])
             ->filters([
-                Filter::make('search')
-                    ->label(__('fields.search'))
-                    ->form([
-                        TextInput::make('term')
-                            ->label(__('fields.name_student_number_or_card_uuid'))
-                            ->placeholder(__('fields.type_to_search')),
-                    ])
-                    ->query(fn ($query, array $data) => $service->applySearch($query, (string) ($data['term'] ?? '')))
-                    ->indicateUsing(fn (array $data) => filled($data['term'] ?? null)
-                        ? 'Cari: '.$data['term']
-                        : null),
                 SelectFilter::make('class')
                     ->label(__('fields.class'))
                     ->searchable()

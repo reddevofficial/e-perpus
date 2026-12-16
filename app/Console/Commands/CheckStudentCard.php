@@ -118,7 +118,7 @@ class CheckStudentCard extends Command
             $report['total_loans'] = Loan::query()->where('student_uuid', $uuid)->count();
 
             if ($report['blocking_reason'] === null) {
-                $eligibility->assertStudentMayBorrow($uuid, 1);
+                $eligibility->assertStudentMayRequest($uuid, $student->className);
                 $report['would_create_request'] = true;
             }
         } catch (BorrowingNotAllowedException $e) {

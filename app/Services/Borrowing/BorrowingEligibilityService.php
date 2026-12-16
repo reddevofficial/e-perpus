@@ -18,15 +18,17 @@ class BorrowingEligibilityService
 {
     public function __construct(
         private readonly SettingsService $settings,
+        private readonly TextbookService $textbooks,
     ) {}
 
-    /** Number of physical copies currently out on active loans. */
+    /** Copies currently out on active general loans. Buku paket have their own limit. */
     public function activeCopiesCount(string $studentUuid): int
     {
         return LoanItem::query()
             ->whereNull('returned_at')
             ->whereHas('loan', function ($query) use ($studentUuid) {
                 $query->where('student_uuid', $studentUuid)
+                    ->general()
                     ->where('status', LoanStatus::Active);
             })
             ->count();
@@ -35,6 +37,7 @@ class BorrowingEligibilityService
     public function hasOverdueCopies(string $studentUuid): bool
     {
         return Loan::query()
+            ->general()
             ->overdue()
             ->where('student_uuid', $studentUuid)
             ->exists();
@@ -66,6 +69,23 @@ class BorrowingEligibilityService
 
         if ($this->activeCopiesCount($studentUuid) + $additionalCopies > $this->maxCopies()) {
             throw BorrowingNotAllowedException::limitReached($this->maxCopies());
+        }
+    }
+
+    /**
+     * A card scan opens a request for either kind of loan. A student whose
+     * general loans are used up can still collect buku paket.
+     *
+     * @throws BorrowingNotAllowedException
+     */
+    public function assertStudentMayRequest(string $studentUuid, ?string $className): void
+    {
+        try {
+            $this->assertStudentMayBorrow($studentUuid, 1);
+        } catch (BorrowingNotAllowedException $e) {
+            if (! $this->textbooks->hasLendable($studentUuid, $className)) {
+                throw $e;
+            }
         }
     }
 }

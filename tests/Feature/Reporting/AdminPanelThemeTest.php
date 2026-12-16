@@ -18,6 +18,21 @@ it('loads the custom panel theme instead of the default one', function () {
         ->assertSee('build/assets/theme-', false);
 });
 
+it('signs staff in on the same page layout as the students', function () {
+    $this->get('/petugas/login')
+        ->assertOk()
+        ->assertSee('ep-login', false)
+        ->assertSee('images/login-bookshelf-1200.webp', false)
+        ->assertSee(__('panel.login.title'))
+        ->assertSee(route('siswa.login'), false);
+});
+
+it('draws the staff avatar itself instead of asking an outside service', function () {
+    $this->actingAs($this->admin)->get('/petugas')
+        ->assertOk()
+        ->assertDontSee('ui-avatars.com', false);
+});
+
 it('shows the SMKN 2 Banjarmasin crest as the panel brand logo and favicon', function () {
     $this->actingAs($this->admin)->get('/petugas')
         ->assertOk()
@@ -57,7 +72,7 @@ it('ships the teal-ink surface rules in the built theme', function () {
         ->toContain('--ep-canvas:#f7fafa')
         ->toContain('--ep-ink:#0f2a28')
         ->toContain('--ep-brand-700:#0f766e')
-        ->toContain('.fi-sidebar-item.fi-sidebar-item-active')
+        ->toContain('.fi-sidebar-item.fi-active')
         ->toContain('.fi-ta-header-cell')
         ->toContain('.fi-input-wrp:focus-within');
 });

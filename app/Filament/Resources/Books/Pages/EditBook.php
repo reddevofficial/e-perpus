@@ -2,22 +2,13 @@
 
 namespace App\Filament\Resources\Books\Pages;
 
+use App\Filament\Concerns\DeletesFromFormFooter;
 use App\Filament\Resources\Books\BookResource;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditBook extends EditRecord
 {
-    protected static string $resource = BookResource::class;
+    use DeletesFromFormFooter;
 
-    protected function getHeaderActions(): array
-    {
-        return [
-            DeleteAction::make(),
-            ForceDeleteAction::make(),
-            RestoreAction::make(),
-        ];
-    }
+    protected static string $resource = BookResource::class;
 }

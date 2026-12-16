@@ -333,6 +333,10 @@ class StudentLookupService
 
                 $query->orWhere("{$table}.".$this->safeColumn($columns[$key], $key), 'like', $like);
             }
+
+            if (filled($columns['nipd'] ?? null) && $this->hasColumn($table, $columns['nipd'])) {
+                $query->orWhere("{$table}.".$this->safeColumn($columns['nipd'], 'nipd'), 'like', $like);
+            }
         });
     }
 

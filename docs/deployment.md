@@ -218,7 +218,7 @@ sudo systemctl reload php8.3-fpm
 4. **Circulation → Borrowing requests** opens for a librarian account.
 5. Scanning a real student card while on that page adds a pending request to the table.
 6. `php artisan library:student-account <uuid>` creates a student login whose password is the
-   student's date of birth (`STUDENT_PASSWORD_FORMAT`, default `dmY`).
+   student's date of birth (`STUDENT_PASSWORD_FORMAT`, default `Ymd`).
 6. Staff processes that request; a copy's status becomes `borrowed`.
 7. Return it; the copy is `available` again.
 8. CSV export from a report downloads.

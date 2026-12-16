@@ -4,8 +4,8 @@ use App\Services\Student\StudentAccountService;
 use Tests\Support\IctAttendanceSchema;
 
 /**
- * The student area's chrome: a soft, larger-typed sidebar and slim themed
- * scrollbars. Asserted against the built CSS plus the rendered layout, since
+ * The student area's chrome: a grouped sidebar, the top bar and
+ * slim themed scrollbars. Asserted against the built CSS plus the rendered layout, since
  * there are no screenshots in this environment.
  */
 beforeEach(function () {
@@ -28,6 +28,22 @@ function builtCss(string $entry): string
     return file_get_contents(public_path('build/'.$manifest[$entry]['file']));
 }
 
+/**
+ * @return list<array{0: string, 1: string}> aria-current value and label of each marked sidebar link
+ */
+function currentSidebarLinks(string $html): array
+{
+    $document = new DOMDocument;
+    @$document->loadHTML('<?xml encoding="utf-8">'.$html);
+
+    $links = (new DOMXPath($document))->query('//aside[@id="siswa-sidebar"]//a[@aria-current]');
+
+    return array_map(
+        fn (DOMElement $link): array => [$link->getAttribute('aria-current'), trim($link->textContent)],
+        iterator_to_array($links, false),
+    );
+}
+
 it('ships a slim teal scrollbar in the student stylesheet', function () {
     $css = builtCss('resources/css/app.css');
 
@@ -38,17 +54,58 @@ it('ships a slim teal scrollbar in the student stylesheet', function () {
         ->toContain('.siswa-nav');
 });
 
-it('gives the student sidebar a wider, softer panel with larger type', function () {
-    $response = $this->get(route('siswa.dashboard'))->assertOk();
-
-    $response
-        // Wider panel, so the bigger labels still fit.
-        ->assertSee('w-72', false)
-        ->assertSee('lg:pl-72', false)
-        // Not a flat white slab: gradient surface plus a soft glow.
-        ->assertSee('bg-gradient-to-b from-white via-white to-brand-50/70', false)
-        // Larger nav type with an icon tile per item.
-        ->assertSee('text-[15px]', false)
+it('groups the sidebar links and keeps the profile and logout reachable', function () {
+    $this->get(route('siswa.dashboard'))
+        ->assertOk()
+        // The content offset must match the panel width.
+        ->assertSee('w-80', false)
+        ->assertSee('lg:pl-80', false)
         ->assertSee('siswa-nav', false)
-        ->assertSee('Profil &amp; pengaturan', escape: false);
+        ->assertSeeInOrder([
+            'Dashboard', 'Jelajah buku', 'Notifikasi',
+            'Bacaan saya', 'Buku saya', 'Riwayat baca', 'Bookmark',
+            'Profil & pengaturan', 'Keluar',
+        ]);
+});
+
+it('marks only the current section in the sidebar', function (string $route, string $label) {
+    $html = $this->get(route($route))->assertOk()->getContent();
+
+    expect(currentSidebarLinks($html))->toBe([['page', $label]]);
+})->with([
+    ['siswa.dashboard', 'Dashboard'],
+    ['siswa.books', 'Jelajah buku'],
+    ['siswa.bookmarks', 'Bookmark'],
+]);
+
+it('keeps the catalogue marked while a student reads a book page', function () {
+    $html = $this->get(route('siswa.books.show', makeBookWithCopies()))->assertOk()->getContent();
+
+    expect(currentSidebarLinks($html))->toBe([['true', 'Jelajah buku']]);
+});
+
+it('offers the top bar search everywhere except on the catalogue, which has its own', function () {
+    $this->get(route('siswa.dashboard'))->assertOk()->assertSee('id="header-search"', false);
+
+    $this->get(route('siswa.books'))
+        ->assertOk()
+        ->assertDontSee('id="header-search"', false)
+        ->assertSee('wire:model.live.debounce.300ms="search"', false);
+});
+
+it('remembers the collapsed sidebar from the plain cookie the browser writes', function () {
+    $this->get(route('siswa.dashboard'))->assertOk()->assertDontSee('data-collapsed="true"', false);
+
+    $this->withUnencryptedCookie('siswa_sidebar', 'collapsed')
+        ->get(route('siswa.dashboard'))
+        ->assertOk()
+        ->assertSee('data-collapsed="true"', false)
+        // The labels are only hidden visually, so every link keeps its name.
+        ->assertSee('Jelajah buku');
+});
+
+it('shows how much of the loan limit is in use', function () {
+    activeLoanForStudent(IctAttendanceSchema::ACTIVE_UUID, 1);
+
+    $this->get(route('siswa.books'))->assertOk()->assertSee('1 dari 3 buku dipinjam');
 });

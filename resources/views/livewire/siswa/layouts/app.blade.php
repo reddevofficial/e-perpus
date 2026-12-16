@@ -5,19 +5,24 @@
     try {
         $dashboard = app(\App\Services\Student\StudentDashboardService::class);
         $notificationCount = $uuid !== '' ? $dashboard->notifications($uuid)->count() : 0;
+        $borrowedItems = $uuid !== '' ? $dashboard->borrowedItems($uuid) : collect();
+        $loanLimit = app(\App\Services\Borrowing\BorrowingEligibilityService::class)->maxCopies();
     } catch (\Throwable) {
         $notificationCount = 0;
+        $borrowedItems = collect();
+        $loanLimit = 0;
     }
 
-    $firstName = $user?->name ? \Illuminate\Support\Str::before($user->name, ' ') : 'Siswa';
+    // Written by the collapse button; read here so the page never flashes the wrong width.
+    $sidebarCollapsed = request()->cookie('siswa_sidebar') === 'collapsed';
 
     $pageTitle = match (true) {
         request()->routeIs('siswa.books.show') => __('siswa.titles.detail'),
         request()->routeIs('siswa.books') => __('siswa.nav.books'),
         request()->routeIs('siswa.loans') => __('siswa.nav.loans'),
+        request()->routeIs('siswa.textbooks') => __('siswa.nav.textbooks'),
         request()->routeIs('siswa.history') => __('siswa.nav.history'),
         request()->routeIs('siswa.bookmarks') => __('siswa.nav.bookmarks'),
-        request()->routeIs('siswa.progress') => __('siswa.nav.progress'),
         request()->routeIs('siswa.notifications') => __('siswa.nav.notifications'),
         request()->routeIs('siswa.profile') => __('siswa.app.profile_settings'),
         default => __('siswa.nav.dashboard'),
@@ -33,15 +38,31 @@
         }
     }
 
-    $nav = [
-        ['route' => 'siswa.dashboard', 'label' => __('siswa.nav.dashboard'), 'icon' => 'M4 5.5A1.5 1.5 0 015.5 4h4A1.5 1.5 0 0111 5.5v4A1.5 1.5 0 019.5 11h-4A1.5 1.5 0 014 9.5v-4zm9 0A1.5 1.5 0 0114.5 4h4A1.5 1.5 0 0120 5.5v4A1.5 1.5 0 0118.5 11h-4A1.5 1.5 0 0113 9.5v-4zM4 14.5A1.5 1.5 0 015.5 13h4A1.5 1.5 0 0111 14.5v4A1.5 1.5 0 019.5 20h-4A1.5 1.5 0 014 18.5v-4zm9 0A1.5 1.5 0 0114.5 13h4a1.5 1.5 0 011.5 1.5v4a1.5 1.5 0 01-1.5 1.5h-4A1.5 1.5 0 0113 18.5v-4z'],
-        ['route' => 'siswa.books', 'label' => __('siswa.nav.books'), 'icon' => 'M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z'],
-        ['route' => 'siswa.loans', 'label' => __('siswa.nav.loans'), 'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
-        ['route' => 'siswa.history', 'label' => __('siswa.nav.history'), 'icon' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
-        ['route' => 'siswa.bookmarks', 'label' => __('siswa.nav.bookmarks'), 'icon' => 'M6 4.75A1.75 1.75 0 017.75 3h8.5A1.75 1.75 0 0118 4.75V21l-6-3.6L6 21V4.75z'],
-        ['route' => 'siswa.progress', 'label' => __('siswa.nav.progress'), 'icon' => 'M5 20V9m7 11V4m7 16v-7'],
-        ['route' => 'siswa.notifications', 'label' => __('siswa.nav.notifications'), 'icon' => 'M15 17h5l-1.4-1.4A2 2 0 0118 14.2V10a6 6 0 10-12 0v4.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0'],
+    $navGroups = [
+        [
+            'label' => null,
+            'items' => [
+                ['route' => 'siswa.dashboard', 'surface' => 'bg-brand-200', 'label' => __('siswa.nav.dashboard'), 'icon' => 'M4 5.5A1.5 1.5 0 015.5 4h4A1.5 1.5 0 0111 5.5v4A1.5 1.5 0 019.5 11h-4A1.5 1.5 0 014 9.5v-4zm9 0A1.5 1.5 0 0114.5 4h4A1.5 1.5 0 0120 5.5v4A1.5 1.5 0 0118.5 11h-4A1.5 1.5 0 0113 9.5v-4zM4 14.5A1.5 1.5 0 015.5 13h4A1.5 1.5 0 0111 14.5v4A1.5 1.5 0 019.5 20h-4A1.5 1.5 0 014 18.5v-4zm9 0A1.5 1.5 0 0114.5 13h4a1.5 1.5 0 011.5 1.5v4a1.5 1.5 0 01-1.5 1.5h-4A1.5 1.5 0 0113 18.5v-4z'],
+                ['route' => 'siswa.books', 'surface' => 'bg-spine-mint', 'label' => __('siswa.nav.books'), 'icon' => 'M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z'],
+                ['route' => 'siswa.notifications', 'surface' => 'bg-spine-lilac', 'label' => __('siswa.nav.notifications'), 'icon' => 'M15 17h5l-1.4-1.4A2 2 0 0118 14.2V10a6 6 0 10-12 0v4.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0'],
+            ],
+        ],
+        [
+            'label' => __('siswa.app.my_reading'),
+            'items' => [
+                ['route' => 'siswa.loans', 'surface' => 'bg-spine-mustard', 'label' => __('siswa.nav.loans'), 'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
+                ['route' => 'siswa.textbooks', 'surface' => 'bg-spine-cream', 'label' => __('siswa.nav.textbooks'), 'icon' => 'M3 20h18M5 20V7.5h4V20M9 20V4h5v16M14.5 8.6l3.4-1 3 12.1'],
+                ['route' => 'siswa.history', 'surface' => 'bg-spine-sky', 'label' => __('siswa.nav.history'), 'icon' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
+                ['route' => 'siswa.bookmarks', 'surface' => 'bg-blush', 'label' => __('siswa.nav.bookmarks'), 'icon' => 'M6 4.75A1.75 1.75 0 017.75 3h8.5A1.75 1.75 0 0118 4.75V21l-6-3.6L6 21V4.75z'],
+            ],
+        ],
     ];
+
+    $topbarButton = 'grid size-11 shrink-0 place-items-center rounded-xl text-ink/70 transition-colors hover:bg-line/50 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700';
+
+    $sidebarRow = 'group/row relative flex min-h-13 w-full items-center gap-3.5 rounded-xl px-2 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700 rail:justify-center rail:px-0';
+    $sidebarTile = 'grid size-10 shrink-0 place-items-center rounded-lg text-ink transition-transform duration-200 ease-out motion-safe:group-hover/row:-rotate-6 motion-safe:group-hover/row:scale-105';
+    $sidebarLabel = 'min-w-0 flex-1 truncate rail:sr-only';
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -56,161 +77,200 @@
     <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
 
+    @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-canvas text-ink antialiased">
-    <div x-data="{ sidebar: false, toasts: [], push(message) { const id = Date.now() + Math.random(); this.toasts.push({ id, message }); setTimeout(() => this.toasts = this.toasts.filter(t => t.id !== id), 2600); } }"
+    <div x-data="{ sidebar: false, collapsed: @js($sidebarCollapsed), toggleCollapsed() { this.collapsed = ! this.collapsed; document.cookie = 'siswa_sidebar=' + (this.collapsed ? 'collapsed' : 'open') + '; path=/; max-age=31536000; samesite=lax'; }, toasts: [], push(message) { const id = Date.now() + Math.random(); this.toasts.push({ id, message }); setTimeout(() => this.toasts = this.toasts.filter(t => t.id !== id), 2600); } }"
          x-on:notify.window="push($event.detail.message)"
+         x-on:keydown.escape.window="sidebar = false"
+         x-on:resize.window="if (window.innerWidth >= 1024) sidebar = false"
+         x-bind:data-collapsed="collapsed"
+         @if ($sidebarCollapsed) data-collapsed="true" @endif
          class="min-h-screen">
 
         {{-- Mobile overlay --}}
-        <div x-show="sidebar" x-cloak x-transition.opacity class="fixed inset-0 z-30 bg-ink/30 backdrop-blur-sm lg:hidden" x-on:click="sidebar = false"></div>
+        <div x-show="sidebar" x-cloak x-transition.opacity class="fixed inset-0 z-30 bg-ink/40 lg:hidden" x-on:click="sidebar = false"></div>
 
-        {{-- Sidebar --}}
-        <aside x-cloak
-               x-bind:class="sidebar ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-               class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-line/80 bg-gradient-to-b from-white via-white to-brand-50/70 transition-transform duration-200 lg:translate-x-0">
+        {{-- Sidebar: on desktop a full panel or, collapsed, a rail of icons (the `rail:` variant in app.css);
+             below lg a drawer whose links stay out of the tab order while it is closed --}}
+        <aside id="siswa-sidebar"
+               x-bind:data-open="sidebar"
+               x-trap.noscroll="sidebar"
+               class="fixed inset-y-0 left-0 z-40 flex w-80 max-w-[88vw] flex-col overflow-hidden border-r border-line bg-white max-lg:invisible max-lg:-translate-x-full max-lg:transition-[translate,visibility] max-lg:duration-200 max-lg:data-open:visible max-lg:data-open:translate-x-0 lg:transition-[width] lg:duration-200 lg:ease-out rail:w-22 motion-reduce:transition-none">
 
-            <a href="{{ route('siswa.dashboard') }}" wire:navigate class="relative flex items-center gap-3 px-5 pt-6">
-                <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-white ">
+            {{-- Collapsed, the button drops below the logo and joins the column of icons --}}
+            <div class="flex h-18 shrink-0 items-center gap-2 border-b border-line pr-3 pl-5 rail:h-auto rail:flex-col rail:gap-4 rail:px-0 rail:pt-4 rail:pb-4">
+                <a href="{{ route('siswa.dashboard') }}" wire:navigate
+                   class="group/logo flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 rail:flex-none">
                     <img src="{{ asset('images/smkn-2-logo-192.png') }}" alt="Logo {{ config('library.school') }}"
-                         decoding="async" class="size-10 object-contain" width="42" height="42">
-                </span>
-                <span class="min-w-0">
-                    <span class="block truncate text-[15px] font-semibold tracking-tight text-ink">{{ config('library.name') }}</span>
-                    <span class="block truncate text-xs text-muted">{{ config('library.school') }}</span>
-                </span>
-            </a>
+                         decoding="async" class="size-12 shrink-0 object-contain rail:size-10 transition-transform duration-200 ease-out motion-safe:group-hover/logo:-rotate-6" width="48" height="48">
+                    <span class="min-w-0 rail:sr-only">
+                        <span class="block truncate text-lg leading-tight font-semibold tracking-tight">{{ config('library.name') }}</span>
+                        <span class="block truncate text-sm text-muted">{{ config('library.school') }}</span>
+                    </span>
+                </a>
 
-            <nav class="siswa-nav relative mt-7 flex-1 space-y-1.5 overflow-y-auto px-4 pb-4" aria-label="{{ __('siswa.app.menu_aria') }}">
-                <p class="mb-2.5 flex items-center gap-2 px-2 text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
-                    {{ __('siswa.app.menu') }}
-                    <span class="h-px flex-1 bg-gradient-to-r from-line to-transparent"></span>
-                </p>
+                <button type="button" x-on:click="toggleCollapsed()" aria-controls="siswa-sidebar"
+                        aria-expanded="{{ $sidebarCollapsed ? 'false' : 'true' }}" x-bind:aria-expanded="! collapsed"
+                        aria-label="{{ __('siswa.app.collapse_menu') }}" title="{{ __('siswa.app.collapse_menu') }}"
+                        class="group/toggle hidden size-11 shrink-0 place-items-center rounded-xl bg-spine-cream text-ink transition-colors hover:bg-spine-mustard focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700 lg:grid">
+                    {{-- A book whose spine is the sidebar: wide while open, thin once collapsed --}}
+                    <span class="relative block h-5 w-6 overflow-hidden rounded-sm border-2 border-current" aria-hidden="true">
+                        <span class="absolute inset-y-0 left-0 w-2.5 origin-left bg-current transition-transform duration-200 ease-out rail:scale-x-40 motion-safe:group-hover/toggle:scale-x-60 motion-reduce:transition-none"></span>
+                    </span>
+                </button>
 
-                @foreach ($nav as $item)
-                    @php($active = request()->routeIs($item['route']))
-                    <a href="{{ route($item['route']) }}" wire:navigate
-                       @class([
-                           'group flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition duration-200',
-                           'bg-gradient-to-r from-brand-700 to-brand-500 text-white shadow-[0_16px_28px_-20px_rgba(15,118,110,0.95)]' => $active,
-                           'text-ink/75 hover:translate-x-0.5 hover:bg-white hover:text-brand-700 hover:shadow-[0_12px_24px_-22px_rgba(15,118,110,0.8)]' => ! $active,
-                       ])
-                       @if ($active) aria-current="page" @endif>
-                        <span @class([
-                            'grid size-9 shrink-0 place-items-center rounded-xl transition',
-                            'bg-white/15 text-white' => $active,
-                            'bg-brand-50 text-brand-700 group-hover:bg-brand-100' => ! $active,
-                        ])>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-[19px]" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
-                            </svg>
-                        </span>
+                <button type="button" x-on:click="sidebar = false"
+                        class="grid size-11 shrink-0 place-items-center rounded-xl text-ink/70 transition-colors hover:bg-line/50 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700 lg:hidden"
+                        aria-label="{{ __('siswa.app.close_menu') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-5" aria-hidden="true">
+                        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </button>
+            </div>
 
-                        <span class="flex-1 truncate">{{ $item['label'] }}</span>
-
-                        @if ($item['route'] === 'siswa.notifications' && $notificationCount > 0)
-                            <span @class([
-                                'grid min-w-5 place-items-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold',
-                                'bg-white/25 text-white' => $active,
-                                'bg-brand-100 text-brand-700' => ! $active,
-                            ])>{{ $notificationCount }}</span>
+            {{-- Right padding is halved: .siswa-nav reserves a 6px scrollbar gutter --}}
+            <nav class="siswa-nav flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto py-4 pr-1.5 pl-3 rail:px-3" aria-label="{{ __('siswa.app.menu_aria') }}">
+                @foreach ($navGroups as $group)
+                    <div @class(['rail:border-t rail:border-line rail:pt-4' => ! $loop->first])>
+                        @if ($group['label'])
+                            <p id="siswa-nav-group-{{ $loop->index }}" class="px-2 pb-1.5 text-sm text-muted rail:sr-only">{{ $group['label'] }}</p>
                         @endif
-                    </a>
+
+                        <ul role="list" class="flex flex-col gap-1" @if ($group['label']) aria-labelledby="siswa-nav-group-{{ $loop->index }}" @endif>
+                            @foreach ($group['items'] as $item)
+                                @php($active = request()->routeIs($item['route'], $item['route'].'.*'))
+                                <li>
+                                    <a href="{{ route($item['route']) }}" wire:navigate title="{{ $item['label'] }}"
+                                       @class([$sidebarRow, $item['surface'] => $active, 'hover:bg-canvas' => ! $active])
+                                       @if ($active) aria-current="{{ request()->routeIs($item['route']) ? 'page' : 'true' }}" @endif>
+                                        <span @class([$sidebarTile, 'bg-white' => $active, $item['surface'] => ! $active])>
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5.5" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
+                                            </svg>
+                                        </span>
+                                        <span class="{{ $sidebarLabel }}">{{ $item['label'] }}</span>
+
+                                        @if ($item['route'] === 'siswa.notifications' && $notificationCount > 0)
+                                            <span class="mr-1 grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-spine-coral px-1.5 text-sm font-semibold text-white tabular-nums rail:absolute rail:top-0 rail:right-0 rail:mr-0 rail:h-5 rail:min-w-5 rail:text-xs">{{ $notificationCount > 9 ? '9+' : $notificationCount }}</span>
+                                        @endif
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endforeach
             </nav>
 
-            <div class="relative space-y-1.5 border-t border-line/80 px-4 pt-4 pb-5">
-                <a href="{{ route('siswa.profile') }}" wire:navigate
-                   @class([
-                       'group flex items-center gap-3 rounded-2xl p-2.5 ring-1 transition',
-                       'bg-gradient-to-r from-brand-700 to-brand-500 text-white shadow-[0_16px_28px_-20px_rgba(15,118,110,0.95)] ring-transparent' => request()->routeIs('siswa.profile'),
-                       'bg-white ring-line/80 hover:ring-brand-200 hover:shadow-[0_12px_24px_-22px_rgba(15,118,110,0.8)]' => ! request()->routeIs('siswa.profile'),
-                   ])>
-                    <x-siswa.avatar :name="$user?->name ?? 'Siswa'" :photo="$photoUrl"
-                                    size="size-10" text="text-xs" rounded="rounded-xl"
-                                    class="shrink-0" />
+            {{-- The loan limit as a shelf: one place per book, filled by what the student has at home.
+                 Left out on short screens, where the menu needs the room --}}
+            @if ($loanLimit > 0)
+                <a href="{{ route('siswa.loans') }}" wire:navigate
+                   class="group/shelf mx-3 mb-3 block shrink-0 rounded-xl bg-spine-cream px-4 pt-3 pb-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 rail:hidden [@media(max-height:50rem)]:hidden">
+                    <span class="flex h-20 items-end gap-1.5 px-1" aria-hidden="true">
+                        @for ($place = 0; $place < $loanLimit; $place++)
+                            @php($borrowedBook = $borrowedItems->get($place)?->bookCopy?->book)
+                            <span @class([
+                                'flex max-w-9 min-w-2 flex-1 flex-col justify-between rounded-t-sm py-2',
+                                ['h-14', 'h-16', 'h-15'][$place % 3],
+                                \App\Support\Student\SpinePalette::for($borrowedBook?->getKey()).' ring-1 ring-ink/15' => $borrowedItems->has($place),
+                                'border-2 border-b-0 border-dashed border-ink/35' => ! $borrowedItems->has($place),
+                            ])>
+                                @if ($borrowedItems->has($place))
+                                    <span class="h-1 border-y border-current opacity-50"></span>
+                                    <span class="h-1 border-y border-current opacity-50"></span>
+                                @endif
+                            </span>
+                        @endfor
 
-                    <span class="min-w-0 flex-1">
-                        <span class="block truncate text-sm font-semibold">{{ $user?->name ?? 'Siswa' }}</span>
-                        <span @class([
-                            'block truncate text-xs',
-                            'text-brand-50/90' => request()->routeIs('siswa.profile'),
-                            'text-muted' => ! request()->routeIs('siswa.profile'),
-                        ])>{{ __('siswa.app.profile_settings') }}</span>
+                        {{-- The cat from the dashboard roof --}}
+                        <svg viewBox="0 0 46 44" class="ml-auto h-14 shrink-0 origin-bottom transition-transform duration-200 ease-out motion-safe:group-hover/shelf:-rotate-6" aria-hidden="true">
+                            <path class="fill-ink" d="M30 44h10l5-5v-9l-4-6-2 2 3 5-1 5-6 3zM10 44h20v-9l-5-11-7-6-9 2-1 14zM5 20V3l6 6h7l6-6v16l-5 6H9z" />
+                            <path class="fill-spine-mustard" d="M8.5 13h3v3.5h-3zM17 13h3v3.5h-3z" />
+                        </svg>
                     </span>
+                    <span class="block h-2 rounded-xs bg-shelf" aria-hidden="true"></span>
+                    <span class="mt-2 block truncate text-[15px] font-semibold">{{ __('siswa.app.borrowed_of', ['count' => $borrowedItems->count(), 'limit' => $loanLimit]) }}</span>
+                </a>
+            @endif
 
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" @class([
-                        'size-4 shrink-0',
-                        'text-white/80' => request()->routeIs('siswa.profile'),
-                        'text-muted' => ! request()->routeIs('siswa.profile'),
-                    ]) aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                    </svg>
+            @php($onProfile = request()->routeIs('siswa.profile'))
+            <div class="flex shrink-0 flex-col gap-1 border-t border-line p-3">
+                <a href="{{ route('siswa.profile') }}" wire:navigate title="{{ __('siswa.app.profile_settings') }}"
+                   @class([$sidebarRow, 'py-1.5', 'bg-spine-navy text-white' => $onProfile, 'hover:bg-canvas' => ! $onProfile])
+                   @if ($onProfile) aria-current="page" @endif>
+                    <x-siswa.avatar :name="$user?->name ?? 'Siswa'" :photo="$photoUrl"
+                                    size="size-10" text="text-sm" rounded="rounded-lg" />
+                    <span class="min-w-0 flex-1 rail:sr-only">
+                        <span class="block truncate leading-tight">{{ $user?->name ?? 'Siswa' }}</span>
+                        <span @class(['block truncate text-sm font-normal', 'text-white/85' => $onProfile, 'text-muted' => ! $onProfile])>{{ __('siswa.app.profile_settings') }}</span>
+                    </span>
                 </a>
 
                 <form method="POST" action="{{ route('siswa.logout') }}">
                     @csrf
-                    <button type="submit"
-                            class="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium text-muted transition hover:bg-rose-50 hover:text-rose-600">
-                        <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-canvas">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-[19px]" aria-hidden="true">
+                    <button type="submit" title="{{ __('siswa.app.logout') }}" class="{{ $sidebarRow }} text-left hover:bg-rose-50 hover:text-rose-700">
+                        <span class="{{ $sidebarTile }} bg-line/70">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5.5" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12H4m0 0l3.5-3.5M4 12l3.5 3.5M10 4h8a2 2 0 012 2v12a2 2 0 01-2 2h-8" />
                             </svg>
                         </span>
-                        {{ __('siswa.app.logout') }}
+                        <span class="{{ $sidebarLabel }}">{{ __('siswa.app.logout') }}</span>
                     </button>
                 </form>
             </div>
         </aside>
 
         {{-- Content --}}
-        <div class="flex min-h-screen flex-col lg:pl-72">
-            <header class="sticky top-0 z-20 border-b border-line/70 bg-canvas/85 backdrop-blur">
-                <div class="mx-auto flex justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
-                    <button type="button" x-on:click="sidebar = true" class="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white text-muted lg:hidden">
-                        <span class="sr-only">{{ __('siswa.app.open_menu') }}</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5" aria-hidden="true">
+        <div class="flex min-h-screen flex-col lg:pl-80 lg:transition-[padding] lg:duration-200 lg:ease-out rail:pl-22 motion-reduce:transition-none">
+            <header class="sticky top-0 z-20 h-18 border-b border-line bg-white">
+                <div class="mx-auto flex h-full max-w-[96rem] items-center gap-2 px-4 sm:px-6 lg:px-8">
+                    <button type="button" x-on:click="sidebar = true" aria-controls="siswa-sidebar" x-bind:aria-expanded="sidebar"
+                            class="{{ $topbarButton }} -ml-2.5 lg:hidden" aria-label="{{ __('siswa.app.open_menu') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-6" aria-hidden="true">
                             <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
                         </svg>
                     </button>
 
-                    <form method="GET" action="{{ route('siswa.books') }}" class="flex-1 sm:max-w-sm">
-                        <label for="header-search" class="sr-only">{{ __('siswa.app.search') }}</label>
-                        <div class="relative">
-                            <span class="pointer-events-none absolute inset-y-0 left-3 my-auto grid place-items-center text-muted">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="size-4" aria-hidden="true">
+                    {{-- The catalogue page has its own live search, so a second box there would only compete with it --}}
+                    @unless (request()->routeIs('siswa.books'))
+                        <form method="GET" action="{{ route('siswa.books') }}" role="search" class="relative min-w-0 flex-1 sm:max-w-md">
+                            <label for="header-search" class="sr-only">{{ __('siswa.app.search') }}</label>
+                            <input id="header-search" name="q" type="search" enterkeyhint="search"
+                                   placeholder="{{ __('siswa.app.search_placeholder') }}"
+                                   class="block h-11 w-full rounded-xl border border-muted bg-white pr-3 pl-11 text-base text-ellipsis transition-colors placeholder:text-ink/65 hover:border-brand-700 focus:border-brand-700 focus:ring-3 focus:ring-brand-100 focus:outline-none sm:text-[15px]">
+                            <button type="submit" aria-label="{{ __('siswa.app.search') }}"
+                                    class="absolute inset-y-0 left-0 grid w-11 place-items-center rounded-xl text-ink/70 transition-colors hover:text-brand-700 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-700">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-5" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
-                            </span>
-                            <input id="header-search" name="q" type="search" value="{{ request('q') }}"
-                                   placeholder="{{ __('siswa.app.search_placeholder') }}"
-                                   class="w-full rounded-full border border-line bg-white py-2.5 pr-4 pl-9 text-sm shadow-sm placeholder:text-muted/80 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none">
-                        </div>
-                    </form>
-                    <section class="ml-3 flex items-center gap-2">
-                        <!-- button notifications -->
-                        <a href="{{ route('siswa.notifications') }}" wire:navigate class="relative grid size-10 shrink-0 place-items-center rounded-full border border-line bg-white text-muted transition hover:text-brand-700" aria-label="{{ __('siswa.nav.notifications') }}">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-5" aria-hidden="true">
+                            </button>
+                        </form>
+                    @endunless
+
+                    <div class="-mr-1 ml-auto flex shrink-0 items-center sm:gap-1">
+                        <a href="{{ route('siswa.notifications') }}" wire:navigate class="{{ $topbarButton }} relative"
+                           aria-label="{{ __('siswa.nav.notifications') }}{{ $notificationCount > 0 ? ' ('.$notificationCount.')' : '' }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-6" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V10a6 6 0 10-12 0v4.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
                             </svg>
                             @if ($notificationCount > 0)
-                                <span class="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-brand-700 text-[9px] font-bold text-white">{{ $notificationCount > 9 ? '9+' : $notificationCount }}</span>
+                                <span class="absolute top-1 left-1/2 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-brand-700 px-1 text-[11px] leading-none font-semibold text-white tabular-nums ring-2 ring-white" aria-hidden="true">{{ $notificationCount > 9 ? '9+' : $notificationCount }}</span>
                             @endif
                         </a>
-                        <!-- button profile -->
-                        <a href="{{ route('siswa.profile') }}" wire:navigate class="flex shrink-0 items-center gap-2 rounded-full border border-line bg-white py-1 pr-3 pl-1 transition hover:border-brand-200"
+
+                        {{-- Photo only: the sidebar already shows the full name --}}
+                        <a href="{{ route('siswa.profile') }}" wire:navigate class="{{ $topbarButton }}"
                            aria-label="{{ __('siswa.app.open_profile') }}">
                             <x-siswa.avatar :name="$user?->name ?? 'Siswa'" :photo="$photoUrl"
-                                            size="size-8" text="text-[11px]" rounded="rounded-full"
-                                            class="border-brand-200/60" />
-                            <span class="hidden max-w-[9rem] truncate text-sm font-medium sm:block">{{ $firstName }}</span>
+                                            size="size-9" text="text-xs" rounded="rounded-full" />
                         </a>
-                    </section>
+                    </div>
                 </div>
             </header>
 
-            <main class="mx-auto w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <main class="mx-auto w-full max-w-[96rem] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                 {{ $slot }}
             </main>
 

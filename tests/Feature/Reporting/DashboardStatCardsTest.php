@@ -26,8 +26,8 @@ it('ships the card colour rules with the panel', function () {
     $this->actingAs($this->admin)->get('/petugas')
         ->assertOk()
         ->assertSee('.fi-wi-stats-overview-stat.ep-stat', false)
-        ->assertSee('background-image: linear-gradient', false)
-        ->assertSee('.dark .fi-wi-stats-overview-stat.ep-stat--rose', false);
+        ->assertSee('background-color: var(--ep-surface)', false)
+        ->assertSee('.dark .fi-wi-stats-overview-stat.ep-stat {', false);
 });
 
 it('no longer colours the stat text through Filament colours', function () {

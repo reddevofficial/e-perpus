@@ -18,21 +18,20 @@ Students do not log in to the admin panel. They use the separate student area at
 
 Students log in at `/siswa/login` with their **NIPD** (Nomor Induk Peserta Didik, read from the
 attendance database and shown in **Master Data → Students**) and their **date of birth as password**
-(`ddmmyyyy`, e.g. `17012009`). Email addresses are no longer accepted as a username. Staff accounts
+(`yyyymmdd`, e.g. `20090117`). Email addresses are no longer accepted as a username. Staff accounts
 and inactive accounts are rejected there. The student area can only change the student's own
-bookmarks and reading progress — every other figure is read-only. The pages are
+bookmarks — every other figure is read-only. The pages are
 Livewire components (Tailwind + Alpine.js), so JavaScript must be enabled in the student's browser.
 
 | Page | Contents |
 | --- | --- |
-| Dashboard (`/siswa`) | Greeting, four derived statistics (books finished, currently reading, bookmarks, 30-day activity), a featured hero of the most borrowed title, “Lanjutkan membaca” with progress bars, recommended books and a ranked “Buku populer” list |
+| Dashboard (`/siswa`) | Greeting, four derived statistics (books finished, currently reading, bookmarks, 30-day activity), a featured hero of the most borrowed title, recommended books and a ranked “Buku populer” list |
 | Buku saya | Active loans, borrowed date and due date, `Terlambat N hari` badge, titles with covers, `x / limit` counter |
 | Riwayat baca | Returned items (paginated) with return condition and total loan count |
 | Bookmark | Books the student saved by pressing the bookmark icon on any card; the empty state explains how to add one |
-| Progres baca | Every book the student started, with percentage, last-read date and a shortcut to continue; progress is entered on the book page |
 | Notifikasi | Reminders derived from real loans: overdue items and items due within three days (no notifications table, so nothing is marked read) |
 | Profil & pengaturan | Identity from the attendance database (name, NISN, NIPD, class, date of birth), the student photo from the attendance website, loan counters, and account guidance |
-| Jelajah buku | Book grid with covers, live search on title/author/ISBN, availability per title, bookmark button, and a detail page with description, availability and a reading-progress slider |
+| Jelajah buku | Book grid with covers, live search on title/author/ISBN, availability per title, bookmark button, and a detail page with description and availability |
 
 Student passwords are derived from the official date of birth and are never displayed by E-Perpus.
 If a card is lost or a password must change, the librarian runs
@@ -175,7 +174,7 @@ roster into its own tables.
 ### Student accounts
 
 Students may have an E-Perpus login. The **password is the student's date of birth**, written as
-`ddmmyyyy` — a student born 17 January 2009 signs in with `17012009`. The date comes from the
+`yyyymmdd` — a student born 17 January 2009 signs in with `20090117`. The date comes from the
 attendance database and is never typed by staff.
 
 - Username: the student's **NIPD**, copied from `murid.nipd` in the attendance database when the
@@ -197,7 +196,7 @@ php artisan library:student-account <uuid> --password=  # explicit override
   known student (`--dry-run` previews, `--limit=20` caps a run).
 - Students are prevented from entering the staff admin panel; the account exists for their own
   self-service area.
-- Changing the password format: `STUDENT_PASSWORD_FORMAT` (`dmY` = `17012009`, the default).
+- Changing the password format: `STUDENT_PASSWORD_FORMAT` (`Ymd` = `20090117`, the default).
 - Student accounts have **no email address** (the column is empty); the NIPD is their only username.
   Staff accounts keep an email because the admin panel signs them in with it.
 

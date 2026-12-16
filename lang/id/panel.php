@@ -10,6 +10,35 @@
 
 return [
 
+    'login' => [
+        'title' => 'Masuk area petugas',
+        'form_lead' => 'Gunakan email dan kata sandi akun petugas Anda.',
+        'welcome_lead' => 'Masuk dengan akun petugas untuk mengelola perpustakaan.',
+        'headline' => 'Perpustakaan digital sekolah, dalam satu layar.',
+        'lead' => 'Kelola buku, permintaan peminjaman, dan pengembalian dari satu tempat.',
+        'help' => 'Lupa kata sandi atau belum punya akun? Hubungi administrator perpustakaan.',
+        'student_link' => 'Masuk sebagai siswa',
+    ],
+
+    'dashboard' => [
+        'status_both' => ':pending permintaan menunggu dan :overdue peminjaman terlambat.',
+        'status_pending' => ':pending permintaan peminjaman menunggu diproses.',
+        'status_overdue' => ':overdue peminjaman terlambat dikembalikan.',
+        'status_clear' => 'Tidak ada permintaan yang menunggu dan tidak ada peminjaman terlambat.',
+    ],
+
+    'actions' => [
+        'delete' => 'Hapus :label',
+    ],
+
+    'empty' => [
+        'heading' => 'Belum ada :label',
+        'description' => 'Data yang ditambahkan akan tampil di sini.',
+        'filtered_heading' => 'Tidak ada :label untuk filter ini',
+        'no_match_heading' => 'Tidak ada yang cocok',
+        'no_match_description' => 'Ubah kata pencarian atau hapus filter yang aktif.',
+    ],
+
     'nav' => [
         'books' => 'Buku',
         'categories' => 'Kategori',

@@ -17,4 +17,6 @@ return [
     'cancelled' => 'Dibatalkan',
     'active' => 'Berjalan',
     'completed' => 'Selesai',
+    'general' => 'Umum',
+    'textbook' => 'Buku paket',
 ];

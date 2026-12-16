@@ -2,18 +2,13 @@
 
 namespace App\Filament\Resources\BookCopies\Pages;
 
+use App\Filament\Concerns\DeletesFromFormFooter;
 use App\Filament\Resources\BookCopies\BookCopyResource;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditBookCopy extends EditRecord
 {
-    protected static string $resource = BookCopyResource::class;
+    use DeletesFromFormFooter;
 
-    protected function getHeaderActions(): array
-    {
-        return [
-            DeleteAction::make(),
-        ];
-    }
+    protected static string $resource = BookCopyResource::class;
 }

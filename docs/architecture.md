@@ -124,7 +124,7 @@ Students can hold an E-Perpus login. `StudentAccountService` provisions the acco
 attendance identity: `users.student_uuid` is unique, `users.nipd` stores `murid.nipd` and is what the
 student types at `/siswa/login`, the email column is left empty (students have no school mailbox and
 no other identity uses it), the role is `student` (no permissions) and the password is the
-date of birth formatted with `STUDENT_PASSWORD_FORMAT` (`dmY` → `17012009`). Login resolves the user
+date of birth formatted with `STUDENT_PASSWORD_FORMAT` (`Ymd` → `20090117`). Login resolves the user
 by NIPD and verifies the hash with `Hash::check` (a dummy hash keeps timing constant for unknown
 NIPDs). `User::canAccessPanel()`
 explicitly denies the `student` role, so a student account can never reach staff screens.

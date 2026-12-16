@@ -28,6 +28,7 @@ class CreateBorrowingRequestFromCardAction
         return Action::make('createFromCard')
             ->label(__('fields.new_request_from_card'))
             ->icon('heroicon-o-qr-code')
+            ->extraAttributes(['class' => 'ep-create'])
             ->visible(fn () => Auth::user()?->can('borrowing_requests.process') ?? false)
             ->modalHeading(__('fields.create_a_borrowing_request_from_a_student_card'))
             ->modalDescription(__('fields.hint_paste_the_uuid_printed_in_the_student_qr_code_this_is_t'))

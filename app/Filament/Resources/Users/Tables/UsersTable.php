@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Models\User;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
@@ -18,7 +20,8 @@ class UsersTable
             ->columns([
                 TextColumn::make('name')
                     ->label(__('fields.name'))
-                    ->searchable()
+                    ->description(fn (User $record): ?string => filled($record->nipd) ? __('fields.nipd').' '.$record->nipd : null)
+                    ->searchable(['name', 'nipd'])
                     ->sortable(),
                 TextColumn::make('email')
                     ->label(__('fields.email_address'))
@@ -41,6 +44,7 @@ class UsersTable
                     ->dateTime()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->searchPlaceholder(__('fields.search_users'))
             ->defaultSort('name')
             ->filters([
                 SelectFilter::make('roles')
@@ -54,6 +58,7 @@ class UsersTable
                 EditAction::make(),
             ])
             ->toolbarActions([
+                CreateAction::make(),
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),

@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'student.area' => EnsureStudent::class,
         ]);
 
+        // Written by JavaScript in the student sidebar; it only holds "open" or "collapsed".
+        $middleware->encryptCookies(except: ['siswa_sidebar']);
+
         $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

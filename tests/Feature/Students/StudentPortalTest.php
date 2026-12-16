@@ -75,7 +75,7 @@ it('logs a student in with their NIPD and date of birth password', function () {
 
     portalLogin()
         ->set('nipd', '0051234501')
-        ->set('password', '15032010')
+        ->set('password', '20100315')
         ->call('login')
         ->assertHasNoErrors()
         ->assertRedirect(route('siswa.dashboard'));
@@ -90,6 +90,42 @@ it('validates the login form', function () {
         ->set('password', '')
         ->call('login')
         ->assertHasErrors(['nipd', 'password']);
+});
+
+it('blocks a student login for a minute after five wrong passwords', function () {
+    portalStudent();
+
+    foreach (range(1, 5) as $attempt) {
+        portalLogin()->set('nipd', '0051234501')->set('password', '00000000')->call('login')
+            ->assertSee(__('siswa.login.failed'));
+    }
+
+    // Even the right password has to wait now; another NIPD is not affected.
+    portalLogin()->set('nipd', '0051234501')->set('password', '20100315')->call('login')
+        ->assertHasErrors('nipd')
+        ->assertSee('Terlalu banyak percobaan');
+    portalLogin()->set('nipd', '0059999999')->set('password', '00000000')->call('login')
+        ->assertSee(__('siswa.login.failed'));
+    expect(auth()->check())->toBeFalse();
+
+    $this->travel(61)->seconds();
+
+    portalLogin()->set('nipd', '0051234501')->set('password', '20100315')->call('login')
+        ->assertRedirect(route('siswa.dashboard'));
+});
+
+it('starts counting again after a successful login', function () {
+    portalStudent();
+
+    foreach (range(1, 2) as $round) {
+        foreach (range(1, 4) as $attempt) {
+            portalLogin()->set('nipd', '0051234501')->set('password', '00000000')->call('login');
+        }
+
+        portalLogin()->set('nipd', '0051234501')->set('password', '20100315')->call('login')
+            ->assertRedirect(route('siswa.dashboard'));
+        auth()->logout();
+    }
 });
 
 it('sends an already signed-in student straight to the dashboard', function () {
@@ -125,7 +161,7 @@ it('rejects an unknown NIPD without revealing whether it exists', function () {
 
     portalLogin()
         ->set('nipd', '9999999999')
-        ->set('password', '15032010')
+        ->set('password', '20100315')
         ->call('login')
         ->assertHasErrors('nipd');
 
@@ -137,7 +173,7 @@ it('does not accept the old login email any more', function () {
 
     portalLogin()
         ->set('nipd', 'someone@student.e-perpus.local')
-        ->set('password', '15032010')
+        ->set('password', '20100315')
         ->call('login')
         ->assertHasErrors('nipd');
 

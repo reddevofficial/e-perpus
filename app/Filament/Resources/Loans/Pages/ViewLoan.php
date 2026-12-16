@@ -29,6 +29,7 @@ class ViewLoan extends ViewRecord
                     ->columns(3)
                     ->schema([
                         TextEntry::make('loan_number')->label(__('fields.loan_number'))->copyable(),
+                        TextEntry::make('kind')->label(__('fields.loan_kind'))->badge(),
                         TextEntry::make('status')->badge(),
                         TextEntry::make('borrowed_at')->label(__('fields.borrowed_at'))->dateTime(),
                         TextEntry::make('due_date')->label(__('fields.due_date'))->date(),

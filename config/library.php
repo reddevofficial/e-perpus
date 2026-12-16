@@ -44,8 +44,8 @@ return [
     'students' => [
         // Default password of a student account is the date of birth from the
         // attendance database, formatted with this PHP date pattern.
-        // dmY => 15032010 (15 March 2010).
-        'password_format' => env('STUDENT_PASSWORD_FORMAT', 'dmY'),
+        // Ymd => 20100315 (15 March 2010).
+        'password_format' => env('STUDENT_PASSWORD_FORMAT', 'Ymd'),
         // Create the account on the first login when the student already exists
         // in the attendance database but not yet in E-Perpus.
         'auto_provision' => (bool) env('STUDENT_AUTO_PROVISION', true),

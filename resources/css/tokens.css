@@ -1,0 +1,52 @@
+/* Colours, type and motion shared by the student area (app.css) and the staff panel
+   (filament/admin/theme.css). Change them here and both follow. */
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Student portal palette: modern “Teal–Ink” digital library. */
+    --color-canvas: #f7fafa;
+    --color-ink: #0f2a28;
+    --color-muted: #557570; /* 5:1 on white, so it is safe for body text */
+    --color-line: #ddedea;
+
+    --color-brand-50: #f0fdfa;
+    --color-brand-100: #ccfbf1;
+    --color-brand-200: #99f6e4;
+    --color-brand-500: #0d9488;
+    --color-brand-700: #0f766e;
+    --color-brand-900: #134e4a;
+
+    /* Book spines and shelf, sampled from the bookshelf illustration. See SpinePalette. */
+    --color-spine-maroon: #7a2230;
+    --color-spine-mustard: #e9b949;
+    --color-spine-navy: #1f3a68;
+    --color-spine-mint: #a8dcc8;
+    --color-spine-coral: #b9451f;
+    --color-spine-cream: #f0e4c8;
+    --color-spine-forest: #1f6b4f;
+    --color-spine-sky: #b4d4ee;
+    --color-spine-lilac: #d6c8ee;
+    --color-blush: #f7c4b0;
+    --color-shelf: #a9713f;
+
+    /* The dashboard hero. `--i` is the place in the row, so neighbours never move in step. */
+    --animate-rise-in: rise-in 700ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 45ms) backwards;
+    --animate-dangle: drop-in 800ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 60ms) backwards,
+        sway calc(4s + var(--i) * 300ms) calc(800ms + var(--i) * 60ms) infinite;
+
+    @keyframes rise-in {
+        from { transform: translateY(12rem); }
+    }
+
+    @keyframes drop-in {
+        from { transform: translateY(-8rem); }
+    }
+
+    @keyframes sway {
+        0% { transform: none; animation-timing-function: ease-out; }
+        25% { transform: rotate(1.2deg); animation-timing-function: ease-in-out; }
+        75% { transform: rotate(-1.2deg); animation-timing-function: ease-in; }
+        100% { transform: none; }
+    }
+}

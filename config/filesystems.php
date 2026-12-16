@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relative on purpose: the library is opened by IP address from other
+            // computers, where an absolute APP_URL of localhost shows no covers.
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

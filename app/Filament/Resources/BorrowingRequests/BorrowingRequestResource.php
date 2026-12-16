@@ -10,6 +10,7 @@ use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class BorrowingRequestResource extends Resource
 {
@@ -25,6 +26,23 @@ class BorrowingRequestResource extends Resource
     protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'request_number';
+
+    protected static int $globalSearchResultsLimit = 8;
+
+    /** @return array<string> */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['request_number', 'student_name_snapshot', 'student_number_snapshot'];
+    }
+
+    /** @return array<string, string> */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        return array_filter([
+            __('fields.student') => $record->student_name_snapshot,
+            __('fields.class') => $record->student_class_snapshot,
+        ]);
+    }
 
     public static function getNavigationLabel(): string
     {

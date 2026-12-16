@@ -63,7 +63,7 @@ index, which SQLite does not reproduce.
 | 11 | Duplicate scans are suppressed | `Scanner/ScanOnListPageTest` → *refuses a second pending request for the same student* |
 | 12 | Overdue students and limits block scanning | `Attendance/IctProjectIntegrationTest` → *returns a clear error for an inactive student…*; `Borrowing/*` eligibility tests |
 | 13 | Non-UUID input is ignored | `Scanner/ScanOnListPageTest` → *ignores input that is not a student uuid* |
-| 14 | Student password is the date of birth (`ddmmyyyy`) | `Students/StudentAccountTest` → *creates a student account whose password is the date of birth* |
+| 14 | Student password is the date of birth (`yyyymmdd`) | `Students/StudentAccountTest` → *creates a student account whose password is the date of birth* |
 | 15 | Student accounts never reach the staff panel | `Students/StudentAccountTest` → *keeps student accounts out of the admin panel* |
 | 16 | Students log in at `/siswa` with their date of birth | `Students/StudentPortalTest` → *logs a student in with the date of birth password* (`Livewire::test('siswa.login')`), *rejects a wrong password…* |
 | 17 | The student area only shows the student's own loans | `Students/StudentPortalTest` → *shows only the signed-in student active loans* |
@@ -91,7 +91,7 @@ Current totals: **140 tests / 454 assertions** (`php artisan test`).
 | `tests/Feature/Auth/AuthorizationTest.php` | Login, roles, panel and report access |
 | `tests/Feature/Attendance/StudentLookupServiceTest.php` | Attendance mapping, inactivity, fail-closed |
 | `tests/Feature/Scanner/ScanOnListPageTest.php` | Scan listener on the request list, success/duplicate/error states, throttling, capture script scope |
-| `tests/Feature/Students/StudentAccountTest.php` | Date of birth reading, `ddmmyyyy` password, account provisioning, command, panel denial |
+| `tests/Feature/Students/StudentAccountTest.php` | Date of birth reading, `yyyymmdd` password, account provisioning, command, panel denial |
 | `tests/Feature/Students/StudentPortalTest.php` | `/siswa` Livewire components: login/logout, `wire:snapshot` pages, own-loans isolation, overdue badge, history, profile + QR card, book grid/live search/detail, staff and inactive denial |
 | `tests/Feature/Borrowing/LoanServiceTest.php` | Transactions, locking, limits, snapshots |
 | `tests/Feature/Return/ReturnServiceTest.php` | Partial/full returns, conditions, consistency |

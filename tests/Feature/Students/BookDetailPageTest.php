@@ -8,7 +8,7 @@ use App\Services\Student\StudentAccountService;
 use Tests\Support\IctAttendanceSchema;
 
 /**
- * The book detail page: hero facts, specification block, reading progress and
+ * The book detail page: hero facts, specification block and
  * the “more from this category” strip.
  */
 beforeEach(function () {

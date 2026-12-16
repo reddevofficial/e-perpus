@@ -15,7 +15,7 @@ use Tests\Support\IctAttendanceSchema;
 /**
  * Student date of birth and the student account whose password is that date.
  *
- * Password format is dmY, e.g. 17 January 2009 -> "17012009".
+ * Password format is Ymd, e.g. 17 January 2009 -> "20090117".
  */
 beforeEach(function () {
     IctAttendanceSchema::create();
@@ -44,7 +44,7 @@ beforeEach(function () {
             ],
             'name_expression' => "CONCAT_WS(' ', tingkat.nama, jurusan.nama, indeks.nama)",
         ],
-        'library.students.password_format' => 'dmY',
+        'library.students.password_format' => 'Ymd',
     ]);
 
     Cache::flush();
@@ -54,17 +54,17 @@ it('reads the date of birth from the attendance database', function () {
     $student = app(StudentLookupService::class)->findByUuid(IctAttendanceSchema::ACTIVE_UUID);
 
     expect($student->birthDate)->toBe('2010-03-15')
-        ->and($student->defaultPassword())->toBe('15032010');
+        ->and($student->defaultPassword())->toBe('20100315');
 });
 
-it('formats the date of birth password as ddmmyyyy', function () {
+it('formats the date of birth password as yyyymmdd', function () {
     $student = new StudentData(
         uuid: '4f1b7a10-1111-4a1b-8c1a-000000000109',
         name: 'Rizky Pratama',
         birthDate: '2009-01-17',
     );
 
-    expect($student->defaultPassword())->toBe('17012009');
+    expect($student->defaultPassword())->toBe('20090117');
 });
 
 it('creates a student account whose password is the date of birth', function () {
@@ -74,7 +74,7 @@ it('creates a student account whose password is the date of birth', function () 
         ->and($user->email)->toBeNull()
         ->and($user->student_uuid)->toBe(IctAttendanceSchema::ACTIVE_UUID)
         ->and($user->hasRole(Roles::Student))->toBeTrue()
-        ->and(Hash::check('15032010', $user->password))->toBeTrue()
+        ->and(Hash::check('20100315', $user->password))->toBeTrue()
         ->and($user->is_active)->toBeTrue();
 });
 
@@ -118,7 +118,7 @@ it('creates the account from the command without printing the password', functio
     $this->artisan('library:student-account', ['uuid' => IctAttendanceSchema::ACTIVE_UUID])
         ->expectsOutputToContain('Student account ready.')
         ->expectsOutputToContain('0051234501')
-        ->doesntExpectOutputToContain('15032010')
+        ->doesntExpectOutputToContain('20100315')
         ->assertSuccessful();
 
     expect(User::query()->where('student_uuid', IctAttendanceSchema::ACTIVE_UUID)->exists())->toBeTrue();

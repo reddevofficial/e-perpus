@@ -42,13 +42,13 @@ verified request into a loan, and the physical copy is locked and re-validated a
 - **Master data**: categories, authors, publishers, books (soft deleted), physical copies with a
   unique **Nomor Induk Buku**, condition, status and notes, and a **read-only students directory** (search, class and
   status filters, date of birth, detail modal with live identity plus borrowing figures).
-- **Student accounts**: username is the **NIPD**, password is the **date of birth** (`ddmmyyyy`,
-  e.g. `17012009`), both read from the attendance database. Accounts are created automatically (see
+- **Student accounts**: username is the **NIPD**, password is the **date of birth** (`yyyymmdd`,
+  e.g. `20090117`), both read from the attendance database. Accounts are created automatically (see
   [Student accounts](#student-accounts-important)).
 - **Student self-service area** (`/siswa`, Livewire 4 multi-file components + Tailwind 4 + Alpine.js):
   dashboard hero with reading figures, catalogue with search/filters/pagination, book detail with
-  bookmark and reading progress, active loans with a “masa pinjam” timeline, return history,
-  bookmarks, progress, derived notifications (due soon / overdue) and a profile page with photo.
+  bookmark, active loans with a “masa pinjam” timeline, return history,
+  bookmarks, derived notifications (due soon / overdue) and a profile page with photo.
   Every page is scoped to the signed-in student's attendance UUID; staff accounts are rejected.
 - **Circulation**: pending borrowing requests with automatic expiry of abandoned scans, staff
   cancel/reject, loans with multiple items, partial and full returns, damaged-copy handling, overdue
@@ -181,7 +181,7 @@ Relevant `.env` switches:
 STUDENT_AUTO_PROVISION=true    # create the account on first login
 STUDENT_SEED_ON_MIGRATE=true   # rebuild accounts during db:seed (default true)
 STUDENT_SEED_LIMIT=0           # 0 = all active students; set e.g. 25 for a quick check
-STUDENT_PASSWORD_FORMAT=dmY    # dmY => 17012009
+STUDENT_PASSWORD_FORMAT=Ymd    # Ymd => 20090117
 ```
 
 ## Common commands

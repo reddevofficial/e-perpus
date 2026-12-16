@@ -2,18 +2,13 @@
 
 namespace App\Filament\Resources\Publishers\Pages;
 
+use App\Filament\Concerns\DeletesFromFormFooter;
 use App\Filament\Resources\Publishers\PublisherResource;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditPublisher extends EditRecord
 {
-    protected static string $resource = PublisherResource::class;
+    use DeletesFromFormFooter;
 
-    protected function getHeaderActions(): array
-    {
-        return [
-            DeleteAction::make(),
-        ];
-    }
+    protected static string $resource = PublisherResource::class;
 }

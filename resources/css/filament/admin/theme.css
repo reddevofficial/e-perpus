@@ -1,8 +1,8 @@
 /**
  * Admin panel theme — visual parity with the student portal.
  *
- * The frontend palette lives in `resources/css/app.css` (`@theme`). Here the
- * same Teal–Ink values are applied to Filament's own component classes, so the
+ * The palette lives in `resources/css/tokens.css`, shared with the student area.
+ * Here the same Teal–Ink values are applied to Filament's own component classes, so the
  * panel and `/siswa` look like one product without touching any Filament markup.
  *
  * These rules are deliberately outside Tailwind's `@layer`s: unlayered CSS wins
@@ -13,13 +13,16 @@
 
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 
+@import '../../tokens.css';
+
 @source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/components/siswa/**/*';
 @source '../../../../resources/views/filament/**/*';
 
 :root {
     --ep-canvas: #f7fafa;
     --ep-ink: #0f2a28;
-    --ep-muted: #6b8a85;
+    --ep-muted: #557570;
     --ep-line: #ddedea;
     --ep-brand-50: #f0fdfa;
     --ep-brand-100: #ccfbf1;
@@ -28,7 +31,6 @@
     --ep-brand-700: #0f766e;
     --ep-brand-900: #134e4a;
     --ep-radius: 1rem;
-    --ep-shadow: 0 12px 28px -24px rgb(15 42 40 / 0.55);
 }
 
 /* -------------------------------------------------------------------------
@@ -58,9 +60,14 @@
 
 /* -------------------------------------------------------------------------
    Layout surfaces
+   -------------------------------------------------------------------------
+   The top-left cell of the topbar is drawn as the head of the sidebar, so the
+   frame reads like the student area: one panel down the left side, the bar
+   beside it, both with the same 4.5rem top row.
    ------------------------------------------------------------------------- */
 
 body.fi-body {
+    --topbar-height: 4.5rem;
     background-color: var(--ep-canvas);
     color: var(--ep-ink);
     font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
@@ -72,57 +79,384 @@ body.fi-body {
 }
 
 .fi-topbar {
-    background-color: rgb(255 255 255 / 0.9);
-    backdrop-filter: blur(10px);
+    background-color: #fff;
     border-bottom: 1px solid var(--ep-line);
     box-shadow: none;
 }
 
-.fi-page-header-heading-title {
-    color: var(--ep-ink);
+.fi-sidebar .fi-sidebar-header {
+    border-bottom: 1px solid var(--ep-line);
+    box-shadow: none;
+    padding-inline: 1.25rem;
+}
+
+.ep-brand {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.ep-brand img {
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.ep-brand-text {
+    display: grid;
+    min-width: 0;
+}
+
+.ep-brand-text > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
     letter-spacing: -0.015em;
 }
 
-.fi-page-header-heading-subheading,
-.fi-page-header-description {
+.ep-brand-text > span + span {
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
     color: var(--ep-muted);
+}
+
+@media (width >= 64rem) {
+    .fi-topbar {
+        padding-inline: 0 2rem;
+    }
+
+    .fi-topbar-start {
+        align-self: stretch;
+        width: var(--sidebar-width);
+        margin-inline-end: 2rem;
+        padding-inline: 1.25rem 0.75rem;
+        gap: 0.5rem;
+        border-inline-end: 1px solid var(--ep-line);
+    }
+
+    .fi-topbar-start > a {
+        min-width: 0;
+        flex: 1;
+        border-radius: 0.5rem;
+    }
+
+    .fi-topbar-start .fi-logo {
+        margin-inline-start: 0;
+    }
+
+    .fi-topbar-collapse-sidebar-btn-ctn {
+        order: 1;
+        width: auto;
+    }
+
+    /*
+       Collapsed, as in the student area: the button drops below the crest and joins
+       the column of icons. This cell belongs to the topbar, so it hangs over the top
+       of the rail, which keeps that much room free: 1rem, crest, 1rem, button, 1rem.
+    */
+    .fi-body:has(.fi-main-sidebar:not(.fi-sidebar-open)) {
+        --ep-rail-head: calc(8.25rem + 1px);
+    }
+
+    .fi-body:has(.fi-main-sidebar:not(.fi-sidebar-open)) .fi-topbar {
+        position: relative;
+        padding-inline-start: 7.5rem;
+    }
+
+    .fi-body:has(.fi-main-sidebar:not(.fi-sidebar-open)) .fi-topbar-start {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        box-sizing: border-box;
+        width: 5.5rem;
+        height: var(--ep-rail-head);
+        margin: 0;
+        padding: 1rem 0;
+        flex-direction: column;
+        gap: 1rem;
+        border-bottom: 1px solid var(--ep-line);
+        background-color: #fff;
+    }
+
+    .fi-body:has(.fi-main-sidebar:not(.fi-sidebar-open)) .fi-topbar-start > a {
+        flex: none;
+    }
+
+    .fi-body:has(.fi-main-sidebar:not(.fi-sidebar-open)) .fi-topbar-start .fi-logo {
+        height: 2.5rem !important;
+    }
+
+    .fi-body:has(.fi-main-sidebar:not(.fi-sidebar-open)) .fi-topbar-start .ep-brand img {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .fi-body:has(.fi-main-sidebar:not(.fi-sidebar-open)) .fi-topbar-start .ep-brand-text {
+        display: none;
+    }
+
+    .fi-main-sidebar:not(.fi-sidebar-open) {
+        padding-top: calc(var(--ep-rail-head) - var(--topbar-height));
+    }
+}
+
+.fi-topbar-open-collapse-sidebar-btn,
+.fi-topbar-close-collapse-sidebar-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-block: 0;
+    border-radius: 0.75rem;
+    background-color: var(--color-spine-cream);
+    color: var(--ep-ink);
+}
+
+.fi-topbar-open-collapse-sidebar-btn:hover,
+.fi-topbar-close-collapse-sidebar-btn:hover {
+    background-color: var(--color-spine-mustard);
+    color: var(--ep-ink);
+}
+
+/* Search first, as in the student topbar. */
+.fi-topbar-end {
+    flex: 1;
+    margin-inline-start: 0;
+}
+
+.fi-topbar .fi-global-search-ctn {
+    flex: 1;
+    max-width: 28rem;
+}
+
+.fi-topbar .fi-global-search-results-ctn {
+    border: 1px solid var(--ep-line);
+    border-radius: var(--ep-radius);
+}
+
+@media (width >= 40rem) {
+    .fi-topbar .fi-global-search-results-ctn {
+        inset-inline: 0;
+        width: auto;
+        max-width: none;
+    }
 }
 
 /* -------------------------------------------------------------------------
-   Sidebar navigation — pill items, teal active state (like the portal menu)
+   Page heading — the coloured band with books of every student page
    ------------------------------------------------------------------------- */
 
-.fi-sidebar-item-button {
-    border-radius: 0.75rem;
-    transition: background-color 0.15s ease, color 0.15s ease;
+.fi-page .fi-header {
+    padding: 1.5rem 1.25rem;
+    border-radius: var(--ep-radius);
+    background-color: var(--color-spine-mint);
 }
 
-.fi-sidebar-item-button:hover {
-    background-color: var(--ep-brand-50);
-}
-
-.fi-sidebar-item.fi-sidebar-item-active > .fi-sidebar-item-button {
-    background-color: var(--ep-brand-700);
-    color: #fff;
-}
-
-.fi-sidebar-item.fi-sidebar-item-active > .fi-sidebar-item-button .fi-sidebar-item-label,
-.fi-sidebar-item.fi-sidebar-item-active > .fi-sidebar-item-button .fi-icon {
-    color: #fff;
-}
-
-.fi-sidebar-group-label,
-.fi-sidebar-group-button .fi-sidebar-group-label {
-    font-size: var(--text-xs);
+.fi-page .fi-header-heading {
+    color: var(--ep-ink);
+    font-size: 1.875rem;
     font-weight: 600;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+}
+
+.fi-page .fi-header-subheading,
+.fi-page .fi-header .fi-breadcrumbs-item-label,
+.fi-page .fi-header .fi-breadcrumbs-item-separator {
+    color: rgb(15 42 40 / 0.8);
+}
+
+.fi-page .fi-header-subheading {
+    margin-top: 0.375rem;
+    font-size: 1rem;
+}
+
+@media (width >= 40rem) {
+    .fi-page .fi-header {
+        padding-inline: 2rem;
+    }
+
+    .fi-page .fi-header-heading {
+        font-size: 2.25rem;
+    }
+}
+
+@media (width >= 80rem) {
+    .fi-page .fi-header {
+        min-height: 8rem;
+        padding-inline-end: 16rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 188 96'%3E%3Cpath fill='%237a2230' d='M0 20a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v76H0z'/%3E%3Cpath fill='%23fff' d='M32 36a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v60H32z'/%3E%3Cpath fill='%231f3a68' d='M72 4a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v92H72z'/%3E%3Cpath fill='%23b9451f' d='M108 28a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v68h-24z'/%3E%3Cpath fill='%231f6b4f' d='M134.9 12.6a4 4 0 0 1 3.6-4.4l31.8-3.3a4 4 0 0 1 4.4 3.5L184 96h-40z'/%3E%3Cpath stroke='%230f2a28' stroke-opacity='.3' d='M0 26.5h28M0 29.5h28M32 42.500h36M32 45.500h36M72 10.500h32M72 13.500h32M108 34.500h24M108 37.500h24M0 84.500h28M0 87.500h28M32 84.500h36M32 87.500h36M72 84.500h32M72 87.500h32M108 84.500h24M108 87.500h24'/%3E%3C/svg%3E");
+        background-position: right 2rem bottom;
+        background-size: 11.75rem 6rem;
+        background-repeat: no-repeat;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Sidebar navigation — coloured icon tiles, like the student menu
+   -------------------------------------------------------------------------
+   At rest the colour sits behind the icon; on the current page it fills the
+   row and the tile turns white.
+   ------------------------------------------------------------------------- */
+
+.fi-sidebar-nav {
+    padding: 1rem 0.375rem 1rem 0.75rem;
+    gap: 1rem;
+}
+
+.fi-sidebar-nav-groups {
+    margin-inline: 0;
+    gap: 1rem;
+}
+
+.fi-sidebar-group-btn {
+    padding: 0 0.5rem;
+}
+
+.fi-sidebar-group-label {
+    font-size: 0.875rem;
+    font-weight: 400;
     color: var(--ep-muted);
 }
 
-.fi-sidebar-header,
-.fi-sidebar-footer {
+.fi-sidebar-item {
+    --ep-surface: var(--color-spine-mint);
+}
+
+.fi-sidebar-item:nth-child(6n + 2) {
+    --ep-surface: var(--color-spine-mustard);
+}
+
+.fi-sidebar-item:nth-child(6n + 3) {
+    --ep-surface: var(--color-spine-sky);
+}
+
+.fi-sidebar-item:nth-child(6n + 4) {
+    --ep-surface: var(--color-blush);
+}
+
+.fi-sidebar-item:nth-child(6n + 5) {
+    --ep-surface: var(--color-spine-lilac);
+}
+
+.fi-sidebar-item:nth-child(6n) {
+    --ep-surface: var(--color-spine-cream);
+}
+
+.fi-sidebar-group:first-child .fi-sidebar-item {
+    --ep-surface: var(--ep-brand-200);
+}
+
+.fi-sidebar-item > .fi-sidebar-item-btn {
+    min-height: 2.875rem;
+    padding: 0.25rem 0.5rem;
+    gap: 0.875rem;
+    border-radius: 0.75rem;
+}
+
+.fi-sidebar-item > .fi-sidebar-item-btn > .fi-icon {
+    box-sizing: border-box;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.4375rem;
+    border-radius: 0.5rem;
+    background-color: var(--ep-surface);
+    color: var(--color-ink);
+}
+
+.fi-sidebar-item > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ep-ink);
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover {
+    background-color: var(--ep-canvas);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn:hover {
+    background-color: var(--ep-surface);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    background-color: #fff;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: var(--color-ink);
+}
+
+.fi-sidebar-item-btn:focus-visible,
+.fi-sidebar .fi-user-menu-trigger:focus-visible,
+.fi-topbar-start a:focus-visible,
+.fi-topbar-start .fi-icon-btn:focus-visible {
+    outline: 2px solid var(--ep-brand-700);
+    outline-offset: -2px;
+    box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .fi-sidebar-item > .fi-sidebar-item-btn > .fi-icon {
+        transition: rotate 0.2s ease-out, scale 0.2s ease-out;
+    }
+
+    .fi-sidebar-item > .fi-sidebar-item-btn:hover > .fi-icon {
+        rotate: -6deg;
+        scale: 1.05;
+    }
+}
+
+@media (width >= 64rem) {
+    .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav {
+        padding-inline: 0.75rem;
+        scrollbar-width: none;
+        scrollbar-gutter: auto;
+    }
+
+    .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav-groups {
+        max-width: none;
+    }
+
+    .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-group + .fi-sidebar-group {
+        border-top: 1px solid var(--ep-line);
+        padding-top: 1rem;
+    }
+}
+
+/* Account, at the foot of the sidebar. */
+.fi-sidebar .fi-sidebar-footer {
+    margin: 0;
+    padding: 0.75rem;
     border-color: var(--ep-line);
+}
+
+.fi-sidebar .fi-user-menu-trigger {
+    min-height: 3.25rem;
+    padding: 0.375rem 0.5rem;
+    gap: 0.875rem;
+    border-radius: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.fi-sidebar .fi-user-menu-trigger:hover {
+    background-color: var(--ep-canvas);
+}
+
+.fi-sidebar .fi-user-menu-trigger .fi-user-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.5rem;
 }
 
 /* -------------------------------------------------------------------------
@@ -142,7 +476,7 @@ body.fi-body {
     background-color: #fff;
     border: 1px solid var(--ep-line);
     border-radius: var(--ep-radius);
-    box-shadow: var(--ep-shadow);
+    box-shadow: none;
 }
 
 .fi-section-header-heading,
@@ -163,16 +497,20 @@ body.fi-body {
 
 .fi-ta-header-cell {
     color: var(--ep-muted);
-    font-size: var(--text-xs);
+    font-size: 0.875rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     background-color: var(--ep-canvas);
     border-bottom: 1px solid var(--ep-line);
 }
 
-.fi-ta-cell {
+.fi-ta-cell,
+.fi-ta-actions-header-cell {
     border-bottom: 1px solid var(--ep-line);
+}
+
+/* The card edge or the pagination already closes the last row. */
+.fi-ta-table > tbody > tr:last-child > .fi-ta-cell {
+    border-bottom: 0;
 }
 
 .fi-ta-row.fi-clickable:hover,
@@ -190,38 +528,340 @@ body.fi-body {
 }
 
 /* -------------------------------------------------------------------------
-   Controls
+   Controls — 2.75rem high, as in the student area
    ------------------------------------------------------------------------- */
 
-.fi-input-wrp,
-.fi-select-input-wrp {
+.fi-input-wrp {
+    min-height: 2.75rem;
+    align-items: stretch;
     border-radius: 0.75rem;
-    border: 1px solid var(--ep-line);
+    border: 1px solid var(--ep-muted);
     background-color: #fff;
+    box-shadow: none;
+    transition: border-color 0.15s ease;
 }
 
-.fi-input-wrp:focus-within,
-.fi-select-input-wrp:focus-within {
-    border-color: var(--ep-brand-500);
-    box-shadow: 0 0 0 3px rgb(13 148 136 / 0.15);
+.fi-input-wrp:not(.fi-disabled):hover {
+    border-color: var(--ep-brand-700);
+}
+
+.fi-input-wrp:focus-within {
+    border-color: var(--ep-brand-700);
+    box-shadow: 0 0 0 3px var(--ep-brand-100);
+}
+
+.fi-input-wrp.fi-disabled {
+    border-color: var(--ep-line);
+    background-color: var(--ep-canvas);
+}
+
+.fi-input-wrp.fi-invalid,
+.fi-input-wrp.fi-invalid:hover {
+    border-color: var(--color-rose-600);
+}
+
+.fi-input-wrp.fi-invalid:focus-within {
+    box-shadow: 0 0 0 3px var(--color-rose-100);
+}
+
+/*
+   Padding: 1rem at the sides and enough above and below to fill the 2.75rem
+   frame, so the whole frame is clickable and the text never touches the curve.
+*/
+.fi-input-wrp input.fi-input,
+.fi-input-wrp select.fi-select-input,
+.fi-input-wrp .fi-select-input-btn,
+.fi-input-wrp .fi-fo-date-time-picker-display-text-input {
+    min-height: 2.625rem;
+    padding-block: 0.5rem;
+    padding-inline: 1rem;
+}
+
+.fi-input-wrp select.fi-select-input,
+.fi-input-wrp .fi-select-input-btn {
+    padding-inline-end: 2.75rem;
+    background-position: right 0.75rem center;
+    background-size: 1.375rem 1.375rem;
+}
+
+.fi-input-wrp .fi-select-input-ctn-clearable .fi-select-input-btn:not(:disabled) {
+    padding-inline-end: 4rem;
+}
+
+.fi-input-wrp .fi-select-input-value-remove-btn {
+    inset-inline-end: 2.5rem;
+}
+
+.fi-input-wrp .fi-select-input-ctn-multiple .fi-select-input-value-ctn {
+    min-height: 2.625rem;
+    padding-block: 0.5rem;
+    padding-inline: 1rem 2.75rem;
+}
+
+.fi-input-wrp.fi-fo-textarea textarea {
+    padding: 0.75rem 1rem;
+}
+
+.fi-input-wrp .fi-input-wrp-prefix {
+    padding-inline-start: 1rem;
+}
+
+.fi-input-wrp .fi-input-wrp-suffix {
+    padding-inline-end: 1rem;
+}
+
+.fi-input-wrp .fi-input-wrp-prefix.fi-inline {
+    padding-inline-end: 0.625rem;
+}
+
+.fi-input-wrp .fi-input-wrp-suffix.fi-inline {
+    padding-inline-start: 0.625rem;
+}
+
+.fi-input-wrp input.fi-input.fi-input-has-inline-prefix,
+.fi-input-wrp select.fi-select-input.fi-select-input-has-inline-prefix {
+    padding-inline-start: 0;
+}
+
+.fi-input-wrp input.fi-input.fi-input-has-inline-suffix {
+    padding-inline-end: 0;
+}
+
+.fi-input-wrp .fi-input-wrp-content-ctn.fi-input-wrp-content-ctn-ps {
+    padding-inline-start: 1rem;
 }
 
 .fi-btn {
-    border-radius: 0.75rem;
     font-weight: 600;
+}
+
+.fi-btn:not(.fi-btn-group > *) {
+    border-radius: 0.75rem;
+}
+
+.fi-btn:not(.fi-size-xs, .fi-size-sm) {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined, label, [aria-pressed]) {
+    background-color: var(--ep-brand-700);
+    color: #fff;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined, label, [aria-pressed]) > .fi-icon {
+    color: #fff;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined, label, [aria-pressed], .fi-disabled, [disabled]):hover {
+    background-color: var(--ep-brand-900);
+    color: #fff;
+}
+
+/*
+   Adding a record. One button for every list: the plus sits in a light tile, the
+   same shape as the sidebar icons, and the button opens the table's toolbar.
+*/
+.fi-btn.ep-create.fi-color-primary:not(.fi-outlined, label, [aria-pressed]) {
+    min-height: 2.75rem;
+    padding-block: 0.375rem;
+    padding-inline: 0.4375rem 1.125rem;
+    gap: 0.75rem;
+}
+
+.fi-btn.ep-create.fi-color-primary:not(.fi-outlined, label, [aria-pressed]) > .fi-icon {
+    box-sizing: border-box;
+    width: 1.875rem;
+    height: 1.875rem;
+    padding: 0.3125rem;
+    border-radius: 0.5rem;
+    background-color: var(--ep-brand-200);
+    color: var(--color-ink);
+}
+
+/* Toolbar: what you can do on the left, how you find something on the right. */
+.fi-ta-ctn .fi-ta-header-toolbar {
+    gap: 0.75rem 1rem;
+    padding-block: 1rem;
+}
+
+.fi-ta-header-toolbar .fi-ta-search-field {
+    flex: 1;
+}
+
+@media (width < 40rem) {
+    .fi-ta-header-toolbar > *,
+    .fi-ta-header-toolbar .ep-create {
+        width: 100%;
+    }
+
+    .fi-ta-header-toolbar > :nth-child(1):not(:has(.fi-btn, .fi-dropdown, .fi-icon-btn)) {
+        display: none;
+    }
+
+    .fi-ta-header-toolbar .ep-create {
+        justify-content: start;
+    }
+}
+
+@media (width >= 40rem) {
+    .fi-ta-header-toolbar .fi-ta-search-field .fi-input-wrp {
+        width: min(22rem, 40vw);
+    }
+}
+
+/*
+   Deleting. Quiet until it is needed: a red outline at the far end of the save
+   row, away from "Simpan". Only the button that confirms it is solid red.
+*/
+.fi-btn.ep-delete.fi-color-danger:not(.fi-outlined, label, [aria-pressed]) {
+    border: 1px solid var(--color-rose-300);
+    background-color: #fff;
+    color: var(--color-rose-700);
+}
+
+.fi-btn.ep-delete.fi-color-danger:not(.fi-outlined, label, [aria-pressed]) > .fi-icon {
+    color: inherit;
+}
+
+.fi-btn.ep-delete.fi-color-danger:not(.fi-outlined, label, [aria-pressed]):hover {
+    border-color: var(--color-rose-700);
+    background-color: var(--color-rose-50);
+    color: var(--color-rose-700);
+}
+
+.fi-modal .fi-btn.fi-color-danger:not(.fi-outlined, label, [aria-pressed]) {
+    background-color: var(--color-rose-700);
+    color: #fff;
+}
+
+.fi-modal .fi-btn.fi-color-danger:not(.fi-outlined, label, [aria-pressed]):hover {
+    background-color: var(--color-rose-800);
+    color: #fff;
+}
+
+@media (width >= 40rem) {
+    .fi-ac > .ep-delete,
+    .fi-ac > .ep-restore {
+        margin-inline-start: auto;
+    }
+
+    .fi-ac > .ep-restore ~ .ep-delete {
+        margin-inline-start: 0;
+    }
+}
+
+/* Save row under a full-page form. */
+.fi-page .fi-sc-form > .fi-sc-actions,
+.fi-page .fi-sc-form .fi-sc-actions:last-child {
+    margin-top: 0.5rem;
+}
+
+@media (width < 40rem) {
+    .fi-page .fi-sc-form .fi-sc-actions .fi-ac > .fi-btn {
+        width: 100%;
+    }
+
+    .fi-ac > .ep-delete,
+    .fi-ac > .ep-restore {
+        margin-top: 1rem;
+    }
+
+    .fi-ac > .ep-restore ~ .ep-delete {
+        margin-top: 0;
+    }
 }
 
 .fi-badge {
     border-radius: 9999px;
 }
 
+.fi-modal-window {
+    border-radius: var(--ep-radius);
+}
+
 .fi-breadcrumbs-item-label {
     color: var(--ep-muted);
 }
 
-a.fi-link,
-.fi-link {
+.fi-link.fi-color-primary {
     color: var(--ep-brand-700);
+}
+
+/* -------------------------------------------------------------------------
+   Sign-in — the student sign-in page around Filament's form
+   ------------------------------------------------------------------------- */
+
+.ep-login {
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+    --text-4xl: 2.25rem;
+}
+
+.ep-login .fi-input-wrp,
+.ep-login .fi-btn {
+    min-height: 3.5rem;
+    font-size: 1.125rem;
+}
+
+/*
+   Inside the field, to the pixel of the student form: the icon 1rem from the
+   edge, the text at 3rem (1rem on desktop, where the icon is hidden), and the
+   show-password button a 2.75rem square at the end without a divider. The 1px
+   frame counts as padding here, so it is taken off.
+*/
+.ep-login .fi-input-wrp input.fi-input {
+    min-height: calc(3.5rem - 2px);
+    padding-block: 0;
+    font-size: 1rem;
+}
+
+.ep-login .fi-input-wrp .fi-input-wrp-prefix.fi-inline {
+    padding-inline: calc(1rem - 1px) 0.8125rem;
+}
+
+.ep-login .fi-input-wrp .fi-input-wrp-suffix {
+    padding-inline: 0.4375rem 1px;
+    border: 0;
+}
+
+.ep-login .fi-input-wrp-suffix .fi-input-wrp-actions {
+    gap: 0;
+}
+
+.ep-login .fi-input-wrp-suffix .fi-input-wrp-actions .fi-icon-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+}
+
+.ep-login .fi-input-wrp-prefix > .fi-icon {
+    color: var(--ep-muted);
+}
+
+@media (width >= 64rem) {
+    .ep-login .fi-input-wrp,
+    .ep-login .fi-btn {
+        min-height: 3rem;
+        font-size: 1rem;
+    }
+
+    .ep-login .fi-input-wrp input.fi-input {
+        min-height: calc(3rem - 2px);
+    }
+
+    .ep-login .fi-input-wrp .fi-input-wrp-prefix.fi-inline {
+        display: none;
+    }
+
+    .ep-login .fi-input-wrp input.fi-input.fi-input-has-inline-prefix {
+        padding-inline-start: 1rem;
+    }
 }
 
 /* -------------------------------------------------------------------------
@@ -275,22 +915,35 @@ a.fi-link,
    Dark mode twins
    -------------------------------------------------------------------------
    Dark mode is *black* green, not green: the surfaces are a near-black neutral
-   with a faint teal cast, and only the accents (active nav item, links, focus
-   rings) stay teal. Deep-teal panels read as “all green” and flatten the
-   hierarchy, so the canvas, sidebar and cards use three distinct near-blacks.
+   with a faint teal cast, and only the accents stay coloured. Three steps carry
+   the hierarchy: canvas, surface (sidebar, topbar, wells) and raised (cards).
+
+   Filament picks gray-400 and gray-500 for secondary text in both modes. The
+   light values are too dim on near-black, so they are lifted here once instead
+   of per component.
    ------------------------------------------------------------------------- */
+
+:root.dark {
+    --gray-400: #a9bdb8;
+    --gray-500: #8ba29d;
+}
 
 .dark {
     --ep-canvas-dark: #060b0a;
     --ep-surface-dark: #0b1211;
     --ep-raised-dark: #101817;
-    --ep-line-dark: rgb(255 255 255 / 0.08);
+    --ep-float-dark: #162120;
+    --ep-line-dark: rgb(255 255 255 / 0.1);
+    --ep-text-dark: #e7efee;
+    --ep-muted-dark: #a9bdb8;
 }
 
 .dark body.fi-body {
     background-color: var(--ep-canvas-dark);
-    color: #e7efee;
+    color: var(--ep-text-dark);
 }
+
+/* Frame */
 
 .dark .fi-sidebar,
 .dark .fi-topbar {
@@ -298,89 +951,271 @@ a.fi-link,
     border-color: var(--ep-line-dark);
 }
 
-.dark .fi-topbar {
-    background-color: rgb(11 18 17 / 0.9);
+.dark .ep-brand-text > span + span,
+.dark .fi-sidebar-group-label {
+    color: var(--ep-muted-dark);
 }
 
-.dark .fi-sidebar-item-button {
-    color: #cddad8;
+.dark .fi-sidebar-item > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: var(--ep-text-dark);
 }
 
-.dark .fi-sidebar-item-button:hover {
-    background-color: rgb(255 255 255 / 0.05);
-    color: #fff;
+/*
+   A full pastel row glares on near-black, so the colour is a tint here: faint
+   behind the icon at rest, across the row and in the label on the current page.
+*/
+.dark .fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn > .fi-icon {
+    background-color: color-mix(in oklab, var(--ep-surface) 16%, var(--ep-surface-dark));
+    color: var(--ep-surface);
 }
 
-.dark .fi-sidebar-item.fi-sidebar-item-active > .fi-sidebar-item-button {
-    background-color: var(--ep-brand-700);
-    color: #fff;
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn:hover {
+    background-color: color-mix(in oklab, var(--ep-surface) 14%, var(--ep-surface-dark));
 }
 
-.dark .fi-sidebar-group-label,
-.dark .fi-sidebar-group-button .fi-sidebar-group-label {
-    color: #7f938f;
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    background-color: color-mix(in oklab, var(--ep-surface) 26%, var(--ep-surface-dark));
+    color: var(--ep-surface);
 }
+
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: color-mix(in oklab, var(--ep-surface) 70%, #fff);
+}
+
+.dark .fi-sidebar-item.fi-sidebar-item-has-url:not(.fi-active) > .fi-sidebar-item-btn:hover,
+.dark .fi-sidebar .fi-user-menu-trigger:hover {
+    background-color: rgb(255 255 255 / 0.06);
+}
+
+.dark .fi-body:has(.fi-main-sidebar:not(.fi-sidebar-open)) .fi-topbar-start {
+    background-color: var(--ep-surface-dark);
+}
+
+.dark .fi-topbar-start,
+.dark .fi-topbar-start > a,
+.dark .fi-main-sidebar .fi-sidebar-group {
+    border-color: var(--ep-line-dark) !important;
+}
+
+.dark .fi-sidebar .fi-sidebar-header,
+.dark .fi-sidebar .fi-sidebar-footer {
+    border-color: var(--ep-line-dark);
+}
+
+.dark .fi-topbar-open-collapse-sidebar-btn,
+.dark .fi-topbar-close-collapse-sidebar-btn {
+    background-color: rgb(255 255 255 / 0.06);
+    color: var(--color-spine-cream);
+}
+
+.dark .fi-topbar-open-collapse-sidebar-btn:hover,
+.dark .fi-topbar-close-collapse-sidebar-btn:hover {
+    background-color: rgb(255 255 255 / 0.12);
+    color: var(--color-spine-mustard);
+}
+
+.dark .fi-sidebar-item-btn:focus-visible,
+.dark .fi-sidebar .fi-user-menu-trigger:focus-visible,
+.dark .fi-topbar-start a:focus-visible,
+.dark .fi-topbar-start .fi-icon-btn:focus-visible {
+    outline-color: var(--ep-brand-500);
+}
+
+/* Page heading */
+
+.dark .fi-page .fi-header {
+    background-color: var(--ep-raised-dark);
+}
+
+@media (width >= 80rem) {
+    .dark .fi-page .fi-header {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 188 96'%3E%3Cpath fill='%23b4485a' d='M0 20a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v76H0z'/%3E%3Cpath fill='%2399f6e4' d='M32 36a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v60H32z'/%3E%3Cpath fill='%235b83c4' d='M72 4a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v92H72z'/%3E%3Cpath fill='%23e07a4f' d='M108 28a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v68h-24z'/%3E%3Cpath fill='%2346a37f' d='M134.9 12.6a4 4 0 0 1 3.6-4.4l31.8-3.3a4 4 0 0 1 4.4 3.5L184 96h-40z'/%3E%3Cpath stroke='%230f2a28' stroke-opacity='.3' d='M0 26.5h28M0 29.5h28M32 42.500h36M32 45.500h36M72 10.500h32M72 13.500h32M108 34.500h24M108 37.500h24M0 84.500h28M0 87.500h28M32 84.500h36M32 87.500h36M72 84.500h32M72 87.500h32M108 84.500h24M108 87.500h24'/%3E%3C/svg%3E");
+    }
+}
+
+.dark .fi-page .fi-header-heading {
+    color: #f1f8f7;
+}
+
+.dark .fi-page .fi-header-subheading,
+.dark .fi-page .fi-header .fi-breadcrumbs-item-label,
+.dark .fi-page .fi-header .fi-breadcrumbs-item-separator {
+    color: var(--ep-muted-dark);
+}
+
+/* Cards and everything that floats above them */
 
 .dark .fi-section:not(.fi-section-not-contained),
 .dark .fi-ta-ctn,
 .dark .fi-wi-table,
-.dark .fi-wi-stats-overview-stat,
-.dark .fi-dropdown-panel,
-.dark .fi-modal-window {
+.dark .fi-wi-stats-overview-stat {
     background-color: var(--ep-raised-dark);
     border-color: var(--ep-line-dark);
     box-shadow: none;
 }
 
-.dark .fi-ta-header,
-.dark .fi-ta-header-cell {
-    background-color: #0a100f;
+.dark .fi-dropdown-panel,
+.dark .fi-modal-window,
+.dark .fi-topbar .fi-global-search-results-ctn,
+.dark .fi-fo-date-time-picker-panel,
+.dark .fi-no-notification {
+    background-color: var(--ep-float-dark);
     border-color: var(--ep-line-dark);
-    color: #8ba29d;
+    box-shadow: none;
 }
 
-.dark .fi-ta-cell {
-    border-color: var(--ep-line-dark);
+.dark .fi-modal-window {
+    border: 1px solid var(--ep-line-dark);
 }
 
-.dark .fi-ta-row.fi-clickable:hover {
-    background-color: rgb(255 255 255 / 0.04);
-}
-
-.dark .fi-input-wrp,
-.dark .fi-select-input-wrp {
-    background-color: #0a100f;
-    border-color: rgb(255 255 255 / 0.1);
-}
-
-.dark .fi-input-wrp:focus-within,
-.dark .fi-select-input-wrp:focus-within {
-    border-color: var(--ep-brand-500);
-    box-shadow: 0 0 0 3px rgb(13 148 136 / 0.22);
+.dark .fi-global-search-result-group-header {
+    background-color: var(--ep-raised-dark);
+    color: var(--ep-muted-dark);
 }
 
 .dark .fi-section-header-heading,
 .dark .fi-ta-header-heading,
-.dark .fi-page-header-heading-title,
-.dark .fi-modal-heading {
+.dark .fi-modal-heading,
+.dark .fi-ta-empty-state .fi-ta-empty-state-heading {
     color: #f1f8f7;
 }
 
 .dark .fi-section-header-description,
 .dark .fi-ta-header-description,
-.dark .fi-page-header-heading-subheading,
 .dark .fi-breadcrumbs-item-label {
-    color: #8ba29d;
+    color: var(--ep-muted-dark);
 }
 
-.dark a.fi-link,
-.dark .fi-link {
+/* Tables */
+
+.dark .fi-ta-header {
+    background-color: transparent;
+    border-color: var(--ep-line-dark);
+}
+
+.dark .fi-ta-header-cell {
+    background-color: var(--ep-surface-dark);
+    border-color: var(--ep-line-dark);
+    color: var(--ep-muted-dark);
+}
+
+/* The checkbox and action cells are no `.fi-ta-header-cell`, so the whole row is painted. */
+.dark .fi-ta-table > thead > tr,
+.dark .fi-ta-table > tfoot {
+    background-color: var(--ep-surface-dark);
+}
+
+.dark .fi-ta-cell,
+.dark .fi-ta-actions-header-cell {
+    border-color: var(--ep-line-dark);
+}
+
+.dark .fi-ta-row:hover,
+.dark .fi-ta-row.fi-clickable:hover {
+    background-color: rgb(255 255 255 / 0.04);
+}
+
+.dark .fi-ta-row.fi-selected,
+.dark .fi-ta-row.fi-selected:hover {
+    background-color: rgb(153 246 228 / 0.08);
+}
+
+.dark .fi-ta-row .fi-ta-record-checkbox:not(:checked),
+.dark .fi-ta-page-checkbox:not(:checked) {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.4);
+}
+
+/* Controls */
+
+.dark .fi-input-wrp,
+.dark .fi-modal-window .fi-input-wrp {
+    background-color: var(--ep-surface-dark);
+    border-color: rgb(255 255 255 / 0.38);
+}
+
+.dark .fi-input-wrp:not(.fi-disabled):hover {
+    border-color: var(--ep-brand-200);
+}
+
+.dark .fi-input-wrp:focus-within,
+.dark .fi-input-wrp:not(.fi-disabled):focus-within {
+    border-color: var(--ep-brand-200);
+    box-shadow: 0 0 0 3px rgb(153 246 228 / 0.22);
+}
+
+.dark .fi-input-wrp.fi-disabled {
+    background-color: transparent;
+    border-color: var(--ep-line-dark);
+}
+
+.dark .fi-input-wrp.fi-invalid,
+.dark .fi-input-wrp.fi-invalid:not(.fi-disabled):hover,
+.dark .fi-input-wrp.fi-invalid:not(.fi-disabled):focus-within {
+    border-color: var(--color-rose-400);
+}
+
+.dark .fi-input-wrp.fi-invalid:not(.fi-disabled):focus-within {
+    box-shadow: 0 0 0 3px rgb(251 113 133 / 0.25);
+}
+
+/*
+   Primary buttons: a deeper teal with a thin light edge, so they stand out from
+   the card without glowing. On near-black a hover gets lighter, not darker.
+*/
+.dark .fi-btn.fi-color-primary:not(.fi-outlined, label, [aria-pressed]) {
+    background-color: #115e59;
+    box-shadow: inset 0 0 0 1px rgb(153 246 228 / 0.3);
+}
+
+.dark .fi-btn.fi-color-primary:not(.fi-outlined, label, [aria-pressed], .fi-disabled, [disabled]):hover {
+    background-color: var(--ep-brand-700);
+}
+
+/* The plus keeps its tile, as a tint with a coloured icon like the sidebar. */
+.dark .fi-btn.ep-create.fi-color-primary:not(.fi-outlined, label, [aria-pressed]) > .fi-icon {
+    background-color: rgb(153 246 228 / 0.16);
     color: var(--ep-brand-200);
 }
 
-.dark .fi-sidebar-header,
-.dark .fi-sidebar-footer {
-    border-color: var(--ep-line-dark);
+.dark .fi-btn:focus-visible,
+.dark .fi-icon-btn:focus-visible {
+    outline: 2px solid var(--ep-brand-200);
+    outline-offset: 2px;
+}
+
+.dark .fi-link.fi-color-primary {
+    color: var(--ep-brand-200);
+}
+
+.dark .fi-btn.ep-delete.fi-color-danger:not(.fi-outlined, label, [aria-pressed]) {
+    border-color: rgb(251 113 133 / 0.5);
+    background-color: rgb(251 113 133 / 0.08);
+    color: var(--color-rose-300);
+}
+
+.dark .fi-btn.ep-delete.fi-color-danger:not(.fi-outlined, label, [aria-pressed]):hover {
+    border-color: var(--color-rose-400);
+    background-color: rgb(251 113 133 / 0.16);
+    color: var(--color-rose-200);
+}
+
+.dark .fi-modal .fi-btn.fi-color-danger:not(.fi-outlined, label, [aria-pressed]):hover {
+    background-color: var(--color-rose-600);
+}
+
+/* Sign-in */
+
+.dark .ep-login main {
+    --color-ink: #e7efee;
+    --color-muted: #a9bdb8;
+    --color-line: rgb(255 255 255 / 0.1);
+    --color-brand-700: var(--ep-brand-200);
+    background-color: var(--ep-surface-dark);
+}
+
+.dark .ep-login .fi-input-wrp-prefix > .fi-icon {
+    color: var(--ep-muted-dark);
 }
 
 /* -------------------------------------------------------------------------

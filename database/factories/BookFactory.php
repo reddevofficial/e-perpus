@@ -26,4 +26,14 @@ class BookFactory extends Factory
             'page_count' => fake()->numberBetween(50, 900),
         ];
     }
+
+    /**
+     * Buku paket for the given classes, or for every class.
+     *
+     * @param  list<string>|null  $classes
+     */
+    public function textbook(?array $classes = null): static
+    {
+        return $this->state(fn () => ['is_textbook' => true, 'textbook_classes' => $classes]);
+    }
 }

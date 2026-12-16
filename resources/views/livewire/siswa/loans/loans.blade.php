@@ -1,28 +1,20 @@
 <div>
-    <x-siswa.page-header
-        icon="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-        :title="__('siswa.loans.title')"
-        :subtitle="__('siswa.loans.subtitle')">
-        <span class="rounded-full border border-line bg-white px-3 py-1.5 text-sm font-medium text-muted">
-            {{ __('siswa.loans.limit', ['on' => $onLoan, 'limit' => $limit]) }}
-        </span>
+    <x-siswa.page-header surface="bg-spine-mustard" :title="__('siswa.loans.title')" :subtitle="__('siswa.loans.subtitle')">
+        <span>{{ __('siswa.loans.limit', ['on' => $onLoan, 'limit' => $limit]) }}</span>
         @if ($overdueCount > 0)
-            <span class="rounded-full bg-rose-50 px-3 py-1.5 text-sm font-semibold text-rose-700">
-                {{ __('siswa.loans.overdue_count', ['count' => $overdueCount]) }}
-            </span>
+            <span class="rounded-md bg-spine-maroon px-2.5 py-1 text-white">{{ __('siswa.loans.overdue_count', ['count' => $overdueCount]) }}</span>
         @endif
     </x-siswa.page-header>
 
     @if ($loans->isEmpty())
         <x-siswa.empty-state
             class="mt-6"
-            icon="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
             :title="__('siswa.loans.empty_title')"
             :description="__('siswa.loans.empty_desc')"
             :action-label="__('siswa.nav.books')"
             :action-href="route('siswa.books')" />
     @else
-        <div class="mt-6 space-y-3">
+        <div class="mt-6 flex flex-col gap-4">
             @foreach ($loans as $loan)
                 @php
                     $overdue = $loan->isOverdue();
@@ -39,81 +31,54 @@
                     $usedPercent = $window > 0 ? min(100, (int) round($elapsed / $window * 100)) : 0;
                 @endphp
 
-                <article @class([
-                    'rounded-2xl border bg-white p-4 sm:p-5',
-                    'border-line' => ! $overdue,
-                    'border-rose-200 bg-rose-50/30' => $overdue,
-                ])>
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <p class="font-mono text-xs text-muted">{{ $loan->loan_number }}</p>
-                            <p class="mt-1 text-sm text-muted">
-                                {{ __('siswa.loans.borrowed_on', ['date' => $loan->borrowed_at?->translatedFormat('d F Y') ?? '—']) }}
+                <article @class(['rounded-2xl border bg-white p-4 sm:p-5', 'border-line' => ! $overdue, 'border-rose-300' => $overdue])>
+                    {{-- The due date leads: it is what a student opens this page for --}}
+                    <div class="flex items-center gap-4 sm:gap-6">
+                        <x-siswa.due-slip :date="$loan->due_date" :tone="$overdue ? 'late' : (! is_null($daysLeft) && $daysLeft <= 3 ? 'soon' : 'calm')" />
+
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                                <h2 class="text-lg font-semibold tracking-tight">{{ __('siswa.loans.due_on', ['date' => $loan->due_date?->translatedFormat('d F Y') ?? '—']) }}</h2>
+
+                                @if ($overdue)
+                                    <p class="font-semibold text-rose-700">{{ __('siswa.loans.late_days', ['count' => $daysOverdue]) }}</p>
+                                @elseif (! is_null($daysLeft))
+                                    <p @class(['font-medium first-letter:uppercase', 'text-amber-700' => $daysLeft <= 3, 'text-muted' => $daysLeft > 3])>
+                                        {{ $daysLeft === 0 ? __('siswa.loans.due_today') : __('siswa.loans.days_left', ['count' => $daysLeft]) }}
+                                    </p>
+                                @endif
+                            </div>
+
+                            @if ($window > 0)
+                                <x-siswa.progress-bar :percent="$usedPercent" :tone="$overdue ? 'danger' : ($daysLeft <= 3 ? 'warning' : 'brand')" class="mt-3" />
+                            @endif
+
+                            <p class="mt-2 text-sm text-muted">
+                                {{ __('siswa.loans.borrowed_on', ['date' => $loan->borrowed_at?->translatedFormat('d F Y') ?? '—']) }} · {{ $loan->loan_number }}
                             </p>
                         </div>
-
-                        @if ($overdue)
-                            <span class="rounded-full bg-rose-600 px-3 py-1 text-xs font-semibold text-white">{{ __('siswa.loans.late_days', ['count' => $daysOverdue]) }}</span>
-                        @else
-                            <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-                                {{ __('siswa.loans.due_on', ['date' => $loan->due_date?->translatedFormat('d F Y') ?? '—']) }}
-                                @if (! is_null($daysLeft))
-                                    · {{ $daysLeft === 0 ? __('siswa.loans.due_today') : __('siswa.loans.days_left', ['count' => $daysLeft]) }}
-                                @endif
-                            </span>
-                        @endif
                     </div>
 
-                    @if ($window > 0)
-                        <div class="mt-4">
-                            <div class="flex items-center justify-between text-[11px] font-medium text-muted">
-                                <span>{{ __('siswa.loans.period') }}</span>
-                                <span>
-                                    @if ($overdue)
-                                        {{ __('siswa.loans.over_by', ['count' => $daysOverdue]) }}
-                                    @elseif ($daysLeft === 0)
-                                        {{ __('siswa.loans.due_today') }}
-                                    @else
-                                        {{ __('siswa.loans.remaining', ['count' => $daysLeft]) }}
-                                    @endif
-                                </span>
-                            </div>
-                            <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-brand-50">
-                                <div @class([
-                                        'h-full rounded-full transition-all',
-                                        'bg-rose-500' => $overdue,
-                                        'bg-amber-500' => ! $overdue && $usedPercent >= 75,
-                                        'bg-brand-500' => ! $overdue && $usedPercent < 75,
-                                     ])
-                                     style="width: {{ $usedPercent }}%"></div>
-                            </div>
-                        </div>
-                    @endif
-
-                    <ul class="mt-4 divide-y divide-line">
+                    <ul role="list" class="mt-5 divide-y divide-line border-t border-line">
                         @foreach ($loan->items as $item)
                             @php($book = $item->bookCopy?->book)
-                            <li class="flex items-center gap-4 py-3.5">
-                                <a href="{{ $book ? route('siswa.books.show', $book) : '#' }}" wire:navigate
-                                   class="w-24 shrink-0 shadow-[0_12px_24px_-14px_rgba(19,78,74,0.6)] transition hover:-translate-y-0.5 sm:w-28">
-                                    <x-siswa.cover :book="$book" class="aspect-[3/4] w-full rounded-lg" />
-                                </a>
+                            <li class="flex items-center gap-4 py-4 last:pb-0">
+                                <x-siswa.cover :book="$book" class="aspect-[3/4] w-18 shrink-0 rounded-lg" />
 
                                 <div class="min-w-0 flex-1">
-                                    <p class="line-clamp-2 text-sm font-semibold">{{ $book?->title ?? __('siswa.common.title_unknown') }}</p>
-                                    <p class="mt-0.5 truncate text-xs text-muted">
+                                    @if ($book)
+                                        <a href="{{ route('siswa.books.show', $book) }}" wire:navigate
+                                           class="line-clamp-2 rounded font-semibold underline-offset-4 hover:text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">{{ $book->title }}</a>
+                                    @else
+                                        <p class="font-semibold">{{ __('siswa.common.title_unknown') }}</p>
+                                    @endif
+                                    <p class="mt-0.5 text-sm break-words text-muted">
                                         {{ $item->bookCopy?->inventory_number }}
                                         @if ($item->returned_at)
                                             · {{ __('siswa.loans.returned_on', ['date' => $item->returned_at->translatedFormat('d F Y')]) }}
                                         @endif
                                     </p>
                                 </div>
-
-                                @if ($book)
-                                    <a href="{{ route('siswa.books.show', $book) }}" wire:navigate class="shrink-0 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-brand-700 transition hover:border-brand-500">
-                                        {{ __('siswa.common.detail') }}
-                                    </a>
-                                @endif
                             </li>
                         @endforeach
                     </ul>
@@ -121,8 +86,6 @@
             @endforeach
         </div>
 
-        <p class="mt-5 text-sm text-muted">
-            {{ __('siswa.loans.footer') }}
-        </p>
+        <p class="mt-5 max-w-[70ch] text-[15px] text-muted">{{ __('siswa.loans.footer') }}</p>
     @endif
 </div>

@@ -4,14 +4,13 @@ use App\Enums\LoanStatus;
 use App\Models\Book;
 use App\Models\Loan;
 use App\Services\Student\BookmarkService;
-use App\Services\Student\ReadingProgressService;
 use App\Support\Student\InteractsWithStudentArea;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
- * Book detail (/siswa/buku/{book}) with bookmark toggle and reading progress.
+ * Book detail (/siswa/buku/{book}) with bookmark toggle.
  */
 new #[Layout('livewire.siswa.layouts.app')] class extends Component
 {
@@ -19,28 +18,9 @@ new #[Layout('livewire.siswa.layouts.app')] class extends Component
 
     public Book $book;
 
-    public int $readingProgress = 0;
-
     public function mount(Book $book): void
     {
         $this->book = $book->load(['author', 'publisher', 'category']);
-        $this->readingProgress = app(ReadingProgressService::class)
-            ->percentFor($this->studentUuid(), $this->book);
-    }
-
-    public function saveProgress(): void
-    {
-        $this->validate([
-            'readingProgress' => ['required', 'integer', 'min:0', 'max:100'],
-        ]);
-
-        app(ReadingProgressService::class)->update(
-            $this->studentUuid(),
-            $this->book->getKey(),
-            $this->readingProgress,
-        );
-
-        $this->dispatch('notify', message: __('siswa.book.progress_saved', ['percent' => $this->readingProgress]));
     }
 
     public function with(): array

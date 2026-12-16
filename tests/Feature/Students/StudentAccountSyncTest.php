@@ -41,7 +41,7 @@ it('creates an account for every active student missing one', function () {
     expect($dewi->hasRole(Roles::Student))->toBeTrue()
         ->and($dewi->nipd)->toBe('NIPD-0301')
         ->and($dewi->email)->toBeNull()
-        ->and(Hash::check('01012010', $dewi->password))->toBeTrue();
+        ->and(Hash::check('20100101', $dewi->password))->toBeTrue();
 });
 
 it('never recreates accounts that already exist', function () {
@@ -113,7 +113,7 @@ it('provisions the account on the first login of a new student', function () {
 
     Livewire::test('siswa.login')
         ->set('nipd', 'NIPD-0301')
-        ->set('password', '01012010')
+        ->set('password', '20100101')
         ->call('login')
         ->assertHasNoErrors()
         ->assertRedirect(route('siswa.dashboard'));
@@ -131,7 +131,7 @@ it('does not create an account when the on-demand password is wrong', function (
 
     Livewire::test('siswa.login')
         ->set('nipd', 'NIPD-0301')
-        ->set('password', '31122010')
+        ->set('password', '20101231')
         ->call('login')
         ->assertHasErrors('nipd');
 
@@ -144,7 +144,7 @@ it('does not create an account when the on-demand password is wrong', function (
 it('never provisions for unknown, deleted or inactive NIPDs', function () {
     $component = fn (string $nipd) => Livewire::test('siswa.login')
         ->set('nipd', $nipd)
-        ->set('password', '01012010')
+        ->set('password', '20100101')
         ->call('login')
         ->assertHasErrors('nipd');
 
@@ -162,7 +162,7 @@ it('can turn the on-demand provisioning off with config', function () {
 
     Livewire::test('siswa.login')
         ->set('nipd', 'NIPD-0301')
-        ->set('password', '01012010')
+        ->set('password', '20100101')
         ->call('login')
         ->assertHasErrors('nipd');
 

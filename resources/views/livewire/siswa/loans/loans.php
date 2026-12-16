@@ -2,12 +2,13 @@
 
 use App\Enums\LoanStatus;
 use App\Models\Loan;
+use App\Services\Borrowing\BorrowingEligibilityService;
 use App\Support\Student\InteractsWithStudentArea;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
- * “Buku saya” — active loans of the signed-in student only.
+ * “Buku saya” — active general loans of the signed-in student only.
  */
 new #[Layout('livewire.siswa.layouts.app')] class extends Component
 {
@@ -17,6 +18,7 @@ new #[Layout('livewire.siswa.layouts.app')] class extends Component
     {
         $loans = Loan::query()
             ->where('student_uuid', $this->studentUuid())
+            ->general()
             ->where('status', LoanStatus::Active)
             ->with(['items.bookCopy.book.author'])
             ->orderBy('due_date')
@@ -26,7 +28,7 @@ new #[Layout('livewire.siswa.layouts.app')] class extends Component
             'loans' => $loans,
             'onLoan' => $loans->sum(fn (Loan $loan) => $loan->items->whereNull('returned_at')->count()),
             'overdueCount' => $loans->filter->isOverdue()->count(),
-            'limit' => (int) config('library.borrowing.max_books_per_student', 3),
+            'limit' => app(BorrowingEligibilityService::class)->maxCopies(),
         ];
     }
 };

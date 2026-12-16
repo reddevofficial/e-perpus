@@ -2,11 +2,15 @@
 
 namespace App\Filament\Resources\Books\Schemas;
 
+use App\Services\Borrowing\TextbookService;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class BookForm
@@ -18,16 +22,13 @@ class BookForm
                 Section::make(__('fields.bibliographic_information'))
                     ->columns(2)
                     ->schema([
+                        IsbnInput::make()->columnSpanFull(),
+                        Hidden::make('isbn_autofill')->dehydrated(false),
                         TextInput::make('title')
                             ->label(__('fields.title'))
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
-                        TextInput::make('isbn')
-                            ->label(__('fields.isbn'))
-                            ->maxLength(20)
-                            ->unique(ignoreRecord: true)
-                            ->helperText(__('fields.hint_one_isbn_describes_the_title_physical_copies_are_manage')),
                         TextInput::make('publication_year')
                             ->label(__('fields.publication_year'))
                             ->numeric()
@@ -65,6 +66,21 @@ class BookForm
                             ->numeric()
                             ->minValue(1)
                             ->maxValue(10000),
+                    ]),
+                Section::make(__('fields.textbook'))
+                    ->description(__('fields.hint_textbook'))
+                    ->schema([
+                        Toggle::make('is_textbook')
+                            ->label(__('fields.is_textbook'))
+                            ->live(),
+                        Select::make('textbook_classes')
+                            ->label(__('fields.textbook_classes'))
+                            ->helperText(__('fields.hint_textbook_classes'))
+                            ->placeholder(__('fields.textbook_every_class'))
+                            ->multiple()
+                            ->searchable()
+                            ->options(fn (?array $state): array => app(TextbookService::class)->classChoices($state ?? []))
+                            ->visible(fn (Get $get): bool => (bool) $get('is_textbook')),
                     ]),
                 Section::make(__('fields.description_and_cover'))
                     ->columns(2)

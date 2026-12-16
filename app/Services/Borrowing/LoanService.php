@@ -4,6 +4,7 @@ namespace App\Services\Borrowing;
 
 use App\Enums\BookCopyStatus;
 use App\Enums\BorrowingRequestStatus;
+use App\Enums\LoanKind;
 use App\Enums\LoanStatus;
 use App\Exceptions\BorrowingNotAllowedException;
 use App\Exceptions\CopyUnavailableException;
@@ -30,6 +31,7 @@ class LoanService
 {
     public function __construct(
         private readonly BorrowingEligibilityService $eligibility,
+        private readonly TextbookService $textbooks,
         private readonly ActivityLogger $logger,
     ) {}
 
@@ -46,6 +48,7 @@ class LoanService
         CarbonInterface|string $borrowedAt,
         CarbonInterface|string $dueDate,
         ?string $notes = null,
+        LoanKind $kind = LoanKind::General,
     ): Loan {
         $copyIds = array_values(array_unique(array_map('intval', $copyIds)));
 
@@ -60,7 +63,7 @@ class LoanService
             throw new BorrowingNotAllowedException('Tanggal jatuh tempo tidak boleh sebelum tanggal peminjaman.');
         }
 
-        $loan = DB::transaction(function () use ($request, $copyIds, $staff, $borrowedAt, $dueDate, $notes) {
+        $loan = DB::transaction(function () use ($request, $copyIds, $staff, $borrowedAt, $dueDate, $notes, $kind) {
             /** @var BorrowingRequest $lockedRequest */
             $lockedRequest = BorrowingRequest::query()
                 ->whereKey($request->getKey())
@@ -72,10 +75,14 @@ class LoanService
             }
 
             // Re-check limits at processing time, never at scan time only.
-            $this->eligibility->assertStudentMayBorrow($lockedRequest->student_uuid, count($copyIds));
+            // Buku paket are compulsory and checked against the class instead.
+            if ($kind === LoanKind::General) {
+                $this->eligibility->assertStudentMayBorrow($lockedRequest->student_uuid, count($copyIds));
+            }
 
             /** @var Collection<int, BookCopy> $copies */
             $copies = BookCopy::query()
+                ->with('book')
                 ->whereIn('id', $copyIds)
                 ->lockForUpdate()
                 ->get();
@@ -106,6 +113,16 @@ class LoanService
                 throw CopyUnavailableException::forInventoryNumbers($stillOnLoan);
             }
 
+            if ($kind === LoanKind::Textbook) {
+                $this->textbooks->assertMayLend(
+                    $lockedRequest->student_uuid,
+                    $lockedRequest->student_class_snapshot,
+                    $copies,
+                );
+            } elseif ($textbook = $copies->first(fn (BookCopy $copy): bool => (bool) $copy->book?->is_textbook)) {
+                throw BorrowingNotAllowedException::textbookInGeneralLoan($textbook->book->title);
+            }
+
             if (! $this->eligibility->allowMultipleCopiesSameBook()
                 && $copies->pluck('book_id')->duplicates()->isNotEmpty()) {
                 throw BorrowingNotAllowedException::multipleCopiesSameBook();
@@ -118,6 +135,7 @@ class LoanService
                     'student_number_snapshot',
                     'student_class_snapshot',
                 ]),
+                'kind' => $kind,
                 'borrowing_request_id' => $lockedRequest->getKey(),
                 'staff_id' => $staff->getKey(),
                 'borrowed_at' => $borrowedAt,
@@ -144,6 +162,7 @@ class LoanService
                 subject: $loan,
                 properties: [
                     'request_number' => $lockedRequest->request_number,
+                    'kind' => $kind->value,
                     'copies' => $copies->pluck('inventory_number')->all(),
                     'due_date' => $dueDate->toDateString(),
                 ],

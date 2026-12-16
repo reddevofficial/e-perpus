@@ -24,8 +24,8 @@ class BorrowingTrend extends ChartWidget
                 [
                     'label' => __('panel.widgets.loans_created'),
                     'data' => $data['values'],
-                    'borderColor' => '#10b981',
-                    'backgroundColor' => 'rgba(16, 185, 129, 0.15)',
+                    'borderColor' => '#0f766e',
+                    'backgroundColor' => 'rgba(15, 118, 110, 0.12)',
                     'fill' => true,
                     'tension' => 0.35,
                 ],

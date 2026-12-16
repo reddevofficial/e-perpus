@@ -60,7 +60,7 @@ Discovered with `php artisan absensi:inspect` on the live local database, never 
   and that student cannot sign in until the column is restored.
 - `murid.tanggal_lahir` is the only source of a student's date of birth. E-Perpus uses it for the
   student directory and derives the student account password from it
-  (`dmY` → `17012009`, see `config/library.php` → `students.password_format`). If the column is
+  (`Ymd` → `20090117`, see `config/library.php` → `students.password_format`). If the column is
   missing, the mapping degrades to `NULL` and account provisioning refuses to run rather than
   inventing a password.
 

@@ -2,18 +2,13 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
+use App\Filament\Concerns\DeletesFromFormFooter;
 use App\Filament\Resources\Users\UserResource;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditUser extends EditRecord
 {
-    protected static string $resource = UserResource::class;
+    use DeletesFromFormFooter;
 
-    protected function getHeaderActions(): array
-    {
-        return [
-            DeleteAction::make(),
-        ];
-    }
+    protected static string $resource = UserResource::class;
 }

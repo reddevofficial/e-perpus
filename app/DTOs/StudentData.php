@@ -68,7 +68,7 @@ final readonly class StudentData
 
         try {
             return Carbon::parse($this->birthDate)
-                ->format($format ?? (string) config('library.students.password_format', 'dmY'));
+                ->format($format ?? (string) config('library.students.password_format', 'Ymd'));
         } catch (Throwable) {
             return null;
         }

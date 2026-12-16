@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LoanKind;
 use App\Enums\LoanStatus;
 use App\Support\ReferenceNumber;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,8 +15,14 @@ class Loan extends Model
 {
     use HasFactory;
 
+    /** @var array<string, string> */
+    protected $attributes = [
+        'kind' => LoanKind::General->value,
+    ];
+
     protected $fillable = [
         'loan_number',
+        'kind',
         'borrowing_request_id',
         'student_uuid',
         'student_name_snapshot',
@@ -36,6 +43,7 @@ class Loan extends Model
             'due_date' => 'date',
             'returned_at' => 'datetime',
             'status' => LoanStatus::class,
+            'kind' => LoanKind::class,
         ];
     }
 
@@ -75,6 +83,18 @@ class Loan extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', LoanStatus::Active);
+    }
+
+    /** Ordinary loans, the ones the limit per student is about. */
+    public function scopeGeneral(Builder $query): Builder
+    {
+        return $query->where('kind', LoanKind::General);
+    }
+
+    /** Buku paket loans. */
+    public function scopeTextbooks(Builder $query): Builder
+    {
+        return $query->where('kind', LoanKind::Textbook);
     }
 
     public function scopeCompleted(Builder $query): Builder

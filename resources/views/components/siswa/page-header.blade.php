@@ -1,30 +1,36 @@
 @props([
     'title' => null,
     'subtitle' => null,
-    'icon' => null,
+    'surface' => 'bg-spine-mint',
 ])
 
-{{-- Page heading for every student screen: icon tile + title, with room for chips/actions on the right. --}}
-<div {{ $attributes->merge(['class' => 'flex flex-wrap items-start justify-between gap-4']) }}>
-    <div class="flex min-w-0 items-start gap-3.5">
-        @if ($icon)
-            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-100 to-brand-50 text-brand-700 ring-1 ring-brand-200/70">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-5" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}" />
-                </svg>
-            </span>
+@php
+    // Same five books on every page, started at a different one so no two headers look alike.
+    $spines = ['h-20 w-7 bg-spine-maroon', 'h-16 w-9 bg-white', 'h-24 w-8 bg-spine-navy', 'h-18 w-6 bg-spine-coral', 'h-22 w-10 bg-spine-forest'];
+    $start = strlen((string) $title) % count($spines);
+    $spines = [...array_slice($spines, $start), ...array_slice($spines, 0, $start)];
+@endphp
+
+{{-- Page heading for every student screen. `surface` is the colour of the section; text on it is always ink. --}}
+<header {{ $attributes->merge(['class' => "flex items-end justify-between gap-8 overflow-hidden rounded-2xl px-5 sm:px-8 {$surface}"]) }}>
+    <div class="min-w-0 py-6 sm:py-8">
+        <h1 class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">{{ $title }}</h1>
+
+        @if ($subtitle)
+            <p class="mt-1.5 max-w-2xl text-ink/85">{{ $subtitle }}</p>
         @endif
 
-        <div class="min-w-0">
-            <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-[26px]">{{ $title }}</h1>
-
-            @if ($subtitle)
-                <p class="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{{ $subtitle }}</p>
-            @endif
-        </div>
+        @if (! $slot->isEmpty())
+            <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-semibold">{{ $slot }}</div>
+        @endif
     </div>
 
-    @if (! $slot->isEmpty())
-        <div class="flex flex-wrap items-center gap-2">{{ $slot }}</div>
-    @endif
-</div>
+    <div class="hidden shrink-0 items-end gap-1 md:flex" aria-hidden="true">
+        @foreach ($spines as $spine)
+            <span @class([$spine, 'flex flex-col justify-between rounded-t-sm py-2', 'origin-bottom-left translate-x-2 -rotate-6' => $loop->last])>
+                <span class="h-1 border-y border-ink/30"></span>
+                <span class="h-1 border-y border-ink/30"></span>
+            </span>
+        @endforeach
+    </div>
+</header>

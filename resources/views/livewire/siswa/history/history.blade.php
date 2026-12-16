@@ -1,61 +1,57 @@
 <div>
-    <x-siswa.page-header
-        icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-        :title="__('siswa.history.title')"
-        :subtitle="__('siswa.history.subtitle')">
-        <span class="rounded-full border border-line bg-white px-3 py-1.5 text-sm font-medium text-muted">
-            {{ __('siswa.history.total', ['count' => $totalLoans]) }}
-        </span>
+    <x-siswa.page-header surface="bg-spine-sky" :title="__('siswa.history.title')" :subtitle="__('siswa.history.subtitle')">
+        {{ __('siswa.history.total', ['count' => $totalLoans]) }}
     </x-siswa.page-header>
 
     @if ($loans->isEmpty())
         <x-siswa.empty-state
             class="mt-6"
-            icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
             :title="__('siswa.history.empty_title')"
             :description="__('siswa.history.empty_desc')" />
     @else
-        <div class="mt-6 overflow-hidden rounded-2xl border border-line bg-white">
-            <table class="w-full min-w-[36rem] text-sm">
-                <thead class="border-b border-line bg-brand-50/50 text-left text-[11px] tracking-wide text-muted uppercase">
-                    <tr>
-                        <th class="px-4 py-3 font-semibold">{{ __('siswa.history.column_book') }}</th>
-                        <th class="px-4 py-3 font-semibold">{{ __('siswa.history.column_borrowed') }}</th>
-                        <th class="px-4 py-3 font-semibold">{{ __('siswa.history.column_returned') }}</th>
-                        <th class="px-4 py-3 font-semibold">{{ __('siswa.history.column_condition') }}</th>
+        {{-- The books on this page of the history, standing on a shelf --}}
+        <x-siswa.shelf class="mt-8" :books="$loans->flatMap(fn ($loan) => $loan->items->map(fn ($item) => $item->bookCopy?->book))->filter()->unique('id')" />
+
+        {{-- A table from sm up; below that each row stacks and prints its own labels --}}
+        <div class="mt-6 rounded-2xl border border-line bg-white px-4 sm:px-5">
+            <table class="w-full text-left text-[15px] max-sm:block">
+                <thead class="text-sm text-muted max-sm:sr-only">
+                    <tr class="border-b border-line">
+                        <th scope="col" class="py-3 pr-4 font-medium">{{ __('siswa.history.column_book') }}</th>
+                        <th scope="col" class="px-4 py-3 font-medium">{{ __('siswa.history.column_borrowed') }}</th>
+                        <th scope="col" class="px-4 py-3 font-medium">{{ __('siswa.history.column_returned') }}</th>
+                        <th scope="col" class="py-3 pl-4 font-medium">{{ __('siswa.history.column_condition') }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-line">
+                <tbody class="divide-y divide-line max-sm:block">
                     @foreach ($loans as $loan)
                         @foreach ($loan->items as $item)
                             @php($book = $item->bookCopy?->book)
-                            <tr class="align-middle">
-                                <td class="px-4 py-3">
-                                    <div class="flex items-center gap-4">
-                                        <x-siswa.cover :book="$book" class="aspect-[3/4] w-20 shrink-0 rounded-lg shadow-[0_12px_24px_-14px_rgba(19,78,74,0.6)] sm:w-24" />
+                            <tr class="max-sm:flex max-sm:flex-col max-sm:gap-1 max-sm:py-4">
+                                <td class="sm:py-3 sm:pr-4">
+                                    <div class="flex items-center gap-4 max-sm:mb-2">
+                                        <x-siswa.cover :book="$book" class="aspect-[3/4] w-14 shrink-0 rounded-md" />
                                         <div class="min-w-0">
                                             <p class="line-clamp-2 font-semibold">{{ $book?->title ?? __('siswa.common.title_unknown') }}</p>
-                                            <p class="mt-0.5 truncate text-xs text-muted">
-                                                {{ $item->bookCopy?->inventory_number }} · {{ $loan->loan_number }}
-                                            </p>
+                                            <p class="mt-0.5 text-sm break-words text-muted">{{ $item->bookCopy?->inventory_number }} · {{ $loan->loan_number }}</p>
                                         </div>
                                     </div>
                                 </td>
-                                <td class="px-4 py-3 text-muted">{{ $loan->borrowed_at?->translatedFormat('d M Y') ?? '—' }}</td>
-                                <td class="px-4 py-3 text-muted">{{ $item->returned_at?->translatedFormat('d M Y') ?? '—' }}</td>
-                                <td class="px-4 py-3">
-                                    @if ($item->return_condition)
-                                        <span @class([
-                                            'rounded-full px-2.5 py-1 text-[11px] font-medium',
-                                            'bg-brand-50 text-brand-700' => $item->return_condition === \App\Enums\BookCondition::Good,
-                                            'bg-amber-50 text-amber-700' => $item->return_condition === \App\Enums\BookCondition::Fair,
-                                            'bg-rose-50 text-rose-700' => $item->return_condition === \App\Enums\BookCondition::Damaged,
-                                        ])>
-                                            {{ $item->return_condition->getLabel() }}
-                                        </span>
-                                    @else
-                                        <span class="text-xs text-muted">—</span>
-                                    @endif
+                                <td class="whitespace-nowrap tabular-nums max-sm:flex max-sm:justify-between sm:px-4 sm:py-3">
+                                    <span class="text-muted sm:hidden">{{ __('siswa.history.column_borrowed') }}</span>
+                                    {{ $loan->borrowed_at?->translatedFormat('d M Y') ?? '—' }}
+                                </td>
+                                <td class="whitespace-nowrap tabular-nums max-sm:flex max-sm:justify-between sm:px-4 sm:py-3">
+                                    <span class="text-muted sm:hidden">{{ __('siswa.history.column_returned') }}</span>
+                                    {{ $item->returned_at?->translatedFormat('d M Y') ?? '—' }}
+                                </td>
+                                <td class="max-sm:flex max-sm:justify-between sm:py-3 sm:pl-4">
+                                    <span class="text-muted sm:hidden">{{ __('siswa.history.column_condition') }}</span>
+                                    <span @class([
+                                        'font-medium',
+                                        'text-amber-700' => $item->return_condition === \App\Enums\BookCondition::Fair,
+                                        'text-rose-700' => $item->return_condition === \App\Enums\BookCondition::Damaged,
+                                    ])>{{ $item->return_condition?->getLabel() ?? '—' }}</span>
                                 </td>
                             </tr>
                         @endforeach

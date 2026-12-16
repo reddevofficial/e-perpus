@@ -2,18 +2,13 @@
 
 namespace App\Filament\Resources\Authors\Pages;
 
+use App\Filament\Concerns\DeletesFromFormFooter;
 use App\Filament\Resources\Authors\AuthorResource;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditAuthor extends EditRecord
 {
-    protected static string $resource = AuthorResource::class;
+    use DeletesFromFormFooter;
 
-    protected function getHeaderActions(): array
-    {
-        return [
-            DeleteAction::make(),
-        ];
-    }
+    protected static string $resource = AuthorResource::class;
 }

@@ -31,9 +31,15 @@ class LoansTable
                         $record->student_number_snapshot,
                         $record->student_class_snapshot,
                     ])->filter()->implode(' · ')),
+                TextColumn::make('kind')
+                    ->label(__('fields.loan_kind'))
+                    ->badge(),
                 TextColumn::make('items_count')
-                    ->counts('items')
-                    ->label(__('fields.copies')),
+                    ->counts(['items', 'openItems'])
+                    ->label(__('fields.copies'))
+                    ->description(fn ($record): ?string => $record->open_items_count > 0
+                        ? __('fields.copies_still_out', ['count' => $record->open_items_count])
+                        : null),
                 TextColumn::make('borrowed_at')
                     ->label(__('fields.borrowed'))
                     ->date()
