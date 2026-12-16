@@ -34,16 +34,16 @@ class ReturnLoanAction
             ->visible(fn (Loan $record) => $record->status === LoanStatus::Active
                 && $record->openItems()->exists()
                 && Auth::user()?->can('return', $record))
-            ->modalHeading(fn (Loan $record) => 'Return copies for '.$record->loan_number)
+            ->modalHeading(fn (Loan $record) => 'Pengembalian eksemplar untuk '.$record->loan_number)
             ->modalDescription(__('fields.hint_remove_any_copy_that_is_not_being_returned_yet_partial'))
-            ->modalSubmitActionLabel('Record return')
+            ->modalSubmitActionLabel('Catat pengembalian')
             ->schema([
                 Repeater::make('items')
                     ->label(__('fields.copies_being_returned'))
                     ->schema([
                         Hidden::make('loan_item_id'),
                         TextInput::make('inventory_number')
-                            ->label('Nomor Induk Buku')
+                            ->label(__('fields.inventory_number'))
                             ->disabled()
                             ->dehydrated(false),
                         Select::make('condition')
@@ -89,7 +89,7 @@ class ReturnLoanAction
                 } catch (InvalidReturnException $e) {
                     Notification::make()
                         ->danger()
-                        ->title('Return could not be recorded')
+                        ->title('Pengembalian tidak dapat dicatat')
                         ->body($e->getMessage())
                         ->send();
 
@@ -100,10 +100,10 @@ class ReturnLoanAction
 
                 Notification::make()
                     ->success()
-                    ->title($return->items()->count().' copy(ies) returned')
+                    ->title($return->items()->count().' eksemplar dikembalikan')
                     ->body($record->status === LoanStatus::Completed
-                        ? 'All copies are back. The loan is now completed.'
-                        : 'The loan remains active for the remaining copies.')
+                        ? 'Semua eksemplar sudah kembali. Peminjaman selesai.'
+                        : 'Peminjaman tetap berjalan untuk eksemplar yang belum kembali.')
                     ->send();
             })
             ->successRedirectUrl(fn (Loan $record) => LoanResource::getUrl('view', ['record' => $record]));

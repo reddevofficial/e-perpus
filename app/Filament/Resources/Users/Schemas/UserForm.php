@@ -18,6 +18,7 @@ class UserForm
                     ->columns(2)
                     ->schema([
                         TextInput::make('name')
+                            ->label(__('fields.name'))
                             ->required()
                             ->maxLength(150),
                         TextInput::make('email')
@@ -27,15 +28,17 @@ class UserForm
                             ->unique(ignoreRecord: true)
                             ->helperText(__('fields.hint_staff_accounts_only_students_sign_in_with_their_nipd_an')),
                         TextInput::make('password')
+                            ->label(__('fields.password'))
                             ->password()
                             ->revealable()
                             ->required(fn (string $operation) => $operation === 'create')
                             ->dehydrated(fn ($state) => filled($state))
                             ->helperText(fn (string $operation) => $operation === 'edit'
-                                ? 'Leave blank to keep the current password.'
+                                ? 'Kosongkan untuk mempertahankan password saat ini.'
                                 : null)
                             ->columnSpan(1),
                         Select::make('roles')
+                            ->label(__('fields.roles'))
                             ->relationship('roles', 'name')
                             ->multiple()
                             ->preload()

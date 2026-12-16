@@ -34,6 +34,16 @@ class BookCopyResource extends Resource
         return __('panel.nav.book_copies');
     }
 
+    public static function getModelLabel(): string
+    {
+        return __('panel.labels.book_copy.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('panel.labels.book_copy.plural');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return BookCopyForm::configure($schema);

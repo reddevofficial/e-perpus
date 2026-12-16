@@ -29,7 +29,7 @@ class EnsureStudent
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            abort(403, 'This area is for student accounts only.');
+            abort(403, 'Halaman ini hanya untuk akun siswa.');
         }
 
         return $next($request);

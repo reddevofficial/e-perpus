@@ -21,29 +21,32 @@ class LibraryStats extends StatsOverviewWidget
         $stats = app(DashboardStatsService::class)->summary();
 
         return [
-            Stat::make('Book titles', number_format($stats['books']))
+            Stat::make(__('panel.stats.book_titles'), number_format($stats['books']))
                 ->description(__('fields.hint_bibliographic_records'))
                 ->descriptionIcon('heroicon-m-book-open')
                 ->extraAttributes(['class' => 'ep-stat ep-stat--emerald']),
-            Stat::make('Physical copies', number_format($stats['copies']))
-                ->description("{$stats['available']} available")
+            Stat::make(__('panel.stats.physical_copies'), number_format($stats['copies']))
+                ->description(__('panel.stats.available', ['count' => $stats['available']]))
                 ->descriptionIcon('heroicon-m-archive-box')
                 ->extraAttributes(['class' => 'ep-stat ep-stat--sky']),
-            Stat::make('Borrowed copies', number_format($stats['borrowed']))
-                ->description("{$stats['maintenance']} in maintenance · {$stats['lost']} lost")
+            Stat::make(__('panel.stats.borrowed_copies'), number_format($stats['borrowed']))
+                ->description(__('panel.stats.maintenance_and_lost', [
+                    'maintenance' => $stats['maintenance'],
+                    'lost' => $stats['lost'],
+                ]))
                 ->descriptionIcon('heroicon-m-arrow-right-circle')
                 ->extraAttributes(['class' => 'ep-stat ep-stat--amber']),
-            Stat::make('Pending requests', number_format($stats['pending_requests']))
+            Stat::make(__('panel.stats.pending_requests'), number_format($stats['pending_requests']))
                 ->description(__('fields.hint_waiting_at_the_counter'))
                 ->descriptionIcon('heroicon-m-clipboard-document-list')
                 ->extraAttributes(['class' => 'ep-stat ep-stat--violet'])
                 ->url(BorrowingRequestResource::getUrl('index')),
-            Stat::make('Active loans', number_format($stats['active_loans']))
-                ->description("{$stats['today_loans']} borrowed today")
+            Stat::make(__('panel.stats.active_loans'), number_format($stats['active_loans']))
+                ->description(__('panel.stats.borrowed_today', ['count' => $stats['today_loans']]))
                 ->descriptionIcon('heroicon-m-arrow-path')
                 ->extraAttributes(['class' => 'ep-stat ep-stat--indigo'])
                 ->url(LoanResource::getUrl('index')),
-            Stat::make('Overdue loans', number_format($stats['overdue_loans']))
+            Stat::make(__('panel.stats.overdue_loans'), number_format($stats['overdue_loans']))
                 ->description(__('fields.hint_need_follow_up'))
                 ->descriptionIcon('heroicon-m-exclamation-triangle')
                 ->extraAttributes(['class' => 'ep-stat ep-stat--rose'])

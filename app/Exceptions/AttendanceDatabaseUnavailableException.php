@@ -9,7 +9,7 @@ class AttendanceDatabaseUnavailableException extends RuntimeException
     public static function unavailable(?string $reason = null): self
     {
         return new self(
-            'The school attendance database is currently unavailable. Student identity cannot be verified.'
+            'Database absensi sekolah sedang tidak tersedia. Identitas siswa tidak dapat diverifikasi.'
             .($reason ? " ({$reason})" : '')
         );
     }

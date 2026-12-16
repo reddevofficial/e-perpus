@@ -31,6 +31,16 @@ class BorrowingRequestResource extends Resource
         return __('panel.nav.borrowing_requests');
     }
 
+    public static function getModelLabel(): string
+    {
+        return __('panel.labels.borrowing_request.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('panel.labels.borrowing_request.plural');
+    }
+
     public static function table(Table $table): Table
     {
         return BorrowingRequestsTable::configure($table);

@@ -33,14 +33,14 @@ class RejectBorrowingRequestAction
 
                 app(ActivityLogger::class)->log(
                     action: 'borrowing_request.rejected',
-                    description: "Request {$record->request_number} rejected by ".Auth::user()->name.'.',
+                    description: "Permintaan {$record->request_number} ditolak oleh ".Auth::user()->name.'.',
                     subject: $record,
                     properties: ['reason' => $data['reason']],
                 );
 
                 Notification::make()
                     ->success()
-                    ->title('Request rejected')
+                    ->title('Permintaan ditolak')
                     ->send();
             });
     }

@@ -5,9 +5,8 @@ use App\Services\Student\StudentDashboardService;
 use Tests\Support\IctAttendanceSchema;
 
 /**
- * The student area (/siswa) is bilingual too: every screen reads from
- * lang/{id,en}/siswa.php, so switching the language on the profile page really
- * changes the copy — not only the panel.
+ * The student area (/siswa) is Indonesian-only: every screen reads from
+ * lang/id/siswa.php.
  */
 beforeEach(function () {
     IctAttendanceSchema::create();
@@ -20,63 +19,51 @@ beforeEach(function () {
     $this->actingAs($this->student);
 });
 
-it('keeps the student translations key-for-key in sync', function () {
-    $en = require lang_path('en/siswa.php');
-    $id = require lang_path('id/siswa.php');
-
+it('keeps the student translations complete', function () {
     $flatten = function (array $items, string $prefix = '') use (&$flatten): array {
-        $keys = [];
+        $values = [];
 
         foreach ($items as $key => $value) {
-            $keys[] = is_array($value) ? $flatten($value, $prefix.$key.'.') : $prefix.$key;
+            if (is_array($value)) {
+                $values += $flatten($value, $prefix.$key.'.');
+
+                continue;
+            }
+
+            $values[$prefix.$key] = $value;
         }
 
-        return $keys;
+        return $values;
     };
 
-    expect($flatten($id))->toBe($flatten($en));
+    $values = $flatten(require lang_path('id/siswa.php'));
+
+    expect(array_filter($values))->toHaveCount(count($values));
 });
 
-it('switches the student area to English', function () {
-    $this->get(route('locale.update', 'en'))->assertRedirect();
-
-    $this->get(route('siswa.loans'))
-        ->assertOk()
-        ->assertSee('My books')
-        ->assertSee('Reading history')      // sidebar
-        ->assertSee('Profile &amp; settings', false)
-        ->assertDontSee('Buku saya')
-        ->assertDontSee('Riwayat baca');
-
-    $this->get(route('siswa.dashboard'))
-        ->assertOk()
-        ->assertSee('Recommended for you')
-        ->assertSee('Popular books')
-        ->assertDontSee('Rekomendasi untukmu');
-});
-
-it('switches the student area back to Indonesian', function () {
-    $this->get(route('locale.update', 'en'));
-    $this->get(route('locale.update', 'id'))->assertRedirect();
-
+it('renders the student pages in Indonesian', function () {
     $this->get(route('siswa.loans'))
         ->assertOk()
         ->assertSee('Buku saya')
-        ->assertSee('Riwayat baca')
+        ->assertSee('Riwayat baca')      // sidebar
+        ->assertSee('Profil &amp; pengaturan', false)
         ->assertDontSee('My books');
+
+    $this->get(route('siswa.dashboard'))
+        ->assertOk()
+        ->assertSee('Rekomendasi untukmu')
+        ->assertSee('Paling sering dipinjam')
+        ->assertDontSee('Recommended for you');
 });
 
 it('translates the student login page and the greeting', function () {
-    app()->setLocale('en');
-
-    expect(app(StudentDashboardService::class)->greeting())->toStartWith('Good');
+    expect(app(StudentDashboardService::class)->greeting())->toStartWith('Selamat');
 
     auth()->logout();
-    $this->get(route('locale.update', 'en'))->assertRedirect();
 
     $this->get(route('siswa.login'))
         ->assertOk()
-        ->assertSee('Student sign-in')
-        ->assertSee('Remember me on this device')
-        ->assertDontSee('Masuk area siswa');
+        ->assertSee('Masuk area siswa')
+        ->assertSee('Ingat saya di perangkat ini')
+        ->assertDontSee('Student sign-in');
 });

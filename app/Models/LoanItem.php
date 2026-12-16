@@ -49,9 +49,9 @@ class LoanItem extends Model
     }
 
     /**
-     * Copies still out, matched by the code printed on the copy: the nomor induk
-     * buku (`inventory_number`) or its barcode. Used by the desk scanner on the
-     * Loans page to open the return dialog for the loan holding that copy.
+     * Copies still out, matched by the nomor induk buku (`inventory_number`)
+     * printed on the copy. Used by the desk scanner on the Loans page to open
+     * the return dialog for the loan holding that copy.
      */
     public function scopeOpenForCode(Builder $query, string $code): Builder
     {
@@ -62,9 +62,6 @@ class LoanItem extends Model
         }
 
         return $query->whereNull('returned_at')
-            ->whereHas('bookCopy', function (Builder $copy) use ($code): void {
-                $copy->where('inventory_number', $code)
-                    ->orWhere('barcode', $code);
-            });
+            ->whereHas('bookCopy', fn (Builder $copy) => $copy->where('inventory_number', $code));
     }
 }

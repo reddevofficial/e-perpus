@@ -17,7 +17,6 @@ class BookCopy extends Model
     protected $fillable = [
         'book_id',
         'inventory_number',
-        'barcode',
         'condition',
         'status',
         'notes',

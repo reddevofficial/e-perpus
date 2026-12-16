@@ -18,11 +18,11 @@ class Settings extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'System';
+    protected static string|\UnitEnum|null $navigationGroup = 'Sistem';
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $title = 'Library Settings';
+    protected static ?string $title = 'Pengaturan Perpustakaan';
 
     /** @var array<string, mixed>|null */
     public ?array $data = [];
@@ -121,8 +121,8 @@ class Settings extends Page
 
         Notification::make()
             ->success()
-            ->title('Settings saved')
-            ->body('New borrowing and scanning rules apply immediately.')
+            ->title('Pengaturan disimpan')
+            ->body('Aturan peminjaman dan pemindaian baru langsung berlaku.')
             ->send();
     }
 }

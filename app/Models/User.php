@@ -24,7 +24,6 @@ class User extends Authenticatable implements FilamentUser
         'last_login_at',
         'student_uuid',
         'nipd',
-        'locale',
     ];
 
     protected $hidden = [

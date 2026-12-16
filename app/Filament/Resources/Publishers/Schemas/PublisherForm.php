@@ -12,10 +12,12 @@ class PublisherForm
         return $schema
             ->components([
                 TextInput::make('name')
+                    ->label(__('fields.name'))
                     ->required()
                     ->maxLength(150)
                     ->unique(ignoreRecord: true),
                 TextInput::make('city')
+                    ->label(__('fields.city'))
                     ->maxLength(100),
             ]);
     }

@@ -96,7 +96,7 @@ lateness, `library:overdue-summary` snapshots it to storage, and only a real ret
 
 ## Data integrity
 
-- `book_copies.inventory_number` and `barcode` are unique.
+- `book_copies.inventory_number` is unique.
 - `borrowing_requests.pending_key` is unique and nullable: the database itself rejects a second
   pending request for the same student.
 - `loan_items.open_copy_id` is a generated column (`NULL` once returned, the copy id while open)

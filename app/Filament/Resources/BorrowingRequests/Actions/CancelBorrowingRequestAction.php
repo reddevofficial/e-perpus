@@ -29,28 +29,28 @@ class CancelBorrowingRequestAction
             ->requiresConfirmation()
             ->modalHeading(__('fields.cancel_borrowing_request'))
             ->modalDescription(__('fields.hint_the_request_is_closed_and_the_student_may_scan_again_im'))
-            ->modalSubmitActionLabel('Cancel request')
+            ->modalSubmitActionLabel('Batalkan permintaan')
             ->schema([
                 Textarea::make('reason')
                     ->label(__('fields.reason'))
                     ->maxLength(500)
                     ->rows(2)
-                    ->default('Student did not arrive at the desk.'),
+                    ->default('Siswa tidak datang ke meja sirkulasi.'),
             ])
             ->action(function (array $data, BorrowingRequest $record) {
                 $record->markCancelled(Auth::user(), $data['reason'] ?? null);
 
                 app(ActivityLogger::class)->log(
                     action: 'borrowing_request.cancelled',
-                    description: "Request {$record->request_number} cancelled by ".Auth::user()->name.'.',
+                    description: "Permintaan {$record->request_number} dibatalkan oleh ".Auth::user()->name.'.',
                     subject: $record,
                     properties: ['reason' => $data['reason'] ?? null],
                 );
 
                 Notification::make()
                     ->success()
-                    ->title('Request cancelled')
-                    ->body('The student can scan their card again.')
+                    ->title('Permintaan dibatalkan')
+                    ->body('Siswa dapat memindai kartunya lagi.')
                     ->send();
             });
     }

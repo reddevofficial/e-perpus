@@ -8,16 +8,16 @@ class InvalidReturnException extends RuntimeException
 {
     public static function noItemsSelected(): self
     {
-        return new self('Select at least one copy to return.');
+        return new self('Pilih minimal satu eksemplar untuk dikembalikan.');
     }
 
     public static function alreadyReturned(string $inventoryNumber): self
     {
-        return new self("Copy {$inventoryNumber} has already been returned.");
+        return new self("Eksemplar {$inventoryNumber} sudah dikembalikan.");
     }
 
     public static function notPartOfLoan(string $inventoryNumber): self
     {
-        return new self("Copy {$inventoryNumber} is not part of this loan.");
+        return new self("Eksemplar {$inventoryNumber} bukan bagian dari peminjaman ini.");
     }
 }

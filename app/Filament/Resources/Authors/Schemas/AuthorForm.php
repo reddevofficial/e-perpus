@@ -13,10 +13,12 @@ class AuthorForm
         return $schema
             ->components([
                 TextInput::make('name')
+                    ->label(__('fields.name'))
                     ->required()
                     ->maxLength(150)
                     ->unique(ignoreRecord: true),
                 Textarea::make('bio')
+                    ->label(__('fields.bio'))
                     ->rows(4)
                     ->columnSpanFull(),
             ]);

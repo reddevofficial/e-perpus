@@ -8,6 +8,6 @@ class StudentInactiveException extends RuntimeException
 {
     public static function forName(string $name): self
     {
-        return new self("Student {$name} is not active and cannot borrow library materials.");
+        return new self("Siswa {$name} tidak aktif dan tidak dapat meminjam bahan pustaka.");
     }
 }

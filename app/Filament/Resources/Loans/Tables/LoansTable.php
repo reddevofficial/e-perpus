@@ -47,7 +47,7 @@ class LoansTable
                     ->badge(),
                 TextColumn::make('overdue')
                     ->label(__('fields.overdue'))
-                    ->state(fn ($record) => $record->isOverdue() ? $record->daysOverdue().' days' : '—')
+                    ->state(fn ($record) => $record->isOverdue() ? $record->daysOverdue().' hari' : '—')
                     ->badge()
                     ->color(fn ($state) => $state === '—' ? 'gray' : 'danger'),
                 TextColumn::make('staff.name')

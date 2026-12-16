@@ -20,7 +20,25 @@ class AuthorResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserCircle;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Master Data';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('panel.groups.master_data');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('panel.nav.authors');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('panel.labels.author.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('panel.labels.author.plural');
+    }
 
     protected static ?int $navigationSort = 2;
 

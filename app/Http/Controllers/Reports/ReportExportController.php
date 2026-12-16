@@ -36,15 +36,15 @@ class ReportExportController extends Controller
     private function inventory(): StreamedResponse
     {
         return $this->download('book-inventory-'.now()->format('Ymd-His').'.csv', [
-            'Nomor Induk Buku', 'Title', 'ISBN', 'Condition', 'Status', 'Times lent',
+            'Nomor Induk Buku', 'Judul', 'ISBN', 'Kondisi', 'Status', 'Kali dipinjamkan',
         ], function () {
             foreach (BookCopy::query()->with('book')->withCount('loanItems')->orderBy('inventory_number')->cursor() as $copy) {
                 yield [
                     $copy->inventory_number,
                     $copy->book?->title,
                     $copy->book?->isbn,
-                    $copy->condition?->value,
-                    $copy->status?->value,
+                    $copy->condition?->getLabel(),
+                    $copy->status?->getLabel(),
                     $copy->loan_items_count,
                 ];
             }
@@ -54,8 +54,8 @@ class ReportExportController extends Controller
     private function borrowing(string $prefix = 'borrowing-report'): StreamedResponse
     {
         return $this->download($prefix.'-'.now()->format('Ymd-His').'.csv', [
-            'Loan number', 'Student', 'Student number', 'Class', 'Borrowed at', 'Due date',
-            'Returned at', 'Status', 'Copies',
+            'Nomor peminjaman', 'Siswa', 'Nomor induk siswa', 'Kelas', 'Dipinjam pada', 'Jatuh tempo',
+            'Dikembalikan pada', 'Status', 'Eksemplar',
         ], function () {
             foreach (Loan::query()->withCount('items')->orderByDesc('borrowed_at')->cursor() as $loan) {
                 yield [
@@ -66,7 +66,7 @@ class ReportExportController extends Controller
                     $loan->borrowed_at?->toDateTimeString(),
                     $loan->due_date?->toDateString(),
                     $loan->returned_at?->toDateTimeString(),
-                    $loan->status?->value,
+                    $loan->status?->getLabel(),
                     $loan->items_count,
                 ];
             }
@@ -76,7 +76,7 @@ class ReportExportController extends Controller
     private function mostBorrowed(): StreamedResponse
     {
         return $this->download('most-borrowed-books-'.now()->format('Ymd-His').'.csv', [
-            'Title', 'ISBN', 'Category', 'Times borrowed', 'Physical copies',
+            'Judul', 'ISBN', 'Kategori', 'Kali dipinjam', 'Eksemplar fisik',
         ], function () {
             foreach (Book::query()
                 ->with('category')
@@ -105,8 +105,8 @@ class ReportExportController extends Controller
         $summary = app(OverdueSummaryService::class)->summary();
 
         return $this->download('overdue-summary-'.now()->format('Ymd-His').'.csv', [
-            'Loan number', 'Student', 'Student number', 'Class', 'Nomor Induk Buku', 'Title',
-            'ISBN', 'Borrowed at', 'Due date', 'Days overdue',
+            'Nomor peminjaman', 'Siswa', 'Nomor induk siswa', 'Kelas', 'Nomor Induk Buku', 'Judul',
+            'ISBN', 'Dipinjam pada', 'Jatuh tempo', 'Hari terlambat',
         ], function () use ($summary) {
             foreach ($summary['rows'] as $row) {
                 yield [

@@ -40,7 +40,7 @@ class OverdueReport extends Page implements HasTable
         return __('panel.nav.overdue_report');
     }
 
-    protected static ?string $title = 'Daily overdue summary';
+    protected static ?string $title = 'Rekap Keterlambatan Harian';
 
     public static function canAccess(): bool
     {
@@ -74,7 +74,7 @@ class OverdueReport extends Page implements HasTable
     {
         return $table
             ->query(app(OverdueSummaryService::class)->query())
-            ->heading('Books not returned after their due date')
+            ->heading('Buku yang belum dikembalikan setelah tanggal jatuh tempo')
             ->description(fn () => app(OverdueSummaryService::class)->headline())
             ->columns([
                 TextColumn::make('loan.loan_number')
@@ -90,7 +90,7 @@ class OverdueReport extends Page implements HasTable
                         $record->loan?->student_class_snapshot,
                     ])->filter()->implode(' · ')),
                 TextColumn::make('bookCopy.inventory_number')
-                    ->label('Nomor Induk')
+                    ->label(__('fields.inventory_number'))
                     ->searchable()
                     ->copyable(),
                 TextColumn::make('bookCopy.book.title')

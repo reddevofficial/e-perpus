@@ -42,7 +42,7 @@ it('shows the read-only student directory to a librarian', function () {
         ->assertSee(__('fields.attendance_status'))
         ->assertSee(__('fields.date_of_birth'))
         ->assertSee('15 Mar 2010')
-        ->assertSee('not copied');
+        ->assertSee('tidak disalin');
 });
 
 it('denies the directory to users without the students.view permission', function () {
@@ -150,6 +150,6 @@ it('opens the detail modal with identity and borrowing figures', function () {
         ->assertSuccessful()
         ->assertMountedActionModalSee('Ayu Lestari')
         ->assertMountedActionModalSee('XI TKI 1')
-        ->assertMountedActionModalSee('Identity (attendance database)')
-        ->assertMountedActionModalSee('Borrowing in E-Perpus');
+        ->assertMountedActionModalSee('Identitas (database absensi)')
+        ->assertMountedActionModalSee('Peminjaman di E-Perpus');
 });

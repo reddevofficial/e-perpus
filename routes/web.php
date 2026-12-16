@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Reports\ReportExportController;
 use App\Http\Controllers\Student\StudentAuthController;
 use Illuminate\Support\Facades\Route;
@@ -46,15 +45,3 @@ Route::prefix('siswa')->name('siswa.')->group(function (): void {
 Route::get('/petugas/reports/export/{report}', ReportExportController::class)
     ->middleware('auth')
     ->name('reports.export');
-
-/*
-|--------------------------------------------------------------------------
-| Interface language
-|--------------------------------------------------------------------------
-| A plain link, so it works from the Filament panel, the student portal and the
-| login pages without JavaScript. Unsupported codes are rejected with a
-| validation error instead of being passed to the translator.
-*/
-Route::get('/locale/{locale}', LocaleController::class)
-    ->middleware('web')
-    ->name('locale.update');

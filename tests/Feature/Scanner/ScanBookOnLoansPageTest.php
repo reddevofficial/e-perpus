@@ -10,7 +10,7 @@ use App\Services\Return\ReturnService;
 use Livewire\Livewire;
 
 /**
- * Desk scanner on the Loans page: reading the nomor induk buku (or its barcode)
+ * Desk scanner on the Loans page: reading the nomor induk buku printed on a copy
  * must open the "Record return" dialog for the loan still holding that copy.
  */
 beforeEach(function () {
@@ -39,16 +39,6 @@ it('opens the return dialog when the nomor induk buku is scanned', function () {
         ->assertSet('mountedActions.0.name', 'return')
         ->assertSet('mountedActions.0.context.recordKey', (string) $this->loan->getKey())
         ->assertNotified('Formulir pengembalian dibuka');
-});
-
-it('finds the loan through the copy barcode as well', function () {
-    $this->copies[0]->forceFill(['barcode' => 'BC-FIS-0001'])->save();
-    $this->actingAs(adminUser());
-
-    Livewire::test(ListLoans::class)
-        ->dispatch('scan-book', 'BC-FIS-0001')
-        ->assertSet('mountedActions.0.name', 'return')
-        ->assertSet('mountedActions.0.context.recordKey', (string) $this->loan->getKey());
 });
 
 it('then records the return from the opened dialog', function () {

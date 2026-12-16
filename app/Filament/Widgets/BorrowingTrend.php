@@ -7,7 +7,7 @@ use Filament\Widgets\ChartWidget;
 
 class BorrowingTrend extends ChartWidget
 {
-    protected ?string $heading = 'Borrowing activity (last 6 months)';
+    protected ?string $heading = 'Aktivitas peminjaman (6 bulan terakhir)';
 
     protected static ?int $sort = 2;
 
@@ -22,7 +22,7 @@ class BorrowingTrend extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Loans created',
+                    'label' => __('panel.widgets.loans_created'),
                     'data' => $data['values'],
                     'borderColor' => '#10b981',
                     'backgroundColor' => 'rgba(16, 185, 129, 0.15)',

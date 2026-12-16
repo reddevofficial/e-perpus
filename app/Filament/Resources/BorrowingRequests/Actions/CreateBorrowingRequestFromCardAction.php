@@ -31,7 +31,7 @@ class CreateBorrowingRequestFromCardAction
             ->visible(fn () => Auth::user()?->can('borrowing_requests.process') ?? false)
             ->modalHeading(__('fields.create_a_borrowing_request_from_a_student_card'))
             ->modalDescription(__('fields.hint_paste_the_uuid_printed_in_the_student_qr_code_this_is_t'))
-            ->modalSubmitActionLabel('Create request')
+            ->modalSubmitActionLabel('Buat permintaan')
             ->schema([
                 TextInput::make('uuid')
                     ->label(__('fields.student_card_uuid'))
@@ -39,7 +39,7 @@ class CreateBorrowingRequestFromCardAction
                     ->maxLength(36)
                     ->regex('/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i')
                     ->validationMessages([
-                        'regex' => 'The QR code does not contain a valid student UUID.',
+                        'regex' => 'Kode QR tidak berisi UUID siswa yang valid.',
                     ])
                     ->placeholder('9f1b7a10-1111-4a1b-8c1a-000000000101')
                     ->helperText(__('fields.hint_printed_on_the_student_card_the_student_must_exist_and')),
@@ -54,38 +54,38 @@ class CreateBorrowingRequestFromCardAction
 
                     Notification::make()
                         ->success()
-                        ->title('Borrowing request '.$request->request_number.' created')
-                        ->body('Now process the request to record which book is lent.')
+                        ->title('Permintaan peminjaman '.$request->request_number.' dibuat')
+                        ->body('Sekarang proses permintaan untuk mencatat buku yang dipinjamkan.')
                         ->send();
                 } catch (DuplicateBorrowingRequestException $e) {
                     Notification::make()
                         ->warning()
-                        ->title('This student already has a pending request')
-                        ->body($e->existingRequest->request_number.' is waiting to be processed.')
+                        ->title('Siswa ini sudah punya permintaan yang menunggu')
+                        ->body($e->existingRequest->request_number.' sedang menunggu diproses.')
                         ->send();
                 } catch (StudentNotFoundException) {
                     Notification::make()
                         ->danger()
-                        ->title('Student card not recognized')
-                        ->body('No matching student in the attendance database.')
+                        ->title('Kartu siswa tidak dikenali')
+                        ->body('Tidak ada siswa yang cocok di database absensi.')
                         ->send();
                 } catch (StudentInactiveException) {
                     Notification::make()
                         ->danger()
-                        ->title('Student is not active')
-                        ->body('Inactive students cannot borrow books.')
+                        ->title('Siswa tidak aktif')
+                        ->body('Siswa yang tidak aktif tidak dapat meminjam buku.')
                         ->send();
                 } catch (BorrowingNotAllowedException $e) {
                     Notification::make()
                         ->danger()
-                        ->title('Borrowing not allowed')
+                        ->title('Peminjaman tidak diizinkan')
                         ->body($e->getMessage())
                         ->send();
                 } catch (AttendanceDatabaseUnavailableException) {
                     Notification::make()
                         ->danger()
-                        ->title('Attendance database unavailable')
-                        ->body('Cards cannot be verified right now.')
+                        ->title('Database absensi tidak tersedia')
+                        ->body('Kartu tidak dapat diverifikasi saat ini.')
                         ->send();
                 }
             });

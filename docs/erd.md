@@ -80,7 +80,6 @@ erDiagram
         bigint id PK
         bigint book_id FK
         string inventory_number UK
-        string barcode UK
         enum condition
         enum status
         string location

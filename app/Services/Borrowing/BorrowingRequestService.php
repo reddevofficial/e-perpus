@@ -67,7 +67,7 @@ class BorrowingRequestService
 
         $this->logger->log(
             action: 'borrowing_request.created',
-            description: "Pending borrowing request {$request->request_number} created for {$request->student_name_snapshot}.",
+            description: "Permintaan peminjaman {$request->request_number} dibuat untuk {$request->student_name_snapshot}.",
             subject: $request,
             properties: [
                 'student_uuid' => $request->student_uuid,
@@ -106,14 +106,14 @@ class BorrowingRequestService
                 ->lockForUpdate()
                 ->get();
 
-            $reason = "Automatically cancelled: not processed within {$ttl} minutes.";
+            $reason = "Dibatalkan otomatis: tidak diproses dalam {$ttl} menit.";
 
             foreach ($locked as $request) {
                 $request->markCancelled(null, $reason);
 
                 $this->logger->log(
                     action: 'borrowing_request.expired',
-                    description: "Request {$request->request_number} for {$request->student_name_snapshot} expired without being processed.",
+                    description: "Permintaan {$request->request_number} untuk {$request->student_name_snapshot} kedaluwarsa tanpa diproses.",
                     subject: $request,
                     properties: [
                         'student_uuid' => $request->student_uuid,
@@ -164,12 +164,12 @@ class BorrowingRequestService
 
             $locked->markCancelled(
                 null,
-                "Automatically cancelled: not processed within {$ttl} minutes.",
+                "Dibatalkan otomatis: tidak diproses dalam {$ttl} menit.",
             );
 
             $this->logger->log(
                 action: 'borrowing_request.expired',
-                description: "Request {$locked->request_number} for {$locked->student_name_snapshot} expired and was released on a new scan.",
+                description: "Permintaan {$locked->request_number} untuk {$locked->student_name_snapshot} kedaluwarsa dan dilepas saat pemindaian baru.",
                 subject: $locked,
                 properties: ['student_uuid' => $locked->student_uuid, 'ttl_minutes' => $ttl],
             );

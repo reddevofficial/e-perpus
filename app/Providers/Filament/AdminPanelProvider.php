@@ -7,9 +7,6 @@ use App\Filament\Widgets\LibraryStats;
 use App\Filament\Widgets\OverdueBooks;
 use App\Filament\Widgets\PendingRequests;
 use App\Filament\Widgets\RecentLoans;
-use App\Http\Middleware\SetLocale;
-use App\Support\Locale;
-use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -57,7 +54,6 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make(__('panel.groups.system'))->icon('heroicon-o-cog-6-tooth'),
             ])
             ->sidebarCollapsibleOnDesktop()
-            ->userMenuItems($this->localeMenuItems())
             ->renderHook(
                 PanelsRenderHook::BODY_END,
                 fn () => view('filament.partials.scan-capture'),
@@ -69,10 +65,6 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn () => view('filament.partials.dashboard-card-styles'),
-            )
-            ->renderHook(
-                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
-                fn () => view('filament.partials.locale-switcher'),
             )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -92,7 +84,6 @@ class AdminPanelProvider extends PanelProvider
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 AuthenticateSession::class,
-                SetLocale::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,
@@ -102,29 +93,5 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
-    }
-
-    /**
-     * Language entries for the user menu.
-     *
-     * The labels are closures on purpose: the panel is built before the locale
-     * middleware runs, so a hard-coded label would always show the previous
-     * language.
-     *
-     * @return array<string, Action>
-     */
-    protected function localeMenuItems(): array
-    {
-        $items = [];
-
-        foreach (array_keys(Locale::supported()) as $code) {
-            $items['locale_'.$code] = Action::make('locale_'.$code)
-                ->label(fn (): string => Locale::label($code))
-                ->icon('heroicon-m-language')
-                ->url(fn (): string => route('locale.update', $code))
-                ->badge(fn (): ?string => app()->getLocale() === $code ? __('panel.active') : null);
-        }
-
-        return $items;
     }
 }

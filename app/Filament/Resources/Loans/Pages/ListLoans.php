@@ -16,7 +16,7 @@ use Throwable;
  * Loan list.
  *
  * It also listens for `scan-book`: the desk scanner reads the nomor induk buku
- * (or barcode) printed on a copy and the page opens the *Record return* dialog
+ * printed on a copy and the page opens the *Record return* dialog
  * for the loan that still holds it — no searching through the table by hand.
  */
 class ListLoans extends ListRecords
@@ -97,7 +97,7 @@ class ListLoans extends ListRecords
 
     private function rejectScan(string $level, string $title, string $body, string $code): void
     {
-        Log::warning('Book scan rejected', [
+        Log::warning('Pindaian buku ditolak', [
             'reason' => $title,
             'code' => $code,
             'staff' => Auth::id(),

@@ -9,6 +9,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Lang;
 
 class ActivityLogsTable
 {
@@ -25,7 +26,9 @@ class ActivityLogsTable
                     ->placeholder(__('fields.system'))
                     ->searchable(),
                 TextColumn::make('action')
+                    ->label(__('fields.action'))
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => static::actionLabel($state))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('description')
@@ -48,6 +51,7 @@ class ActivityLogsTable
                         ->distinct()
                         ->orderBy('action')
                         ->pluck('action', 'action')
+                        ->map(fn (string $action): string => static::actionLabel($action))
                         ->all())
                     ->searchable(),
                 SelectFilter::make('user_id')
@@ -65,5 +69,16 @@ class ActivityLogsTable
                     }),
             ])
             ->recordActions([]);
+    }
+
+    /**
+     * The audit trail stores machine keys so the log stays queryable; the table
+     * shows the Indonesian label for each known action.
+     */
+    public static function actionLabel(string $action): string
+    {
+        $key = 'panel.activity.'.$action;
+
+        return Lang::has($key) ? __($key) : $action;
     }
 }

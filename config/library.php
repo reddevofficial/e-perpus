@@ -60,17 +60,4 @@ return [
         'allow_partial' => true,
     ],
 
-    /*
-    | Interface languages offered to staff and students. Adding one here is
-    | enough for the switcher to show it; the routes and middleware validate
-    | against this list, so an unknown value is ignored.
-    */
-    'locales' => [
-        'id' => 'Bahasa Indonesia',
-        'en' => 'English',
-    ],
-
-    // Language used until a user picks one.
-    'default_locale' => env('LIBRARY_DEFAULT_LOCALE', 'id'),
-
 ];

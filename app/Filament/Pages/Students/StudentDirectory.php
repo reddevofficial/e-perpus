@@ -35,7 +35,7 @@ class StudentDirectory extends Page implements HasTable
 
     protected string $view = 'filament.pages.students.directory';
 
-    protected ?string $subheading = 'Read-only directory, read live from the school attendance database (ICT Project).';
+    protected ?string $subheading = 'Daftar hanya-baca, dibaca langsung dari database absensi sekolah (ICT Project).';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
@@ -51,7 +51,7 @@ class StudentDirectory extends Page implements HasTable
         return __('panel.nav.students');
     }
 
-    protected static ?string $title = 'Students';
+    protected static ?string $title = 'Data Siswa';
 
     protected static ?string $slug = 'students';
 
@@ -90,7 +90,7 @@ class StudentDirectory extends Page implements HasTable
                 TextColumn::make('is_active')
                     ->label(__('fields.attendance_status'))
                     ->state(fn (AttendanceStudent $record) => $service->isRowActive($record) ? 'active' : 'inactive')
-                    ->formatStateUsing(fn (string $state) => $state === 'active' ? 'Active' : 'Inactive')
+                    ->formatStateUsing(fn (string $state) => $state === 'active' ? __('fields.active') : __('fields.inactive'))
                     ->badge()
                     ->color(fn (string $state) => $state === 'active' ? 'success' : 'gray'),
                 TextColumn::make('uuid')
@@ -109,7 +109,7 @@ class StudentDirectory extends Page implements HasTable
                     ])
                     ->query(fn ($query, array $data) => $service->applySearch($query, (string) ($data['term'] ?? '')))
                     ->indicateUsing(fn (array $data) => filled($data['term'] ?? null)
-                        ? 'Search: '.$data['term']
+                        ? 'Cari: '.$data['term']
                         : null),
                 SelectFilter::make('class')
                     ->label(__('fields.class'))
@@ -121,8 +121,8 @@ class StudentDirectory extends Page implements HasTable
                 SelectFilter::make('status')
                     ->label(__('fields.attendance_status'))
                     ->options([
-                        'active' => 'Active',
-                        'inactive' => 'Inactive',
+                        'active' => __('fields.active'),
+                        'inactive' => __('fields.inactive'),
                     ])
                     ->visible(fn () => $service->hasActiveColumn())
                     ->query(fn ($query, array $data) => match ($data['value'] ?? null) {
@@ -143,13 +143,13 @@ class StudentDirectory extends Page implements HasTable
                         'detail' => $this->detail($record->uuid),
                     ]))
                     ->modalSubmitAction(false)
-                    ->modalCancelActionLabel('Close')
+                    ->modalCancelActionLabel(__('fields.close'))
                     ->modalWidth('3xl'),
             ])
             ->emptyStateHeading(__('fields.hint_no_students_found'))
             ->emptyStateDescription(fn () => $service->isAvailable()
-                ? 'No student matches the current search or filters.'
-                : 'The attendance database cannot be reached right now. Check the attendance connection settings.')
+                ? 'Tidak ada siswa yang cocok dengan pencarian atau filter saat ini.'
+                : 'Database absensi tidak dapat dihubungi saat ini. Periksa pengaturan koneksi absensi.')
             ->emptyStateIcon(Heroicon::OutlinedUsers)
             ->paginated([10, 25, 50, 100])
             ->defaultPaginationPageOption(25)

@@ -20,7 +20,25 @@ class UserResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'System';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('panel.groups.system');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('panel.nav.users');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('panel.labels.user.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('panel.labels.user.plural');
+    }
 
     protected static ?int $navigationSort = 1;
 

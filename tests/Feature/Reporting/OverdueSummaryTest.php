@@ -197,7 +197,7 @@ it('renders the overdue report and dashboard widget for staff', function () {
     $this->actingAs(librarianUser())
         ->get('/petugas/overdue-report')
         ->assertOk()
-        ->assertSee('Daily overdue summary')
+        ->assertSee('Rekap Keterlambatan Harian')
         ->assertSee('INV-LATE-1');
 
     $this->actingAs(adminUser())
@@ -221,7 +221,7 @@ it('exports the overdue summary as CSV', function () {
     $csv = $response->streamedContent();
 
     expect($response->headers->get('content-type'))->toContain('text/csv')
-        ->and($csv)->toContain('Days overdue')
+        ->and($csv)->toContain('Hari terlambat')
         ->and($csv)->toContain('INV-LATE-1')
         ->and($csv)->toContain('Buku Terlambat')
         ->and($csv)->toContain('Ayu Lestari');

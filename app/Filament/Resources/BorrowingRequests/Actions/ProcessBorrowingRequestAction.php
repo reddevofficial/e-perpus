@@ -36,9 +36,9 @@ class ProcessBorrowingRequestAction
             ->color('success')
             ->visible(fn (BorrowingRequest $record) => $record->isPending()
                 && Auth::user()?->can('process', $record))
-            ->modalHeading(fn (BorrowingRequest $record) => 'Lend books to '.$record->student_name_snapshot)
+            ->modalHeading(fn (BorrowingRequest $record) => 'Pinjamkan buku kepada '.$record->student_name_snapshot)
             ->modalDescription('Pilih judul, lalu centang satu atau beberapa nomor induk buku yang tersedia.')
-            ->modalSubmitActionLabel('Create loan')
+            ->modalSubmitActionLabel('Buat peminjaman')
             ->schema([
                 Select::make('book_id')
                     ->label('Buku (cari ISBN, judul, atau nomor induk buku)')
@@ -76,14 +76,14 @@ class ProcessBorrowingRequestAction
                     })
                     ->helperText(function (Get $get) {
                         if (blank($get('book_id'))) {
-                            return 'Choose a book first to see its available copies.';
+                            return 'Pilih buku terlebih dahulu untuk melihat eksemplar yang tersedia.';
                         }
 
                         $count = BookCopy::query()->available()->where('book_id', $get('book_id'))->count();
 
                         return $count === 0
-                            ? 'No available copies for this title.'
-                            : "{$count} available copy(ies) for this title.";
+                            ? 'Tidak ada eksemplar tersedia untuk judul ini.'
+                            : "{$count} eksemplar tersedia untuk judul ini.";
                     })
                     ->columnSpanFull(),
                 DatePicker::make('borrowed_at')
@@ -114,7 +114,7 @@ class ProcessBorrowingRequestAction
                 } catch (BorrowingNotAllowedException|CopyUnavailableException $e) {
                     Notification::make()
                         ->danger()
-                        ->title('Borrowing could not be processed')
+                        ->title('Peminjaman tidak dapat diproses')
                         ->body($e->getMessage())
                         ->send();
 
@@ -124,8 +124,8 @@ class ProcessBorrowingRequestAction
                 /** @var Loan $loan */
                 Notification::make()
                     ->success()
-                    ->title('Loan created: '.$loan->loan_number)
-                    ->body('Due on '.$loan->due_date->format('d M Y').'.')
+                    ->title('Peminjaman dibuat: '.$loan->loan_number)
+                    ->body('Jatuh tempo '.$loan->due_date->format('d M Y').'.')
                     ->send();
 
                 $record->refresh();

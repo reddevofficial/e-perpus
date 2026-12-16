@@ -103,9 +103,9 @@ process is refused with an explanation and nothing is changed.
 
 ### 3. Return books
 
-1. Open **Circulation → Loans** and either scan the book's **nomor induk buku** (or barcode) with the
-   desk scanner — the *Record return* dialog opens for the loan that holds it — or search by student
-   or loan number.
+1. Open **Circulation → Loans** and either scan the book's **nomor induk buku** with the desk
+   scanner — the *Record return* dialog opens for the loan that holds it — or search by student or
+   loan number.
 2. Press **Return**.
 3. Tick the copies being returned and set each copy's condition.
 4. Save.
@@ -205,8 +205,8 @@ Recommended order for new stock:
 
 1. Create or select category, author and publisher.
 2. Create the book (title, ISBN, year, synopsis).
-3. Add one **book copy** per physical item with a unique nomor induk buku and barcode.
-4. Optionally print the barcode and attach it to the copy.
+3. Add one **book copy** per physical item with a unique nomor induk buku, condition, status and
+   optional notes.
 
 Deleting a book soft-deletes it; copies and loan history remain for reporting. Nomor induk buku
 are unique across the library.
@@ -252,23 +252,14 @@ expiry and requests then need manual cancellation.
 Changes apply immediately to new scans and requests. Existing loans keep the dates they were
 created with.
 
-## Interface language (Indonesian / English)
+## Interface language
 
-The panel and the student pages can be used in Indonesian or English.
+The panel and the student pages are Indonesian-only. All navigation, page and section titles, field
+labels, table columns, helper texts, modal descriptions, empty states, enum badges, Filament's
+buttons/filters/pagination/validation and dates are in Bahasa Indonesia, and so are the CSV exports
+and the error pages.
 
-- **Staff:** open the avatar menu at the top right and choose **Bahasa Indonesia** or **English**.
-  The active language is marked. The choice is saved on your account, so it follows you to another
-  browser.
-- **Guests:** the same two links sit under the staff login form, and are remembered in the session.
-- **Students:** `/siswa/profil` → **Akun** panel → *Bahasa tampilan*.
-
-The language covers the panel's own copy as well: navigation, page and section titles, every field
-label, table columns, helper texts, modal descriptions, empty states, enum badges (good/fair/damaged,
-available/borrowed/…), Filament's buttons/filters/pagination/validation and all dates.
-
-The default for new accounts is `LIBRARY_DEFAULT_LOCALE` (`id` unless changed in `.env`). Adding another
-language means adding it to `config/library.php` → `locales` plus `lang/<code>/{panel,fields,enum}.php`
-files.
+Copy lives in `lang/id/{panel,fields,enum,siswa,errors}.php`; set `APP_LOCALE=id` in `.env`.
 
 ## Activity log
 

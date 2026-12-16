@@ -76,7 +76,7 @@ class GenerateOverdueSummary extends Command
         $logger->log(
             action: 'overdue.summary_generated',
             description: sprintf(
-                'Overdue summary for %s: %d loan(s), %d copy(ies), %d student(s).',
+                'Rekap keterlambatan per %s: %d peminjaman, %d eksemplar, %d siswa.',
                 $summary['as_of'],
                 $summary['total_loans'],
                 $summary['total_copies'],

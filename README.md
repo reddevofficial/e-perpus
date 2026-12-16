@@ -37,10 +37,10 @@ verified request into a loan, and the physical copy is locked and re-validated a
   Master Data, Circulation, Reports, System.
 - **Card scanning on the Borrowing requests page**: a USB/Bluetooth barcode scanner reads a student
   QR card as keyboard input and the pending request appears in the table — no typing, no extra
-  screen, with duplicate protection and throttling. Book inventory barcodes are scanned the same way
+  screen, with duplicate protection and throttling. A copy's **Nomor Induk Buku** is scanned the same way
   on the Loans page to return copies.
 - **Master data**: categories, authors, publishers, books (soft deleted), physical copies with a
-  unique **Nomor Induk Buku** and barcode, and a **read-only students directory** (search, class and
+  unique **Nomor Induk Buku**, condition, status and notes, and a **read-only students directory** (search, class and
   status filters, date of birth, detail modal with live identity plus borrowing figures).
 - **Student accounts**: username is the **NIPD**, password is the **date of birth** (`ddmmyyyy`,
   e.g. `17012009`), both read from the attendance database. Accounts are created automatically (see
@@ -60,8 +60,8 @@ verified request into a loan, and the physical copy is locked and re-validated a
 - **Reports**: most borrowed books, inventory, borrowing report, student history, daily overdue
   summary (per copy, with days late) and CSV export.
 - **System**: staff accounts and roles, runtime library settings, activity log.
-- **Bilingual UI** (Bahasa Indonesia / English) for the panel **and** the student area, including
-  enum labels, validation messages, error pages and page titles.
+- **Indonesian-only UI** for the panel **and** the student area, including enum labels, validation
+  messages, error pages, page titles and exports.
 - **Integrity**: stock movement happens inside `DB::transaction` with `lockForUpdate`, plus a
   database unique index that makes a second open loan for the same copy impossible.
 
@@ -234,9 +234,9 @@ You do **not** start from scratch — extend what is here. Workflow used so far:
 | `app/Filament/**` | staff panel resources, pages, widgets, custom actions |
 | `resources/views/livewire/siswa/**` | student area pages (`*.php` component + `*.blade.php` view) |
 | `resources/views/components/siswa/**` | shared student UI (cover, avatar, pagination, page header…) |
-| `resources/views/errors/**` | branded, bilingual error pages (401/403/404/419/429/500/503) |
-| `app/Support/**` | small value helpers (`Locale`, `Roles`, `StudentQrCode`, …) |
-| `lang/{id,en}/**` | translations (panel, fields, enum, siswa, errors) |
+| `resources/views/errors/**` | branded Indonesian error pages (401/403/404/419/429/500/503) |
+| `app/Support/**` | small value helpers (`Roles`, `StudentQrCode`, …) |
+| `lang/id/**` | Indonesian copy (panel, fields, enum, siswa, errors) |
 | `tests/Feature/**` | Pest tests grouped by feature (Attendance, Borrowing, Scanner, Students, …) |
 | `docs/**` | architecture, ERD, attendance integration, deployment, testing, user guide, progress |
 

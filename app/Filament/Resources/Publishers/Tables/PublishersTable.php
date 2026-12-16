@@ -15,9 +15,11 @@ class PublishersTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label(__('fields.name'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('city')
+                    ->label(__('fields.city'))
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('books_count')

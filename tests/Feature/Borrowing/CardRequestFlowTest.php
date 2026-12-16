@@ -81,11 +81,11 @@ it('logs rejected scans with the reason and staff member', function () {
 
     Livewire::test(ListBorrowingRequests::class)
         ->call('scan', attendanceUuid('inactive'))
-        ->assertNotified('Student is not active');
+        ->assertNotified('Siswa tidak aktif');
 
     Log::shouldHaveReceived('warning')
-        ->withArgs(fn (string $message, array $context = []) => $message === 'Scan rejected'
-            && ($context['reason'] ?? null) === 'Student is not active'
+        ->withArgs(fn (string $message, array $context = []) => $message === 'Pindaian ditolak'
+            && ($context['reason'] ?? null) === 'Siswa tidak aktif'
             && ($context['staff'] ?? null) === $staff->getKey())
         ->once();
 });

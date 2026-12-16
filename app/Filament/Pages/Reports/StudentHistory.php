@@ -36,7 +36,7 @@ class StudentHistory extends Page implements HasTable
         return __('panel.nav.student_history');
     }
 
-    protected static ?string $title = 'Student borrowing history';
+    protected static ?string $title = 'Riwayat Peminjaman Siswa';
 
     public static function canAccess(): bool
     {
@@ -59,7 +59,7 @@ class StudentHistory extends Page implements HasTable
         return $table
             ->query(Loan::query()->withCount('items'))
             ->defaultSort('borrowed_at', 'desc')
-            ->searchPlaceholder('Search student name, number, class or loan number')
+            ->searchPlaceholder('Cari nama siswa, nomor induk, kelas, atau nomor peminjaman')
             ->columns([
                 TextColumn::make('student_name_snapshot')
                     ->label(__('fields.student'))

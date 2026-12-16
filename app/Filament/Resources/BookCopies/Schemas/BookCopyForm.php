@@ -25,25 +25,25 @@ class BookCopyForm
                     ->required()
                     ->columnSpanFull(),
                 TextInput::make('inventory_number')
-                    ->label('Nomor Induk Buku')
+                    ->label(__('fields.inventory_number'))
                     ->required()
                     ->maxLength(50)
                     ->unique(ignoreRecord: true),
-                TextInput::make('barcode')
-                    ->maxLength(64)
-                    ->unique(ignoreRecord: true),
                 Select::make('condition')
+                    ->label(__('fields.condition'))
                     ->options(BookCondition::class)
                     ->default(BookCondition::Good->value)
                     ->required(),
                 Select::make('status')
+                    ->label(__('fields.status'))
                     ->options(BookCopyStatus::class)
                     ->default(BookCopyStatus::Available->value)
                     ->required()
                     ->disabled(fn (?BookCopy $record) => (bool) $record?->hasOpenLoan())->helperText(fn (?BookCopy $record) => $record?->hasOpenLoan()
-                        ? 'This copy is on loan. Record the return first; the status then updates automatically.'
-                        : 'Borrowing changes this automatically; set maintenance or lost manually.'),
+                        ? 'Eksemplar ini sedang dipinjam. Catat pengembaliannya dulu; status lalu berubah otomatis.'
+                        : 'Status berubah otomatis saat peminjaman; atur perbaikan atau hilang secara manual.'),
                 Textarea::make('notes')
+                    ->label(__('fields.notes'))
                     ->rows(2)
                     ->columnSpanFull(),
             ]);

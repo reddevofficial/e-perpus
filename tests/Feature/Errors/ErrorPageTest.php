@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 /**
- * Branded, bilingual error pages. Laravel renders resources/views/errors/{status}
+ * Branded error pages in Indonesian. Laravel renders resources/views/errors/{status}
  * for HTTP exceptions and errors/minimal for anything without its own file.
  */
 it('renders the branded 404 page for an unknown address', function () {
@@ -50,22 +50,18 @@ it('renders the 500 page instead of a stack trace when debug is off', function (
         ->assertDontSee('Whoops', false);
 });
 
-it('translates the error pages', function () {
-    $this->get(route('locale.update', 'en'))->assertRedirect();
-
+it('renders every error page in Indonesian', function () {
     $this->get('/halaman-yang-tidak-ada')
         ->assertNotFound()
-        ->assertSee('Page not found')
-        ->assertSee('Go to start page')
-        ->assertDontSee('Halaman tidak ditemukan');
+        ->assertSee('Halaman tidak ditemukan')
+        ->assertSee('Ke beranda')
+        ->assertDontSee('Page not found');
 });
 
-it('keeps both error translation files in sync', function () {
-    $en = require lang_path('en/errors.php');
-    $id = require lang_path('id/errors.php');
+it('keeps the error translation file complete', function () {
+    $errors = require lang_path('id/errors.php');
 
-    expect(array_keys($en))->toBe(array_keys($id))
-        ->and(array_keys($en['title']))->toBe(array_keys($id['title']))
-        ->and(array_keys($en['message']))->toBe(array_keys($id['message']))
-        ->and(array_keys($en['action']))->toBe(array_keys($id['action']));
+    expect(array_keys($errors['title']))->toBe(array_keys($errors['message']))
+        ->and(array_filter($errors['title']))->toHaveCount(count($errors['title']))
+        ->and(array_filter($errors['message']))->toHaveCount(count($errors['message']));
 });

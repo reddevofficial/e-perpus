@@ -17,9 +17,11 @@ class UsersTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label(__('fields.name'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('email')
+                    ->label(__('fields.email_address'))
                     ->searchable()
                     ->placeholder(__('fields.nipd_login'))
                     ->copyable(),
@@ -35,6 +37,7 @@ class UsersTable
                     ->placeholder(__('fields.never'))
                     ->toggleable(),
                 TextColumn::make('created_at')
+                    ->label(__('fields.created_at'))
                     ->dateTime()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -44,7 +47,7 @@ class UsersTable
                     ->relationship('roles', 'name')
                     ->label(__('fields.role')),
                 SelectFilter::make('is_active')
-                    ->options([1 => 'Active', 0 => 'Disabled'])
+                    ->options([1 => __('fields.active'), 0 => __('fields.inactive')])
                     ->label(__('fields.status')),
             ])
             ->recordActions([

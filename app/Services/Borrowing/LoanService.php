@@ -57,7 +57,7 @@ class LoanService
         $dueDate = Carbon::parse($dueDate)->startOfDay();
 
         if ($dueDate->lt($borrowedAt)) {
-            throw new BorrowingNotAllowedException('The due date cannot be before the borrowing date.');
+            throw new BorrowingNotAllowedException('Tanggal jatuh tempo tidak boleh sebelum tanggal peminjaman.');
         }
 
         $loan = DB::transaction(function () use ($request, $copyIds, $staff, $borrowedAt, $dueDate, $notes) {
@@ -140,7 +140,7 @@ class LoanService
 
             $this->logger->log(
                 action: 'loan.created',
-                description: "Loan {$loan->loan_number} created for {$loan->student_name_snapshot} by {$staff->name}.",
+                description: "Peminjaman {$loan->loan_number} dibuat untuk {$loan->student_name_snapshot} oleh {$staff->name}.",
                 subject: $loan,
                 properties: [
                     'request_number' => $lockedRequest->request_number,

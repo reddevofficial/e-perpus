@@ -28,6 +28,16 @@ class ActivityLogResource extends Resource
         return __('panel.nav.activity_logs');
     }
 
+    public static function getModelLabel(): string
+    {
+        return __('panel.labels.activity_log.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('panel.labels.activity_log.plural');
+    }
+
     public static function table(Table $table): Table
     {
         return ActivityLogsTable::configure($table);

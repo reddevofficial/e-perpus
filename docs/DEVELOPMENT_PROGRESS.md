@@ -1358,3 +1358,105 @@ students in the attendance database (read-only) and re-creates the missing accou
   (brand logo `images/smkn-2-logo-192.png` + `images/favicon.png` in the panel HTML). The student
   login and the error pages were already covered by `StudentPortalTest` and `ErrorPageTest`.
 - Full suite **262 passed (935 assertions)**; Pint PASS.
+
+### Session 36 — book detail page redesigned
+
+`resources/views/livewire/siswa/book/book.blade.php` was rebuilt around a clear reading order
+(hero → details → action column → related titles), still tokens-only and fully bilingual:
+
+- **Breadcrumb** with a chevron separator and a truncated title.
+- **Hero card**: cover on a soft teal plate (offset plate kept), status pill (“Tersedia di rak” /
+  “Sedang dipinjam”), “Anda sedang meminjam buku ini” badge, category chip, title, “oleh <author> ·
+  <publisher>”, and three fact tiles (ketersediaan, total dipinjam, jumlah halaman).
+- **Description card** with a book icon heading and comfortable 7-unit line height.
+- **Specification block** (new): publisher, year, pages, ISBN (mono), category and total borrowed as a
+  two-column `dl` with hairline rows and an em dash for empty values.
+- **Sticky action column**: availability card with the bookmark button (now a filled teal primary that
+  turns into a soft teal “saved” state with `aria-pressed`), reading progress card (percent badge,
+  gradient track, 0–100% scale, hint, save button) and the help card.
+- **Related strip** (new): up to six other books from the same category, cover + title + author +
+  availability dot, hidden for books without a category. Backed by
+  `Book::query()->withCount(['copies as available_copies' => …])->whereKeyNot(…)` in
+  `book.php::relatedBooks()` — one query, no N+1 (the card only reads the counted column).
+
+New `lang/{id,en}/siswa.php` keys under `book`: `details, specs, specs_hint, publisher_label,
+year_label, pages_label, isbn_label, category_label, borrowed_label, availability, copies_count,
+on_shelf, out_now, by, related, related_hint, empty_value`.
+
+**Verified**
+- New `tests/Feature/Students/BookDetailPageTest.php` (4): facts + specification block render
+  (author, publisher, year, ISBN, availability, on-shelf pill, description); the related strip lists
+  same-category books and excludes other categories and the current book; no strip without a category;
+  labels switch to English.
+- Existing guarantees still hold: `StudentPortalTest` (availability sentence, “Semua eksemplar sedang
+  dipinjam”, description, “320 halaman”, bookmark + reading progress save), `ImageLoadingTest`
+  (eager hero cover) and `StudentAreaTranslationTest` (key-for-key `lang` parity).
+- Full suite **266 passed (961 assertions)**; Pint PASS; `npm run build` PASS.
+- Verified through rendered HTML and tests, not a screenshot.
+
+### Session 36b — “Rekomendasi buku terkait” strip at the bottom of the book page
+
+- New bottom section on `/siswa/buku/{book}` (below the category strip): **“Rekomendasi buku terkait”**
+  with the hint “Buku dari penulis yang sama dan pilihan populer lainnya.”
+- Filled in stages, at most six books, never repeating the current book or an earlier pick:
+  same **author** → same **category** → most recent catalogue titles (fallback). Availability is
+  counted in SQL (`withCount(['copies as available_copies' => …])`), so the cards stay N+1-free.
+  Hidden entirely when nothing else exists.
+- Extracted `resources/views/components/siswa/book-tile.blade.php` (cover, title, author, availability
+  dot), now shared by the category strip and the recommendation strip — the markup existed twice.
+- New `lang/{id,en}` keys under `book`: `recommended`, `recommended_hint`.
+
+**Bug found while testing:** the exclusion list was rebuilt from the *picked* rows after each stage, so
+an empty first stage cleared it and the fallback stage could re-suggest the current book. It is now
+merged and de-duplicated (`array_unique([...$excluded, ...$picked->modelKeys()])`), and a test pins the
+behaviour (“never recommends the current book”).
+
+**Verified**
+- `BookDetailPageTest` now has 7 tests: recommendations appear below the category strip, the strip’s
+  content is checked in isolation, the current book never appears again, a lone book renders no
+  section, and the section switches to English.
+- Full suite **269 passed (974 assertions)**; Pint PASS; `npm run build` PASS.
+
+### Session 36c — book strips: wider cards, no more “lonjong”
+
+- Both strips on `/siswa/buku/{book}` (category + recommendations) went from
+  `lg:grid-cols-5 xl:grid-cols-6` to **`grid-cols-2 sm:grid-cols-3 lg:grid-cols-4`** with `gap-3`/`sm:gap-4`,
+  i.e. the same density as the catalogue. Six narrow columns made each card tall and thin; at roughly
+  ~290 px per card the 3:4 cover reads as a book, not a sliver.
+- `components/siswa/book-tile.blade.php` scaled up to match the wider card: padding `p-3`, title
+  `text-sm`, author and availability `text-xs`, slightly looser vertical rhythm.
+- Each strip now shows up to **8** books (exactly two rows of four on desktop) instead of 6, so the grid
+  no longer ends with a half-empty row.
+- Regression test: `BookDetailPageTest` “keeps the book strips four across so the cards are not narrow”
+  asserts `sm:gap-4 lg:grid-cols-4` and that `lg:grid-cols-5` / `xl:grid-cols-6` never come back.
+- Full suite **270 passed (978 assertions)**; Pint PASS; `npm run build` PASS. Layout verified by markup +
+  test, not by screenshot.
+
+### Session 37 — 2026-12-01 (Indonesian only: English language feature removed)
+
+**Request:** make the whole site Indonesian and remove the English language option.
+
+- **Language switcher removed:** deleted `app/Support/Locale.php`, `Http/Controllers/LocaleController.php`,
+  `Http/Middleware/SetLocale.php`, the `locale.update` route, the panel user-menu language entries, the
+  login-screen switcher partial and the *Bahasa tampilan* block on `/siswa/profil`. `lang/en` is gone and
+  `config/library.php` no longer has `locales`/`default_locale`.
+- `users.locale` dropped (new migration `drop_locale_from_users_table`), removed from `User::$fillable`;
+  `APP_LOCALE`, `APP_FALLBACK_LOCALE` and `APP_FAKER_LOCALE` are now `id`, `id`, `id_ID`.
+- **Hard-coded English copy translated:** all Filament page titles, navigation groups and model labels
+  (Data Induk / Sirkulasi / Sistem), the master-data resources (Kategori, Penulis, Penerbit, Buku), field
+  and column labels, dashboard stat cards, chart heading/dataset, every notification and modal text for
+  scan/borrow/return/cancel/reject, student directory + detail modal, CSV export headers and enum values,
+  activity-log action labels, exception messages and audit descriptions.
+- Tests: bilingual tests deleted; translation tests now assert Indonesian only and that no English label
+  leaks into the panel; all suite expectations updated to the Indonesian notifications.
+- Full suite **259 passed (921 assertions)**; Pint PASS.
+
+### Session 38 — 2026-12-01 (physical copies: barcode removed)
+
+- The physical copy form and both copy tables now show only **Nomor Induk Buku, Kondisi, Status and
+  Catatan**. The barcode input/column is gone, as is the derived "Kali dipinjamkan" column.
+- `book_copies.barcode` is dropped (migration `drop_barcode_from_book_copies_table`), removed from
+  `BookCopy::$fillable` and the factory. The desk scanner on the Loans page now matches a copy by
+  `inventory_number` only (`LoanItem::openForCode`); the barcode-scan test was deleted.
+- Relation manager titled **Eksemplar Fisik**, and the copy form helper texts translated.
+- Full suite **258 passed (919 assertions)**; Pint PASS.

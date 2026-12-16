@@ -15,6 +15,7 @@ class CategoriesTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label(__('fields.name'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('books_count')
@@ -22,9 +23,11 @@ class CategoriesTable
                     ->label(__('fields.books'))
                     ->badge(),
                 TextColumn::make('description')
+                    ->label(__('fields.description'))
                     ->limit(60)
                     ->toggleable(),
                 TextColumn::make('created_at')
+                    ->label(__('fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

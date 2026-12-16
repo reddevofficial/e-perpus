@@ -15,6 +15,7 @@ class AuthorsTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label(__('fields.name'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('books_count')
@@ -22,6 +23,7 @@ class AuthorsTable
                     ->label(__('fields.books'))
                     ->badge(),
                 TextColumn::make('bio')
+                    ->label(__('fields.bio'))
                     ->limit(60)
                     ->toggleable(),
             ])

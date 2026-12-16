@@ -167,7 +167,7 @@
         {{-- Content --}}
         <div class="flex min-h-screen flex-col lg:pl-72">
             <header class="sticky top-0 z-20 border-b border-line/70 bg-canvas/85 backdrop-blur">
-                <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6 lg:px-8">
+                <div class="mx-auto flex justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
                     <button type="button" x-on:click="sidebar = true" class="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white text-muted lg:hidden">
                         <span class="sr-only">{{ __('siswa.app.open_menu') }}</span>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5" aria-hidden="true">
@@ -175,7 +175,7 @@
                         </svg>
                     </button>
 
-                    <form method="GET" action="{{ route('siswa.books') }}" class="ml-auto flex-1 sm:max-w-sm">
+                    <form method="GET" action="{{ route('siswa.books') }}" class="flex-1 sm:max-w-sm">
                         <label for="header-search" class="sr-only">{{ __('siswa.app.search') }}</label>
                         <div class="relative">
                             <span class="pointer-events-none absolute inset-y-0 left-3 my-auto grid place-items-center text-muted">
@@ -188,31 +188,33 @@
                                    class="w-full rounded-full border border-line bg-white py-2.5 pr-4 pl-9 text-sm shadow-sm placeholder:text-muted/80 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none">
                         </div>
                     </form>
-
-                    <a href="{{ route('siswa.notifications') }}" wire:navigate class="relative grid size-10 shrink-0 place-items-center rounded-full border border-line bg-white text-muted transition hover:text-brand-700" aria-label="{{ __('siswa.nav.notifications') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-5" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V10a6 6 0 10-12 0v4.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
-                        </svg>
-                        @if ($notificationCount > 0)
-                            <span class="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-brand-700 text-[9px] font-bold text-white">{{ $notificationCount > 9 ? '9+' : $notificationCount }}</span>
-                        @endif
-                    </a>
-
-                    <a href="{{ route('siswa.profile') }}" wire:navigate class="flex shrink-0 items-center gap-2 rounded-full border border-line bg-white py-1 pr-3 pl-1 transition hover:border-brand-200"
-                       aria-label="{{ __('siswa.app.open_profile') }}">
-                        <x-siswa.avatar :name="$user?->name ?? 'Siswa'" :photo="$photoUrl"
-                                        size="size-8" text="text-[11px]" rounded="rounded-full"
-                                        class="border-brand-200/60" />
-                        <span class="hidden max-w-[9rem] truncate text-sm font-medium sm:block">{{ $firstName }}</span>
-                    </a>
+                    <section class="ml-3 flex items-center gap-2">
+                        <!-- button notifications -->
+                        <a href="{{ route('siswa.notifications') }}" wire:navigate class="relative grid size-10 shrink-0 place-items-center rounded-full border border-line bg-white text-muted transition hover:text-brand-700" aria-label="{{ __('siswa.nav.notifications') }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-5" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V10a6 6 0 10-12 0v4.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
+                            </svg>
+                            @if ($notificationCount > 0)
+                                <span class="absolute top-1.5 right-1.5 grid size-4 place-items-center rounded-full bg-brand-700 text-[9px] font-bold text-white">{{ $notificationCount > 9 ? '9+' : $notificationCount }}</span>
+                            @endif
+                        </a>
+                        <!-- button profile -->
+                        <a href="{{ route('siswa.profile') }}" wire:navigate class="flex shrink-0 items-center gap-2 rounded-full border border-line bg-white py-1 pr-3 pl-1 transition hover:border-brand-200"
+                           aria-label="{{ __('siswa.app.open_profile') }}">
+                            <x-siswa.avatar :name="$user?->name ?? 'Siswa'" :photo="$photoUrl"
+                                            size="size-8" text="text-[11px]" rounded="rounded-full"
+                                            class="border-brand-200/60" />
+                            <span class="hidden max-w-[9rem] truncate text-sm font-medium sm:block">{{ $firstName }}</span>
+                        </a>
+                    </section>
                 </div>
             </header>
 
-            <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <main class="mx-auto w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                 {{ $slot }}
             </main>
 
-            <footer class="mx-auto w-full max-w-7xl px-4 pb-8 text-xs text-muted sm:px-6 lg:px-8">
+            <footer class="flex justify-center items-center px-4 pb-8 text-xs text-muted sm:px-6 lg:px-8">
                 {{ config('library.name') }} · {{ config('library.tagline') }}
             </footer>
         </div>

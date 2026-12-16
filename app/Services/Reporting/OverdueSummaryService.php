@@ -110,7 +110,7 @@ class OverdueSummaryService
         $summary = $this->summary($asOf);
 
         if ($summary['total_copies'] === 0) {
-            return 'No overdue books as of '.$summary['as_of'].'.';
+            return 'Tidak ada buku terlambat per '.$summary['as_of'].'.';
         }
 
         return sprintf(

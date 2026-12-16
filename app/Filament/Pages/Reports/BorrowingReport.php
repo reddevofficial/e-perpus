@@ -37,7 +37,7 @@ class BorrowingReport extends Page implements HasTable
         return __('panel.nav.borrowing_report');
     }
 
-    protected static ?string $title = 'Borrowing report';
+    protected static ?string $title = 'Laporan Peminjaman';
 
     public static function canAccess(): bool
     {

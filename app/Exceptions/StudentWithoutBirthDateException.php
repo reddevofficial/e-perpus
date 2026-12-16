@@ -12,6 +12,6 @@ class StudentWithoutBirthDateException extends RuntimeException
 {
     public static function forStudent(string $name): self
     {
-        return new self("The attendance database has no date of birth for {$name}, so no account password can be derived.");
+        return new self("Database absensi tidak memiliki tanggal lahir untuk {$name}, sehingga password akun tidak dapat dibuat.");
     }
 }

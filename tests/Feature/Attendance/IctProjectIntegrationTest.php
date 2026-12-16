@@ -145,7 +145,7 @@ it('creates a borrowing request end to end from a card scan', function () {
 
     Livewire::test(ListBorrowingRequests::class)
         ->call('scan', ICT_ACTIVE_UUID)
-        ->assertNotified('Borrowing request created');
+        ->assertNotified('Permintaan peminjaman dibuat');
 
     expect(BorrowingRequest::query()->pending()->count())->toBe(1);
 });
@@ -155,7 +155,7 @@ it('returns a clear error for an inactive student from a card scan', function ()
 
     Livewire::test(ListBorrowingRequests::class)
         ->call('scan', ICT_INACTIVE_UUID)
-        ->assertNotified('Student is not active');
+        ->assertNotified('Siswa tidak aktif');
 });
 
 it('rejects an unknown card from a card scan', function () {
@@ -163,7 +163,7 @@ it('rejects an unknown card from a card scan', function () {
 
     Livewire::test(ListBorrowingRequests::class)
         ->call('scan', '11111111-1111-4111-8111-111111111111')
-        ->assertNotified('Card not recognized');
+        ->assertNotified('Kartu tidak dikenali');
 });
 
 it('refuses to write demo tables when the mapping targets the real schema', function () {

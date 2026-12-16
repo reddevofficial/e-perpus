@@ -11,6 +11,6 @@ class DuplicateBorrowingRequestException extends RuntimeException
         public readonly BorrowingRequest $existingRequest,
         string $message = '',
     ) {
-        parent::__construct($message ?: 'This student already has a pending borrowing request.');
+        parent::__construct($message ?: 'Siswa ini sudah punya permintaan peminjaman yang menunggu.');
     }
 }

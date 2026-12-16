@@ -43,7 +43,7 @@ class ListBorrowingRequests extends ListRecords
         $uuid = strtolower(trim($uuid));
 
         if (! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $uuid)) {
-            $this->rejectScan('warning', 'Not a student card', 'The scanned code does not contain a student UUID.');
+            $this->rejectScan('warning', 'Bukan kartu siswa', 'Kode yang dipindai tidak berisi UUID siswa.');
 
             return;
         }
@@ -52,7 +52,7 @@ class ListBorrowingRequests extends ListRecords
         $throttleKey = 'scan-card:'.(Auth::id() ?? 'guest');
 
         if (RateLimiter::tooManyAttempts($throttleKey, $perMinute)) {
-            $this->rejectScan('warning', 'Too many scans', 'Wait a minute, then scan the next card.');
+            $this->rejectScan('warning', 'Terlalu banyak pindaian', 'Tunggu sebentar, lalu pindai kartu berikutnya.');
 
             return;
         }
@@ -64,30 +64,30 @@ class ListBorrowingRequests extends ListRecords
         } catch (DuplicateBorrowingRequestException $e) {
             Notification::make()
                 ->warning()
-                ->title('Already requested')
-                ->body($e->existingRequest->student_name_snapshot.' already has request '.$e->existingRequest->request_number.' waiting.')
+                ->title('Sudah ada permintaan')
+                ->body($e->existingRequest->student_name_snapshot.' sudah punya permintaan '.$e->existingRequest->request_number.' yang menunggu.')
                 ->send();
 
             return;
         } catch (StudentNotFoundException) {
-            $this->rejectScan('danger', 'Card not recognized', 'This card is not a registered student in the attendance database.', $uuid);
+            $this->rejectScan('danger', 'Kartu tidak dikenali', 'Kartu ini bukan siswa terdaftar di database absensi.', $uuid);
 
             return;
         } catch (StudentInactiveException) {
-            $this->rejectScan('danger', 'Student is not active', 'Inactive students cannot borrow books.', $uuid);
+            $this->rejectScan('danger', 'Siswa tidak aktif', 'Siswa yang tidak aktif tidak dapat meminjam buku.', $uuid);
 
             return;
         } catch (BorrowingNotAllowedException $e) {
-            $this->rejectScan('danger', 'Borrowing not allowed', $e->getMessage(), $uuid);
+            $this->rejectScan('danger', 'Peminjaman tidak diizinkan', $e->getMessage(), $uuid);
 
             return;
         } catch (AttendanceDatabaseUnavailableException) {
-            $this->rejectScan('danger', 'Verification unavailable', 'The attendance database cannot be reached. Do not lend manually.', $uuid);
+            $this->rejectScan('danger', 'Verifikasi tidak tersedia', 'Database absensi tidak dapat dihubungi. Jangan meminjamkan secara manual.', $uuid);
 
             return;
         } catch (Throwable $e) {
             report($e);
-            $this->rejectScan('danger', 'Scan failed', 'The scan could not be processed. Try again.', $uuid);
+            $this->rejectScan('danger', 'Pindaian gagal', 'Pindaian tidak dapat diproses. Coba lagi.', $uuid);
 
             return;
         }
@@ -100,14 +100,14 @@ class ListBorrowingRequests extends ListRecords
 
         Notification::make()
             ->success()
-            ->title('Borrowing request created')
+            ->title('Permintaan peminjaman dibuat')
             ->body($request->student_name_snapshot.' · '.$request->student_class_snapshot.' · '.$request->request_number)
             ->send();
     }
 
     private function rejectScan(string $level, string $title, string $body, ?string $uuid = null): void
     {
-        Log::warning('Scan rejected', [
+        Log::warning('Pindaian ditolak', [
             'reason' => $title,
             'uuid' => $uuid,
             'staff' => Auth::id(),

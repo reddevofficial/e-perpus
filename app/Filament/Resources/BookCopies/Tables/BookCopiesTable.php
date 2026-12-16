@@ -22,7 +22,7 @@ class BookCopiesTable
         return $table
             ->columns([
                 TextColumn::make('inventory_number')
-                    ->label('Nomor Induk')
+                    ->label(__('fields.inventory_number'))
                     ->searchable()
                     ->sortable()
                     ->copyable(),
@@ -35,16 +35,16 @@ class BookCopiesTable
                     ->searchable()
                     ->toggleable(),
                 TextColumn::make('condition')
+                    ->label(__('fields.condition'))
                     ->badge(),
                 TextColumn::make('status')
+                    ->label(__('fields.status'))
                     ->badge(),
-                TextColumn::make('loan_items_count')
-                    ->counts('loanItems')
-                    ->label(__('fields.lent')),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('notes')
+                    ->label(__('fields.notes'))
+                    ->limit(60)
+                    ->placeholder('—')
+                    ->wrap(),
             ])
             ->defaultSort('inventory_number')
             ->filters([
@@ -90,10 +90,10 @@ class BookCopiesTable
 
                             Notification::make()
                                 ->success()
-                                ->title("{$deleted} copy(ies) deleted")
+                                ->title("{$deleted} eksemplar dihapus")
                                 ->body($skipped > 0
-                                    ? "{$skipped} copy(ies) were skipped because they already have loan history."
-                                    : 'All selected copies were deleted.')
+                                    ? "{$skipped} eksemplar dilewati karena sudah memiliki riwayat peminjaman."
+                                    : 'Semua eksemplar yang dipilih sudah dihapus.')
                                 ->send();
                         })
                         ->deselectRecordsAfterCompletion(),

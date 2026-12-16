@@ -31,6 +31,16 @@ class LoanResource extends Resource
         return __('panel.nav.loans');
     }
 
+    public static function getModelLabel(): string
+    {
+        return __('panel.labels.loan.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('panel.labels.loan.plural');
+    }
+
     public static function table(Table $table): Table
     {
         return LoansTable::configure($table);

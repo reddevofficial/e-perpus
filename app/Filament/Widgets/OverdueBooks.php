@@ -35,7 +35,7 @@ class OverdueBooks extends TableWidget
                     ->label(__('fields.student'))
                     ->description(fn (LoanItem $record) => $record->loan?->student_class_snapshot),
                 TextColumn::make('bookCopy.inventory_number')
-                    ->label('Nomor Induk')
+                    ->label(__('fields.inventory_number'))
                     ->copyable(),
                 TextColumn::make('bookCopy.book.title')
                     ->label(__('fields.title'))

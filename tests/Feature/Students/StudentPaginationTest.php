@@ -30,7 +30,6 @@ function seedCatalogue(int $count): void
             'category_id' => $category->getKey(),
         ], [
             'inventory_number' => sprintf('INV-PG-%06d', $index),
-            'barcode' => sprintf('BC-PG-%06d', $index),
         ]);
     }
 }
@@ -93,7 +92,6 @@ it('paginates the reading history with the same component', function () {
         ], [
             'status' => BookCopyStatus::Available,
             'inventory_number' => sprintf('INV-HS-%06d', $index),
-            'barcode' => sprintf('BC-HS-%06d', $index),
         ]);
 
         $loan = Loan::factory()->create([

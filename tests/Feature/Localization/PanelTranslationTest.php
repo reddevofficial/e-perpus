@@ -8,8 +8,8 @@ use App\Services\Borrowing\LoanService;
 use Livewire\Livewire;
 
 /**
- * Panel copy lives in lang/{en,id}/fields.php and lang/{en,id}/panel.php, so the
- * two languages must stay in step and no key may be left behind unused.
+ * Panel copy lives in lang/id/{fields,panel,enum}.php. The panel is
+ * Indonesian-only, so every key must be filled and none may be left unused.
  */
 function translationsFor(string $file): array
 {
@@ -33,14 +33,11 @@ beforeEach(function () {
     $this->loan = $loan;
 });
 
-it('keeps both languages key-for-key in sync', function () {
-    foreach (['fields.php', 'panel.php', 'enum.php'] as $file) {
-        $en = translationsFor('en/'.$file);
-        $id = translationsFor('id/'.$file);
+it('keeps every translation key filled', function () {
+    foreach (['fields.php', 'panel.php', 'enum.php', 'errors.php'] as $file) {
+        $translations = translationsFor('id/'.$file);
 
-        expect(array_keys($en))->toBe(array_keys($id))
-            ->and(array_filter($en))->toHaveCount(count($en))
-            ->and(array_filter($id))->toHaveCount(count($id));
+        expect(array_filter($translations))->toHaveCount(count($translations));
     }
 });
 
@@ -54,7 +51,7 @@ it('uses every field key somewhere in the panel', function () {
     }
 
     $orphans = array_values(array_filter(
-        array_keys(translationsFor('en/fields.php')),
+        array_keys(translationsFor('id/fields.php')),
         fn (string $key): bool => ! str_contains($sources, "fields.{$key}'"),
     ));
 
@@ -62,8 +59,6 @@ it('uses every field key somewhere in the panel', function () {
 });
 
 it('renders the loan table labels in Indonesian', function () {
-    app()->setLocale('id');
-
     Livewire::actingAs($this->staff)->test(ListLoans::class)
         ->assertOk()
         ->assertSee(__('fields.loan_2'))
@@ -71,34 +66,16 @@ it('renders the loan table labels in Indonesian', function () {
         ->assertDontSee('Loan #');
 });
 
-it('renders the same labels in English', function () {
-    app()->setLocale('en');
-
-    Livewire::actingAs($this->staff)->test(ListLoans::class)
-        ->assertOk()
-        ->assertSee('Loan #')
-        ->assertSee('Due')
-        ->assertDontSee('No. peminjaman');
-});
-
 it('translates enum labels used in badges and filters', function () {
-    expect(BookCopyStatus::Available->getLabel())->toBe('Tersedia');
-
-    app()->setLocale('en');
-    expect(BookCopyStatus::Available->getLabel())->toBe('Available')
-        ->and(BookCondition::Damaged->getLabel())->toBe('Damaged');
+    expect(BookCopyStatus::Available->getLabel())->toBe('Tersedia')
+        ->and(BookCondition::Damaged->getLabel())->toBe('Rusak');
 });
 
 it('translates form hints as well as labels', function () {
     $admin = adminUser();
 
-    app()->setLocale('id');
     Livewire::actingAs($admin)->test(CreateUser::class)
         ->assertOk()
-        ->assertSee(__('fields.hint_staff_accounts_only_students_sign_in_with_their_nipd_an'));
-
-    app()->setLocale('en');
-    Livewire::actingAs($admin)->test(CreateUser::class)
-        ->assertOk()
-        ->assertSee('Staff accounts only — students sign in with their NIPD and have no email.');
+        ->assertSee(__('fields.hint_staff_accounts_only_students_sign_in_with_their_nipd_an'))
+        ->assertDontSee('Staff accounts only');
 });

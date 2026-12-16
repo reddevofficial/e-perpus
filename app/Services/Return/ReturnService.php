@@ -62,7 +62,7 @@ class ReturnService
                 ->firstOrFail();
 
             if ($lockedLoan->status !== LoanStatus::Active) {
-                throw new InvalidReturnException('This loan is already completed.');
+                throw new InvalidReturnException('Peminjaman ini sudah selesai.');
             }
 
             $loanItems = LoanItem::query()
@@ -126,8 +126,8 @@ class ReturnService
             $this->logger->log(
                 action: $stillOpen ? 'loan.partially_returned' : 'loan.completed',
                 description: $stillOpen
-                    ? "Partial return recorded for loan {$lockedLoan->loan_number}."
-                    : "Loan {$lockedLoan->loan_number} completed.",
+                    ? "Pengembalian sebagian dicatat untuk peminjaman {$lockedLoan->loan_number}."
+                    : "Peminjaman {$lockedLoan->loan_number} selesai.",
                 subject: $lockedLoan,
                 properties: [
                     'return_id' => $return->getKey(),

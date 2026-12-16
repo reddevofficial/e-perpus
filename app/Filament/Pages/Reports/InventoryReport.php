@@ -35,7 +35,7 @@ class InventoryReport extends Page implements HasTable
         return __('panel.nav.inventory_report');
     }
 
-    protected static ?string $title = 'Book inventory report';
+    protected static ?string $title = 'Laporan Inventaris Buku';
 
     public static function canAccess(): bool
     {
@@ -60,7 +60,7 @@ class InventoryReport extends Page implements HasTable
             ->defaultSort('inventory_number')
             ->columns([
                 TextColumn::make('inventory_number')
-                    ->label('Nomor Induk')
+                    ->label(__('fields.inventory_number'))
                     ->searchable()
                     ->copyable()
                     ->sortable(),

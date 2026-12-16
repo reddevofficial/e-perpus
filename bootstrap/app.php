@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\EnsureStudent;
-use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,10 +16,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'student.area' => EnsureStudent::class,
         ]);
-
-        // Interface language (Indonesian / English) for both the panel and the
-        // student portal. Appended to `web` so the session is already started.
-        $middleware->appendToGroup('web', SetLocale::class);
 
         $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
     })

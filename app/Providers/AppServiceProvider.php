@@ -5,10 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use App\Services\Settings\SettingsService;
 use App\Services\Student\StudentPhotoService;
-use App\Support\Locale;
 use App\Support\Roles;
-use Illuminate\Auth\Events\Login;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -33,17 +30,6 @@ class AppServiceProvider extends ServiceProvider
         // The school identity can be edited at runtime (Admin > Settings). Views
         // read config('library.*'), so stored values override the .env defaults.
         $this->applyStoredLibraryIdentity();
-
-        // A user's saved interface language is dropped into the session on login,
-        // so the choice follows the account to any device without the locale
-        // middleware needing access to the freshly authenticated user.
-        Event::listen(Login::class, function (Login $event): void {
-            $locale = $event->user->locale ?? null;
-
-            if (Locale::isSupported($locale) && request()->hasSession()) {
-                request()->session()->put('locale', $locale);
-            }
-        });
     }
 
     /**

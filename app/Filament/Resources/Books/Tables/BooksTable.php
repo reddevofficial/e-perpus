@@ -25,6 +25,7 @@ class BooksTable
                     ->width(36)
                     ->toggleable(),
                 TextColumn::make('title')
+                    ->label(__('fields.title'))
                     ->searchable()
                     ->sortable()
                     ->wrap()
@@ -68,8 +69,8 @@ class BooksTable
                 SelectFilter::make('availability')
                     ->label(__('fields.availability'))
                     ->options([
-                        'available' => 'Has available copies',
-                        'none' => 'No available copies',
+                        'available' => 'Ada eksemplar tersedia',
+                        'none' => 'Tidak ada eksemplar tersedia',
                     ])
                     ->query(function ($query, array $data) {
                         if (($data['value'] ?? null) === 'available') {

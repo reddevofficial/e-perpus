@@ -8,6 +8,6 @@ class StudentNotFoundException extends RuntimeException
 {
     public static function forUuid(string $uuid): self
     {
-        return new self("No student matches the scanned identity card ({$uuid}).");
+        return new self("Tidak ada siswa yang cocok dengan kartu identitas yang dipindai ({$uuid}).");
     }
 }

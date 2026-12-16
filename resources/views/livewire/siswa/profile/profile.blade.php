@@ -121,31 +121,6 @@
             <p class="mt-4 rounded-xl bg-brand-50 px-3 py-2 text-xs text-brand-900">
                 {{ __('siswa.profile.password_help') }}
             </p>
-
-            {{-- Interface language --}}
-            <div class="mt-5 border-t border-line pt-4">
-                <p class="text-sm font-semibold">{{ __('panel.language') }}</p>
-                <p class="mt-1 text-xs text-muted">{{ __('panel.language_hint') }}</p>
-
-                <div class="mt-3 flex flex-wrap gap-2">
-                    @foreach (\App\Support\Locale::supported() as $code => $label)
-                        @php($active = app()->getLocale() === $code)
-                        <a href="{{ route('locale.update', $code) }}"
-                           @if ($active) aria-current="true" @endif
-                           class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition
-                                  {{ $active
-                                        ? 'border-brand-700 bg-brand-700 text-white'
-                                        : 'border-line bg-white text-brand-700 hover:border-brand-500' }}">
-                            @if ($active)
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="size-3.5" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                </svg>
-                            @endif
-                            {{ $label }}
-                        </a>
-                    @endforeach
-                </div>
-            </div>
         </section>
     </div>
 </div>

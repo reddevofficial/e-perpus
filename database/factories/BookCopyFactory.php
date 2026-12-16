@@ -17,7 +17,6 @@ class BookCopyFactory extends Factory
         return [
             'book_id' => Book::factory(),
             'inventory_number' => 'INV-'.fake()->unique()->numerify('######'),
-            'barcode' => null,
             'condition' => BookCondition::Good,
             'status' => BookCopyStatus::Available,
         ];

@@ -8,26 +8,26 @@ class BorrowingNotAllowedException extends RuntimeException
 {
     public static function limitReached(int $limit): self
     {
-        return new self("The student has reached the borrowing limit of {$limit} book(s).");
+        return new self("Siswa sudah mencapai batas peminjaman {$limit} buku.");
     }
 
     public static function overdueBooks(): self
     {
-        return new self('The student has overdue books and must return them before borrowing again.');
+        return new self('Siswa masih punya buku terlambat dan harus mengembalikannya sebelum meminjam lagi.');
     }
 
     public static function requestNotPending(): self
     {
-        return new self('This borrowing request is no longer pending.');
+        return new self('Permintaan peminjaman ini sudah tidak menunggu.');
     }
 
     public static function noCopiesSelected(): self
     {
-        return new self('Select at least one physical copy to lend.');
+        return new self('Pilih minimal satu eksemplar fisik untuk dipinjamkan.');
     }
 
     public static function multipleCopiesSameBook(): self
     {
-        return new self('Library rules allow only one copy of the same title per borrowing transaction.');
+        return new self('Aturan perpustakaan hanya mengizinkan satu eksemplar dari judul yang sama per transaksi peminjaman.');
     }
 }

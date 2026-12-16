@@ -3,17 +3,19 @@
 /*
 | Teks panel petugas (Bahasa Indonesia).
 |
-| Hanya label navigasi, judul widget dan judul halaman yang tinggal di sini.
-| Tombol, filter, paginasi dan validasi sudah diterjemahkan oleh Filament.
+| Hanya label navigasi, judul halaman, judul widget dan label log yang tinggal
+| di sini. Tombol, filter, paginasi dan validasi sudah diterjemahkan oleh
+| Filament.
 */
 
 return [
 
-    'language' => 'Bahasa',
-    'active' => 'Aktif',
-    'language_hint' => 'Berlaku untuk panel petugas dan halaman siswa.',
-
     'nav' => [
+        'books' => 'Buku',
+        'categories' => 'Kategori',
+        'authors' => 'Penulis',
+        'publishers' => 'Penerbit',
+        'users' => 'Akun Petugas',
         'book_copies' => 'Eksemplar Buku',
         'borrowing_requests' => 'Permintaan Peminjaman',
         'loans' => 'Peminjaman',
@@ -24,6 +26,28 @@ return [
         'borrowing_report' => 'Laporan Peminjaman',
         'student_history' => 'Riwayat Siswa',
         'most_borrowed' => 'Buku Paling Dipinjam',
+    ],
+
+    'labels' => [
+        'category' => ['singular' => 'Kategori', 'plural' => 'Kategori'],
+        'author' => ['singular' => 'Penulis', 'plural' => 'Penulis'],
+        'publisher' => ['singular' => 'Penerbit', 'plural' => 'Penerbit'],
+        'book' => ['singular' => 'Buku', 'plural' => 'Buku'],
+        'book_copy' => ['singular' => 'Eksemplar Buku', 'plural' => 'Eksemplar Buku'],
+        'borrowing_request' => ['singular' => 'Permintaan Peminjaman', 'plural' => 'Permintaan Peminjaman'],
+        'loan' => ['singular' => 'Peminjaman', 'plural' => 'Peminjaman'],
+        'user' => ['singular' => 'Akun Petugas', 'plural' => 'Akun Petugas'],
+        'activity_log' => ['singular' => 'Log Aktivitas', 'plural' => 'Log Aktivitas'],
+    ],
+
+    'titles' => [
+        'settings' => 'Pengaturan Perpustakaan',
+        'students' => 'Data Siswa',
+        'inventory_report' => 'Laporan Inventaris Buku',
+        'most_borrowed' => 'Buku Paling Dipinjam',
+        'borrowing_report' => 'Laporan Peminjaman',
+        'student_history' => 'Riwayat Peminjaman Siswa',
+        'overdue_report' => 'Rekap Keterlambatan Harian',
     ],
 
     'groups' => [
@@ -38,6 +62,35 @@ return [
         'pending_requests' => 'Permintaan menunggu',
         'recent_loans' => 'Peminjaman terbaru',
         'borrowing_trend' => 'Tren peminjaman',
+        'borrowing_activity' => 'Aktivitas peminjaman (6 bulan terakhir)',
+        'loans_created' => 'Peminjaman dibuat',
+    ],
+
+    'stats' => [
+        'book_titles' => 'Judul buku',
+        'physical_copies' => 'Eksemplar fisik',
+        'borrowed_copies' => 'Eksemplar dipinjam',
+        'pending_requests' => 'Permintaan menunggu',
+        'active_loans' => 'Peminjaman berjalan',
+        'overdue_loans' => 'Peminjaman terlambat',
+        'available' => ':count tersedia',
+        'maintenance_and_lost' => ':maintenance dalam perbaikan · :lost hilang',
+        'borrowed_today' => ':count dipinjam hari ini',
+    ],
+
+    'activity' => [
+        'borrowing_request' => [
+            'created' => 'Permintaan dibuat',
+            'cancelled' => 'Permintaan dibatalkan',
+            'rejected' => 'Permintaan ditolak',
+            'expired' => 'Permintaan kedaluwarsa',
+        ],
+        'loan' => [
+            'created' => 'Peminjaman dibuat',
+        ],
+        'overdue' => [
+            'summary_generated' => 'Rekap keterlambatan dibuat',
+        ],
     ],
 
 ];

@@ -23,7 +23,25 @@ class BookResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Master Data';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('panel.groups.master_data');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('panel.nav.books');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('panel.labels.book.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('panel.labels.book.plural');
+    }
 
     protected static ?int $navigationSort = 4;
 

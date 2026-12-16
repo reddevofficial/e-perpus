@@ -19,10 +19,12 @@ class CategoryForm
                     ->unique(ignoreRecord: true)
                     ->live(onBlur: true),
                 TextInput::make('slug')
+                    ->label(__('fields.slug'))
                     ->maxLength(120)
                     ->unique(ignoreRecord: true)
                     ->helperText(__('fields.hint_leave_blank_to_generate_automatically_from_the_name')),
                 Textarea::make('description')
+                    ->label(__('fields.description'))
                     ->rows(3)
                     ->columnSpanFull(),
             ]);

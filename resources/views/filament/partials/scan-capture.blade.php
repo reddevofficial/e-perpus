@@ -3,7 +3,7 @@
 
     // Two desk scanners, two payloads:
     //  - Borrowing requests page → student card, which carries a UUID.
-    //  - Loans page → the copy's nomor induk buku / barcode, a short free-form
+    //  - Loans page → the copy's nomor induk buku, a short free-form
     //    code (e.g. INV-000123).
     $mode = match ($route) {
         'filament.admin.resources.borrowing-requests.index' => 'card',

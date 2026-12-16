@@ -20,30 +20,35 @@ class CopiesRelationManager extends RelationManager
 {
     protected static string $relationship = 'copies';
 
-    protected static ?string $title = 'Physical copies';
+    protected static ?string $title = 'Eksemplar Fisik';
+
+    public static function getModelLabel(): string
+    {
+        return __('panel.labels.book_copy.singular');
+    }
 
     public function form(Schema $schema): Schema
     {
         return $schema
             ->components([
                 TextInput::make('inventory_number')
-                    ->label('Nomor Induk Buku')
+                    ->label(__('fields.inventory_number'))
                     ->required()
                     ->maxLength(50)
                     ->unique(ignoreRecord: true)
                     ->helperText('Unik untuk setiap eksemplar fisik, contoh INV-00123.'),
-                TextInput::make('barcode')
-                    ->maxLength(64)
-                    ->unique(ignoreRecord: true),
                 Select::make('condition')
+                    ->label(__('fields.condition'))
                     ->options(BookCondition::class)
                     ->default(BookCondition::Good->value)
                     ->required(),
                 Select::make('status')
+                    ->label(__('fields.status'))
                     ->options(BookCopyStatus::class)
                     ->default(BookCopyStatus::Available->value)
                     ->required(),
                 Textarea::make('notes')
+                    ->label(__('fields.notes'))
                     ->rows(2)
                     ->columnSpanFull(),
             ]);
@@ -55,18 +60,19 @@ class CopiesRelationManager extends RelationManager
             ->recordTitleAttribute('inventory_number')
             ->columns([
                 TextColumn::make('inventory_number')
-                    ->label('Nomor Induk')
+                    ->label(__('fields.inventory_number'))
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('barcode')
-                    ->toggleable(),
                 TextColumn::make('condition')
+                    ->label(__('fields.condition'))
                     ->badge(),
                 TextColumn::make('status')
+                    ->label(__('fields.status'))
                     ->badge(),
-                TextColumn::make('loan_items_count')
-                    ->counts('loanItems')
-                    ->label(__('fields.times_lent')),
+                TextColumn::make('notes')
+                    ->label(__('fields.notes'))
+                    ->limit(60)
+                    ->placeholder('—'),
             ])
             ->filters([])
             ->headerActions([

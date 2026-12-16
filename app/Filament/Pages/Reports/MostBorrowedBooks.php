@@ -36,7 +36,7 @@ class MostBorrowedBooks extends Page implements HasTable
         return __('panel.nav.most_borrowed');
     }
 
-    protected static ?string $title = 'Most borrowed books';
+    protected static ?string $title = 'Buku Paling Dipinjam';
 
     public static function canAccess(): bool
     {
