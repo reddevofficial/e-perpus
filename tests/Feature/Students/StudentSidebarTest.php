@@ -130,6 +130,24 @@ it('marks the current page in the mobile bottom bar', function (string $route, a
     ['siswa.textbooks', []],
 ]);
 
+it('rests the bottom bar marker on the tab of the current page', function (string $route, ?int $tab) {
+    $html = $this->get(route($route))->assertOk()->getContent();
+
+    $document = new DOMDocument;
+    @$document->loadHTML('<?xml encoding="utf-8">'.$html);
+    $xpath = new DOMXPath($document);
+    $items = iterator_to_array($xpath->query('//nav[@id="siswa-bottom-nav"]/ul/li/*'), false);
+    $active = array_keys(array_filter($items, fn (DOMElement $item): bool => $item->hasAttribute('data-active')));
+
+    expect($active)->toBe($tab === null ? [] : [$tab])
+        ->and($xpath->query('//*[@data-carry="tab-marker" and @data-idle]')->length)->toBe($tab === null ? 1 : 0);
+})->with([
+    'first tab' => ['siswa.dashboard', 0],
+    'last page in the bar' => ['siswa.history', 3],
+    'page inside the menu' => ['siswa.profile', 4],
+    'page in neither' => ['siswa.notifications', null],
+]);
+
 it('keeps the remaining pages and logout in the mobile menu sheet', function (string $route, string $label) {
     $html = $this->get(route($route))->assertOk()->getContent();
     $current = currentLinks($html, '//div[@id="siswa-menu"]');

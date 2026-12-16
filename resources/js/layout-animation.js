@@ -141,3 +141,68 @@ document.addEventListener('livewire:init', () => {
         }
     });
 });
+
+/**
+ * The same across `wire:navigate`, which replaces the whole page and would cut
+ * every CSS transition short. An element with a `data-carry` id hands its
+ * transitions to its counterpart on the next page, which resumes them at the
+ * same moment; one that had not started yet runs from the old look to the new.
+ */
+const CARRIED = ['translate', 'scale', 'opacity', 'color', 'visibility'];
+
+const look = (element) => {
+    const style = getComputedStyle(element);
+
+    return Object.fromEntries(CARRIED.map((property) => [property, style[property]]));
+};
+
+function carry(element, { transitions, before }) {
+    if (transitions.length > 0) {
+        transitions.forEach(({ keyframes, timing, currentTime }) => {
+            element.animate(keyframes, timing).currentTime = currentTime;
+        });
+
+        return;
+    }
+
+    const after = look(element);
+    const changed = CARRIED.filter((property) => before[property] !== after[property]);
+
+    if (changed.length === 0) {
+        return;
+    }
+
+    const { transitionDuration, transitionTimingFunction } = getComputedStyle(element);
+
+    element.animate(Object.fromEntries(changed.map((property) => [property, [before[property], after[property]]])), {
+        duration: parseFloat(transitionDuration) * 1000,
+        easing: transitionTimingFunction.match(/^[\w-]+(\([^)]*\))?/)[0],
+    });
+}
+
+document.addEventListener('livewire:navigating', ({ detail }) => {
+    if (reducedMotion()) {
+        return;
+    }
+
+    const leaving = new Map();
+
+    document.querySelectorAll('[data-carry]').forEach((element) => {
+        leaving.set(element.dataset.carry, {
+            before: look(element),
+            transitions: element.getAnimations().map((animation) => ({
+                keyframes: animation.effect.getKeyframes(),
+                timing: animation.effect.getTiming(),
+                currentTime: animation.currentTime,
+            })),
+        });
+    });
+
+    detail.onSwap(() => {
+        document.querySelectorAll('[data-carry]').forEach((element) => {
+            if (leaving.has(element.dataset.carry)) {
+                carry(element, leaving.get(element.dataset.carry));
+            }
+        });
+    });
+});

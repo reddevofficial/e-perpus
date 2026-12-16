@@ -35,6 +35,13 @@
     --animate-dangle: drop-in 800ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 60ms) backwards,
         sway calc(4s + var(--i) * 300ms) calc(800ms + var(--i) * 60ms) infinite;
 
+    /* The rows of the mobile menu sheet, one after the other while it slides up. */
+    --animate-sheet-item: sheet-item 480ms cubic-bezier(0.16, 1, 0.3, 1) calc(60ms + var(--i) * 45ms) backwards;
+
+    @keyframes sheet-item {
+        from { transform: translateY(2rem); opacity: 0; }
+    }
+
     @keyframes rise-in {
         from { transform: translateY(12rem); }
     }

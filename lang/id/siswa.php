@@ -40,6 +40,7 @@ return [
         'search' => 'Cari buku',
         'search_placeholder' => 'Cari judul, penulis, atau ISBN',
         'collapse_menu' => 'Ciutkan atau lebarkan menu',
+        'close_menu' => 'Tutup menu',
         'borrowed_of' => ':count dari :limit buku dipinjam',
         'bottom_aria' => 'Menu utama',
         'open_profile' => 'Buka profil',
