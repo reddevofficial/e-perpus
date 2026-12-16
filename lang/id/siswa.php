@@ -28,6 +28,9 @@ return [
         'history' => 'Riwayat baca',
         'bookmarks' => 'Bookmark',
         'notifications' => 'Notifikasi',
+        'books_short' => 'Jelajah',
+        'history_short' => 'Riwayat',
+        'menu' => 'Menu',
     ],
 
     'app' => [
@@ -36,10 +39,9 @@ return [
         'menu_aria' => 'Menu siswa',
         'search' => 'Cari buku',
         'search_placeholder' => 'Cari judul, penulis, atau ISBN',
-        'open_menu' => 'Buka menu',
         'collapse_menu' => 'Ciutkan atau lebarkan menu',
         'borrowed_of' => ':count dari :limit buku dipinjam',
-        'close_menu' => 'Tutup menu',
+        'bottom_aria' => 'Menu utama',
         'open_profile' => 'Buka profil',
         'profile_settings' => 'Profil & pengaturan',
         'logout' => 'Keluar',

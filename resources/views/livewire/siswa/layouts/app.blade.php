@@ -58,6 +58,19 @@
         ],
     ];
 
+    // Below lg: four pages in the bottom bar, the rest in its menu sheet. Notifications are in the top bar.
+    $navItems = collect($navGroups)->flatMap(fn (array $group): array => $group['items'])->keyBy('route');
+    $bottomRoutes = [
+        'siswa.dashboard' => __('siswa.nav.dashboard'),
+        'siswa.books' => __('siswa.nav.books_short'),
+        'siswa.loans' => __('siswa.nav.loans'),
+        'siswa.history' => __('siswa.nav.history_short'),
+    ];
+    $sheetRoutes = ['siswa.textbooks', 'siswa.bookmarks'];
+
+    $bottomItem = 'flex h-14 w-full flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold transition-[background-color,color,scale] duration-200 ease-out active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700';
+    $sheetRow = 'flex min-h-15 w-full items-center gap-3.5 rounded-2xl px-2 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700';
+
     $topbarButton = 'grid size-11 shrink-0 place-items-center rounded-xl text-ink/70 transition-colors hover:bg-line/50 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700';
 
     $sidebarRow = 'group/row relative flex min-h-13 w-full items-center gap-3.5 rounded-xl px-2 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700 rail:justify-center rail:px-0';
@@ -68,7 +81,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $pageTitle }} · {{ config('library.name') }}</title>
@@ -81,23 +94,18 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-canvas text-ink antialiased">
-    <div x-data="{ sidebar: false, collapsed: @js($sidebarCollapsed), toggleCollapsed() { this.collapsed = ! this.collapsed; document.cookie = 'siswa_sidebar=' + (this.collapsed ? 'collapsed' : 'open') + '; path=/; max-age=31536000; samesite=lax'; }, toasts: [], push(message) { const id = Date.now() + Math.random(); this.toasts.push({ id, message }); setTimeout(() => this.toasts = this.toasts.filter(t => t.id !== id), 2600); } }"
+    <div x-data="{ menu: false, collapsed: @js($sidebarCollapsed), toggleCollapsed() { this.collapsed = ! this.collapsed; document.cookie = 'siswa_sidebar=' + (this.collapsed ? 'collapsed' : 'open') + '; path=/; max-age=31536000; samesite=lax'; }, toasts: [], push(message) { const id = Date.now() + Math.random(); this.toasts.push({ id, message }); setTimeout(() => this.toasts = this.toasts.filter(t => t.id !== id), 2600); } }"
          x-on:notify.window="push($event.detail.message)"
-         x-on:keydown.escape.window="sidebar = false"
-         x-on:resize.window="if (window.innerWidth >= 1024) sidebar = false"
+         x-on:keydown.escape.window="menu = false"
+         x-on:resize.window="if (window.innerWidth >= 1024) menu = false"
          x-bind:data-collapsed="collapsed"
          @if ($sidebarCollapsed) data-collapsed="true" @endif
          class="min-h-screen">
 
-        {{-- Mobile overlay --}}
-        <div x-show="sidebar" x-cloak x-transition.opacity class="fixed inset-0 z-30 bg-ink/40 lg:hidden" x-on:click="sidebar = false"></div>
-
-        {{-- Sidebar: on desktop a full panel or, collapsed, a rail of icons (the `rail:` variant in app.css);
-             below lg a drawer whose links stay out of the tab order while it is closed --}}
+        {{-- Desktop only: a full panel or, collapsed, a rail of icons (the `rail:` variant in app.css).
+             Below lg the bottom bar and its menu sheet take over --}}
         <aside id="siswa-sidebar"
-               x-bind:data-open="sidebar"
-               x-trap.noscroll="sidebar"
-               class="fixed inset-y-0 left-0 z-40 flex w-80 max-w-[88vw] flex-col overflow-hidden border-r border-line bg-white max-lg:invisible max-lg:-translate-x-full max-lg:transition-[translate,visibility] max-lg:duration-200 max-lg:data-open:visible max-lg:data-open:translate-x-0 lg:transition-[width] lg:duration-200 lg:ease-out rail:w-22 motion-reduce:transition-none">
+               class="fixed inset-y-0 left-0 z-40 hidden w-80 flex-col overflow-hidden border-r border-line bg-white transition-[width] duration-200 ease-out lg:flex rail:w-22 motion-reduce:transition-none">
 
             {{-- Collapsed, the button drops below the logo and joins the column of icons --}}
             <div class="flex h-18 shrink-0 items-center gap-2 border-b border-line pr-3 pl-5 rail:h-auto rail:flex-col rail:gap-4 rail:px-0 rail:pt-4 rail:pb-4">
@@ -114,19 +122,11 @@
                 <button type="button" x-on:click="toggleCollapsed()" aria-controls="siswa-sidebar"
                         aria-expanded="{{ $sidebarCollapsed ? 'false' : 'true' }}" x-bind:aria-expanded="! collapsed"
                         aria-label="{{ __('siswa.app.collapse_menu') }}" title="{{ __('siswa.app.collapse_menu') }}"
-                        class="group/toggle hidden size-11 shrink-0 place-items-center rounded-xl bg-spine-cream text-ink transition-colors hover:bg-spine-mustard focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700 lg:grid">
+                        class="group/toggle grid size-11 shrink-0 place-items-center rounded-xl bg-spine-cream text-ink transition-colors hover:bg-spine-mustard focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700">
                     {{-- A book whose spine is the sidebar: wide while open, thin once collapsed --}}
                     <span class="relative block h-5 w-6 overflow-hidden rounded-sm border-2 border-current" aria-hidden="true">
                         <span class="absolute inset-y-0 left-0 w-2.5 origin-left bg-current transition-transform duration-200 ease-out rail:scale-x-40 motion-safe:group-hover/toggle:scale-x-60 motion-reduce:transition-none"></span>
                     </span>
-                </button>
-
-                <button type="button" x-on:click="sidebar = false"
-                        class="grid size-11 shrink-0 place-items-center rounded-xl text-ink/70 transition-colors hover:bg-line/50 hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700 lg:hidden"
-                        aria-label="{{ __('siswa.app.close_menu') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-5" aria-hidden="true">
-                        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
-                    </svg>
                 </button>
             </div>
 
@@ -223,15 +223,17 @@
         </aside>
 
         {{-- Content --}}
-        <div class="flex min-h-screen flex-col lg:pl-80 lg:transition-[padding] lg:duration-200 lg:ease-out rail:pl-22 motion-reduce:transition-none">
+        <div class="flex min-h-screen flex-col max-lg:pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pl-80 lg:transition-[padding] lg:duration-200 lg:ease-out rail:pl-22 motion-reduce:transition-none">
             <header class="sticky top-0 z-20 h-18 border-b border-line bg-white">
                 <div class="mx-auto flex h-full max-w-[96rem] items-center gap-2 px-4 sm:px-6 lg:px-8">
-                    <button type="button" x-on:click="sidebar = true" aria-controls="siswa-sidebar" x-bind:aria-expanded="sidebar"
-                            class="{{ $topbarButton }} -ml-2.5 lg:hidden" aria-label="{{ __('siswa.app.open_menu') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-6" aria-hidden="true">
-                            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
-                        </svg>
-                    </button>
+                    {{-- Below lg there is no sidebar to carry the logo; the name fits where the search box is left out --}}
+                    <a href="{{ route('siswa.dashboard') }}" wire:navigate aria-label="{{ config('library.name') }}"
+                       class="mr-1 flex min-w-0 shrink-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 lg:hidden">
+                        <img src="{{ asset('images/smkn-2-logo-192.png') }}" alt="" decoding="async" width="40" height="40" class="size-10 shrink-0 object-contain">
+                        @if (request()->routeIs('siswa.books'))
+                            <span class="text-lg font-semibold tracking-tight">{{ config('library.name') }}</span>
+                        @endif
+                    </a>
 
                     {{-- The catalogue page has its own live search, so a second box there would only compete with it --}}
                     @unless (request()->routeIs('siswa.books'))
@@ -250,7 +252,9 @@
                     @endunless
 
                     <div class="-mr-1 ml-auto flex shrink-0 items-center sm:gap-1">
-                        <a href="{{ route('siswa.notifications') }}" wire:navigate class="{{ $topbarButton }} relative"
+                        <a href="{{ route('siswa.notifications') }}" wire:navigate
+                           @class([$topbarButton, 'relative', 'bg-spine-lilac text-ink' => request()->routeIs('siswa.notifications')])
+                           @if (request()->routeIs('siswa.notifications')) aria-current="page" @endif
                            aria-label="{{ __('siswa.nav.notifications') }}{{ $notificationCount > 0 ? ' ('.$notificationCount.')' : '' }}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-6" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V10a6 6 0 10-12 0v4.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
@@ -260,8 +264,8 @@
                             @endif
                         </a>
 
-                        {{-- Photo only: the sidebar already shows the full name --}}
-                        <a href="{{ route('siswa.profile') }}" wire:navigate class="{{ $topbarButton }}"
+                        {{-- Photo only: the sidebar already shows the full name. Below lg the profile sits in the menu sheet --}}
+                        <a href="{{ route('siswa.profile') }}" wire:navigate class="{{ $topbarButton }} max-lg:hidden"
                            aria-label="{{ __('siswa.app.open_profile') }}">
                             <x-siswa.avatar :name="$user?->name ?? 'Siswa'" :photo="$photoUrl"
                                             size="size-9" text="text-xs" rounded="rounded-full" />
@@ -279,8 +283,106 @@
             </footer>
         </div>
 
+        {{-- Below lg: the four main pages and a menu with the rest, within reach of the thumb --}}
+        <div x-show="menu" x-cloak x-on:click="menu = false" aria-hidden="true"
+             x-transition:enter="transition-opacity duration-300 ease-out" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+             x-transition:leave="transition-opacity duration-200 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+             class="fixed inset-0 z-30 bg-ink/45 lg:hidden"></div>
+
+        {{-- Slides up from behind the bar; the Menu button, the backdrop, Escape or a swipe down sends it back --}}
+        <div id="siswa-menu" x-show="menu" x-cloak x-trap.noscroll="menu"
+             role="dialog" aria-modal="true" aria-label="{{ __('siswa.nav.menu') }}"
+             x-data="{ startY: null }"
+             x-on:touchstart.passive="startY = $el.scrollTop <= 0 ? $event.touches[0].clientY : null"
+             x-on:touchend.passive="if (startY !== null && $event.changedTouches[0].clientY - startY > 60) menu = false"
+             x-transition:enter="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:duration-0"
+             x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0"
+             x-transition:leave="transition-transform duration-200 ease-in motion-reduce:duration-0"
+             x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full"
+             class="fixed inset-x-0 bottom-0 z-30 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-4 pt-5 pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:hidden">
+            <div class="mx-auto flex max-w-lg flex-col gap-3">
+                <ul role="list" class="grid grid-cols-2 gap-3">
+                    @foreach ($sheetRoutes as $sheetRoute)
+                        @php($item = $navItems[$sheetRoute])
+                        @php($active = request()->routeIs($item['route']))
+                        <li>
+                            <a href="{{ route($item['route']) }}" wire:navigate x-on:click="menu = false"
+                               @class(['flex h-full min-h-28 flex-col justify-between gap-4 rounded-2xl p-4 text-ink transition-transform duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700', $item['surface'], 'ring-2 ring-brand-700' => $active])
+                               @if ($active) aria-current="page" @endif>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-7" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
+                                </svg>
+                                <span class="text-lg leading-tight font-semibold">{{ $item['label'] }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <div class="flex flex-col gap-1">
+                    <a href="{{ route('siswa.profile') }}" wire:navigate x-on:click="menu = false"
+                       @class([$sheetRow, 'bg-spine-navy text-white' => $onProfile, 'active:bg-canvas' => ! $onProfile])
+                       @if ($onProfile) aria-current="page" @endif>
+                        <x-siswa.avatar :name="$user?->name ?? 'Siswa'" :photo="$photoUrl"
+                                        size="size-11" text="text-sm" rounded="rounded-full" />
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate leading-tight">{{ $user?->name ?? 'Siswa' }}</span>
+                            <span @class(['block truncate text-sm font-normal', 'text-white/85' => $onProfile, 'text-muted' => ! $onProfile])>{{ __('siswa.app.profile_settings') }}</span>
+                        </span>
+                    </a>
+
+                    <form method="POST" action="{{ route('siswa.logout') }}">
+                        @csrf
+                        <button type="submit" class="{{ $sheetRow }} text-left text-rose-700 active:bg-rose-50">
+                            <span class="grid size-11 shrink-0 place-items-center rounded-full bg-rose-50">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5.5" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12H4m0 0l3.5-3.5M4 12l3.5 3.5M10 4h8a2 2 0 012 2v12a2 2 0 01-2 2h-8" />
+                                </svg>
+                            </span>
+                            {{ __('siswa.app.logout') }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <nav id="siswa-bottom-nav" aria-label="{{ __('siswa.app.bottom_aria') }}"
+             class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden">
+            <ul role="list" class="mx-auto grid max-w-lg grid-cols-5 gap-1">
+                @foreach ($bottomRoutes as $bottomRoute => $bottomLabel)
+                    @php($item = $navItems[$bottomRoute])
+                    @php($active = request()->routeIs($item['route'], $item['route'].'.*'))
+                    <li>
+                        {{-- While the sheet is open the Menu button is the one that stands out --}}
+                        <a href="{{ route($item['route']) }}" wire:navigate x-on:click="menu = false"
+                           @class([$bottomItem, 'bg-brand-700 text-white' => $active, 'text-ink/75' => ! $active])
+                           @if ($active) x-bind:class="menu && 'bg-transparent! text-ink/75!'" aria-current="{{ request()->routeIs($item['route']) ? 'page' : 'true' }}" @endif>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-6" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
+                            </svg>
+                            <span class="max-w-full truncate">{{ $bottomLabel }}</span>
+                        </a>
+                    </li>
+                @endforeach
+
+                @php($inMenu = request()->routeIs('siswa.profile', ...$sheetRoutes))
+                <li>
+                    <button type="button" x-on:click="menu = ! menu" aria-controls="siswa-menu" aria-haspopup="dialog" aria-expanded="false" x-bind:aria-expanded="menu"
+                            @class([$bottomItem, 'bg-brand-700 text-white' => $inMenu, 'text-ink/75' => ! $inMenu])
+                            x-bind:class="menu && 'bg-brand-700! text-white!'">
+                        {{-- Three lines that fold into a cross --}}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-6" aria-hidden="true">
+                            <path d="M4 7h16" class="origin-center [transform-box:fill-box] transition-transform duration-200 ease-out" x-bind:class="menu && 'translate-y-[5px] rotate-45'" />
+                            <path d="M4 12h16" class="transition-opacity duration-200" x-bind:class="menu && 'opacity-0'" />
+                            <path d="M4 17h16" class="origin-center [transform-box:fill-box] transition-transform duration-200 ease-out" x-bind:class="menu && '-translate-y-[5px] -rotate-45'" />
+                        </svg>
+                        <span>{{ __('siswa.nav.menu') }}</span>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
         {{-- Toasts --}}
-        <div class="pointer-events-none fixed inset-x-4 bottom-6 z-50 flex flex-col items-center gap-2 sm:inset-x-auto sm:right-6 sm:items-end">
+        <div class="pointer-events-none fixed inset-x-4 bottom-6 z-50 max-lg:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] flex flex-col items-center gap-2 sm:inset-x-auto sm:right-6 sm:items-end">
             <template x-for="toast in toasts" :key="toast.id">
                 <div x-text="toast.message" x-transition.opacity
                      class="pointer-events-auto rounded-xl bg-brand-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg"></div>

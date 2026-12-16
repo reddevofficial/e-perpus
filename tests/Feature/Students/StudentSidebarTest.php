@@ -33,10 +33,18 @@ function builtCss(string $entry): string
  */
 function currentSidebarLinks(string $html): array
 {
+    return currentLinks($html, '//aside[@id="siswa-sidebar"]');
+}
+
+/**
+ * @return list<array{0: string, 1: string}>
+ */
+function currentLinks(string $html, string $container): array
+{
     $document = new DOMDocument;
     @$document->loadHTML('<?xml encoding="utf-8">'.$html);
 
-    $links = (new DOMXPath($document))->query('//aside[@id="siswa-sidebar"]//a[@aria-current]');
+    $links = (new DOMXPath($document))->query($container.'//a[@aria-current]');
 
     return array_map(
         fn (DOMElement $link): array => [$link->getAttribute('aria-current'), trim($link->textContent)],
@@ -109,3 +117,28 @@ it('shows how much of the loan limit is in use', function () {
 
     $this->get(route('siswa.books'))->assertOk()->assertSee('1 dari 3 buku dipinjam');
 });
+
+it('marks the current page in the mobile bottom bar', function (string $route, array $expected) {
+    $html = $this->get(route($route))->assertOk()->getContent();
+
+    expect(currentLinks($html, '//nav[@id="siswa-bottom-nav"]'))->toBe($expected);
+})->with([
+    ['siswa.dashboard', [['page', 'Dashboard']]],
+    ['siswa.books', [['page', 'Jelajah']]],
+    ['siswa.loans', [['page', 'Buku saya']]],
+    ['siswa.history', [['page', 'Riwayat']]],
+    ['siswa.textbooks', []],
+]);
+
+it('keeps the remaining pages and logout in the mobile menu sheet', function (string $route, string $label) {
+    $html = $this->get(route($route))->assertOk()->getContent();
+    $current = currentLinks($html, '//div[@id="siswa-menu"]');
+
+    expect($current)->toHaveCount(1)
+        ->and($current[0][0])->toBe('page')
+        ->and($current[0][1])->toContain($label);
+})->with([
+    ['siswa.textbooks', 'Buku paket'],
+    ['siswa.bookmarks', 'Bookmark'],
+    ['siswa.profile', 'Profil & pengaturan'],
+]);
