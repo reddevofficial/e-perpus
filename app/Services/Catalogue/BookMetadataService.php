@@ -6,6 +6,7 @@ use App\DTOs\BookMetadata;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -17,14 +18,22 @@ use Throwable;
  * Looks up a book by ISBN in open catalogues, the most reliable one first:
  *
  *  1. SIBI, the ministry's own list of school books (a local index);
- *  2. Erlangga's public product list, for that publisher's own books;
+ *  2. the publishers' own lists: Pustaka Imam Syafi'i (a local index), Andi,
+ *     Elex Media of the Gramedia group, and Erlangga;
  *  3. Google Books, which knows most Indonesian trade books. With
  *     GOOGLE_BOOKS_API_KEY its current API is used, without one the two older
  *     public endpoints that still answer anonymously;
- *  4. Open Library, for what is left and for sharper covers.
+ *  4. Open Library, for what is left and for sharper covers;
+ *  5. Indonesia OneSearch, the union catalogue of the national library
+ *     (Perpusnas), when none of these knows the book;
+ *  6. Gramedia.com, for a cover when there is none or only Google's thumbnail.
  *
- * The national library (Perpusnas) is not asked: its search sits behind a
- * CAPTCHA, so the form only links to it. Only the ISBN leaves this application.
+ * Yudhistira's website turns automated visitors away, so it is not asked; its
+ * books come from Google Books, with a cover from Gramedia.com.
+ *
+ * Perpusnas' own ISBN search sits behind a CAPTCHA, so the form only links to
+ * it when OneSearch does not know the book either. Only the ISBN leaves this
+ * application, and for Gramedia.com the title.
  */
 class BookMetadataService
 {
@@ -37,6 +46,7 @@ class BookMetadataService
     /** Hosts a cover may be downloaded from; the URL comes out of somebody else's answer. */
     private const COVER_HOSTS = [
         'covers.openlibrary.org', 'books.google.com', 'www.erlangga.co.id',
+        'andipublisher.com', 'img.elexmedia.id', 'cdn.gramedia.com', 'd28uhgd8q75f20.cloudfront.net',
         'static-sc.cloudapp.web.id', 'static.sc.cloudapp.web.id', 'files.cloudapp.web.id',
     ];
 
@@ -49,6 +59,10 @@ class BookMetadataService
     public function __construct(
         private readonly Isbn $isbn,
         private readonly SibiCatalogue $sibi,
+        private readonly ImamSyafiiCatalogue $imamSyafii,
+        private readonly AndiCatalogue $andi,
+        private readonly GramediaCatalogue $gramedia,
+        private readonly OneSearchCatalogue $oneSearch,
     ) {}
 
     public function normalizeIsbn(?string $isbn): ?string
@@ -65,7 +79,7 @@ class BookMetadataService
      */
     public function find(string $isbn): ?BookMetadata
     {
-        $cacheKey = "books:isbn:v3:{$isbn}";
+        $cacheKey = "books:isbn:v5:{$isbn}";
         $cached = Cache::get($cacheKey);
 
         if (is_array($cached)) {
@@ -76,8 +90,31 @@ class BookMetadataService
         $failure = null;
 
         foreach ($this->catalogues() as $catalogue) {
+            if ($found !== null && $this->isComplete($found)) {
+                break;
+            }
+
             try {
                 $found = $this->combine($found, $catalogue($isbn));
+            } catch (ConnectionException|RequestException $e) {
+                Log::warning('Book catalogue did not answer', ['isbn' => $isbn, 'error' => $e->getMessage()]);
+                $failure = $e;
+            }
+        }
+
+        if ($found === null) {
+            try {
+                $found = $this->oneSearch->find($isbn);
+            } catch (ConnectionException|RequestException $e) {
+                Log::warning('Book catalogue did not answer', ['isbn' => $isbn, 'error' => $e->getMessage()]);
+                $failure = $e;
+            }
+        }
+
+        if ($found !== null && ($found->coverUrl === null || $this->isThumbnail($found->coverUrl))) {
+            try {
+                $cover = $this->gramedia->coverUrl($isbn, $found->title, $found->author);
+                $found = $cover === null ? $found : new BookMetadata(...[...$found->toArray(), 'coverUrl' => $cover]);
             } catch (ConnectionException|RequestException $e) {
                 Log::warning('Book catalogue did not answer', ['isbn' => $isbn, 'error' => $e->getMessage()]);
                 $failure = $e;
@@ -144,6 +181,9 @@ class BookMetadataService
     {
         return array_values(array_filter([
             $this->sibi->find(...),
+            $this->imamSyafii->find(...),
+            $this->andi->find(...),
+            $this->gramedia->find(...),
             $this->fromErlangga(...),
             filled(config('services.google_books.key')) ? $this->fromGoogleBooks(...) : $this->fromGoogleFeed(...),
             $this->fromOpenLibrary(...),
@@ -163,8 +203,7 @@ class BookMetadataService
 
         $combined = $found->mergedWith($next)->toArray();
 
-        // Google only has thumbnails.
-        if ($next->coverUrl !== null && parse_url((string) $found->coverUrl, PHP_URL_HOST) === 'books.google.com') {
+        if ($next->coverUrl !== null && $this->isThumbnail($found->coverUrl)) {
             $combined['coverUrl'] = $next->coverUrl;
         }
 
@@ -348,6 +387,18 @@ class BookMetadataService
     private function title(string $title, ?string $subtitle): ?string
     {
         return MetadataText::clean(filled($subtitle) ? "{$title}: {$subtitle}" : $title, 255);
+    }
+
+    /** Nothing left to ask for; the form has its own default for the language. */
+    private function isComplete(BookMetadata $book): bool
+    {
+        return ! in_array(null, Arr::except($book->toArray(), 'language'), true) && ! $this->isThumbnail($book->coverUrl);
+    }
+
+    /** Google only has thumbnails. */
+    private function isThumbnail(?string $coverUrl): bool
+    {
+        return parse_url((string) $coverUrl, PHP_URL_HOST) === 'books.google.com';
     }
 
     private function isAllowedCoverUrl(string $url): bool

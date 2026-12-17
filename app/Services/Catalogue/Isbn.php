@@ -41,6 +41,25 @@ class Isbn
         return $digits.$this->checkDigit13($digits);
     }
 
+    /** The 10-digit form of an ISBN-13; only the 978 range has one. */
+    public function to10(string $isbn13): ?string
+    {
+        if (! str_starts_with($isbn13, '978')) {
+            return null;
+        }
+
+        $digits = substr($isbn13, 3, 9);
+        $sum = 0;
+
+        foreach (str_split($digits) as $position => $digit) {
+            $sum += (int) $digit * (10 - $position);
+        }
+
+        $check = (11 - $sum % 11) % 11;
+
+        return $digits.($check === 10 ? 'X' : $check);
+    }
+
     /** Whether the number was issued in Indonesia. */
     public function isIndonesian(string $isbn): bool
     {

@@ -64,7 +64,7 @@ return [
     'isbn_invalid' => 'ISBN tidak valid',
     'isbn_invalid_body' => 'Periksa lagi angkanya. ISBN terdiri dari 10 atau 13 angka.',
     'isbn_not_found' => 'Data buku tidak ditemukan',
-    'isbn_not_found_body' => 'ISBN ini belum ada di katalog online. Silakan isi datanya manual.',
+    'isbn_not_found_body' => 'ISBN ini belum ada di katalog online, termasuk katalog gabungan Perpusnas. Silakan isi datanya manual.',
     'isbn_open_perpusnas' => 'Cari di situs Perpusnas',
     'isbn_searching' => 'Mencari data buku…',
     'isbn_unavailable' => 'Katalog online tidak bisa dihubungi',

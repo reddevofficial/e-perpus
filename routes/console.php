@@ -34,3 +34,9 @@ Schedule::command('library:sync-sibi-catalogue')
     ->weeklyOn(0, '02:30')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
+
+// The same for Pustaka Imam Syafi'i, whose shop cannot be searched by ISBN.
+Schedule::command('library:sync-imam-syafii-catalogue')
+    ->weeklyOn(0, '03:00')
+    ->timezone(config('app.timezone'))
+    ->withoutOverlapping();
