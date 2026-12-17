@@ -45,9 +45,9 @@
 
                                         <p class="mt-0.5 text-sm break-words text-muted">
                                             @if ($status === 'held')
-                                                {{ $item->bookCopy->inventory_number }} · {{ __('siswa.loans.due_on', ['date' => $item->loan->due_date->translatedFormat('d F Y')]) }}
+                                                {{ $item->inventory_number }} · {{ __('siswa.loans.due_on', ['date' => $item->loan->due_date->translatedFormat('d F Y')]) }}
                                             @elseif ($status === 'returned')
-                                                {{ $item->bookCopy->inventory_number }} · {{ __('siswa.loans.returned_on', ['date' => $item->returned_at->translatedFormat('d F Y')]) }}
+                                                {{ $item->inventory_number }} · {{ __('siswa.loans.returned_on', ['date' => $item->returned_at->translatedFormat('d F Y')]) }}
                                             @else
                                                 {{ $book->author?->name ?? __('siswa.common.author_unknown') }}
                                             @endif

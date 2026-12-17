@@ -61,19 +61,21 @@
 
                     <ul role="list" class="mt-5 divide-y divide-line border-t border-line">
                         @foreach ($loan->items as $item)
-                            @php($book = $item->bookCopy?->book)
+                            @php($book = $item->book)
                             <li class="flex items-center gap-4 py-4 last:pb-0">
                                 <x-siswa.cover :book="$book" class="aspect-[3/4] w-18 shrink-0 rounded-lg" />
 
                                 <div class="min-w-0 flex-1">
-                                    @if ($book)
+                                    @if ($book?->trashed())
+                                        <p class="line-clamp-2 font-semibold">{{ $book->title }}</p>
+                                    @elseif ($book)
                                         <a href="{{ route('siswa.books.show', $book) }}" wire:navigate
                                            class="line-clamp-2 rounded font-semibold underline-offset-4 hover:text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">{{ $book->title }}</a>
                                     @else
-                                        <p class="font-semibold">{{ __('siswa.common.title_unknown') }}</p>
+                                        <p class="font-semibold">{{ $item->title ?? __('siswa.common.title_unknown') }}</p>
                                     @endif
                                     <p class="mt-0.5 text-sm break-words text-muted">
-                                        {{ $item->bookCopy?->inventory_number }}
+                                        {{ $item->inventory_number }}
                                         @if ($item->returned_at)
                                             · {{ __('siswa.loans.returned_on', ['date' => $item->returned_at->translatedFormat('d F Y')]) }}
                                         @endif

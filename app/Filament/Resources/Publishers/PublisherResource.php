@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Publishers;
 
+use App\Filament\Concerns\FindsTrashedRecords;
 use App\Filament\Resources\Publishers\Pages\CreatePublisher;
 use App\Filament\Resources\Publishers\Pages\EditPublisher;
 use App\Filament\Resources\Publishers\Pages\ListPublishers;
@@ -16,6 +17,8 @@ use Filament\Tables\Table;
 
 class PublisherResource extends Resource
 {
+    use FindsTrashedRecords;
+
     protected static ?string $model = Publisher::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;

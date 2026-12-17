@@ -2,11 +2,9 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Filament\Actions\Trash;
 use App\Models\User;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -43,6 +41,7 @@ class UsersTable
                     ->label(__('fields.created_at'))
                     ->dateTime()
                     ->toggleable(isToggledHiddenByDefault: true),
+                Trash::deletedAtColumn(),
             ])
             ->searchPlaceholder(__('fields.search_users'))
             ->defaultSort('name')
@@ -53,15 +52,12 @@ class UsersTable
                 SelectFilter::make('is_active')
                     ->options([1 => __('fields.active'), 0 => __('fields.inactive')])
                     ->label(__('fields.status')),
+                Trash::filter(),
             ])
-            ->recordActions([
-                EditAction::make(),
-            ])
+            ->recordActions(Trash::recordActions())
             ->toolbarActions([
                 CreateAction::make(),
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                ...Trash::toolbarActions(),
             ]);
     }
 }

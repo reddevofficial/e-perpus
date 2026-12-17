@@ -113,7 +113,7 @@ new #[Layout('livewire.siswa.layouts.app')] class extends Component
         return Loan::query()
             ->where('student_uuid', $this->studentUuid())
             ->where('status', LoanStatus::Active)
-            ->whereHas('items.bookCopy', fn ($query) => $query->where('book_id', $this->book->getKey()))
+            ->whereHas('items', fn ($query) => $query->where('book_id', $this->book->getKey()))
             ->exists();
     }
 };

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Books\Schemas;
 
+use App\Models\Book;
 use App\Services\Borrowing\TextbookService;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
@@ -12,6 +13,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class BookForm
 {
@@ -35,21 +37,21 @@ class BookForm
                             ->minValue(1000)
                             ->maxValue((int) date('Y') + 1),
                         Select::make('category_id')
-                            ->relationship('category', 'name')
+                            ->relationship('category', 'name', fn (Builder $query, ?Book $record): Builder => self::choices($query, $record?->category_id))
                             ->searchable()
                             ->preload()
                             ->createOptionForm([
                                 TextInput::make('name')->label(__('fields.category_name'))->required()->maxLength(100),
                             ]),
                         Select::make('author_id')
-                            ->relationship('author', 'name')
+                            ->relationship('author', 'name', fn (Builder $query, ?Book $record): Builder => self::choices($query, $record?->author_id))
                             ->searchable()
                             ->preload()
                             ->createOptionForm([
                                 TextInput::make('name')->label(__('fields.name'))->required()->maxLength(150),
                             ]),
                         Select::make('publisher_id')
-                            ->relationship('publisher', 'name')
+                            ->relationship('publisher', 'name', fn (Builder $query, ?Book $record): Builder => self::choices($query, $record?->publisher_id))
                             ->searchable()
                             ->preload()
                             ->createOptionForm([
@@ -99,5 +101,13 @@ class BookForm
                             ->columnSpan(1),
                     ]),
             ]);
+    }
+
+    /** Nothing from the trash, except what the book already has: saving must not clear it. */
+    private static function choices(Builder $query, ?int $current): Builder
+    {
+        return $query->withTrashed()->where(fn (Builder $query) => $query
+            ->whereNull('deleted_at')
+            ->orWhere($query->getModel()->getQualifiedKeyName(), $current));
     }
 }

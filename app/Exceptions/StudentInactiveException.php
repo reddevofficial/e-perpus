@@ -10,4 +10,9 @@ class StudentInactiveException extends RuntimeException
     {
         return new self("Siswa {$name} tidak aktif dan tidak dapat meminjam bahan pustaka.");
     }
+
+    public static function accountInTrash(string $name): self
+    {
+        return new self("Akun {$name} ada di Sampah. Pulihkan dulu di menu Pengguna.");
+    }
 }

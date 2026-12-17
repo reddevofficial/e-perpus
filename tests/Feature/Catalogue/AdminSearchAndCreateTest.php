@@ -106,17 +106,20 @@ it('deletes a record from the save row of its edit page', function () {
         ->assertSee('Hapus Kategori')
         ->callAction(TestAction::make(DeleteAction::class)->schemaComponent('form-actions', schema: 'content'));
 
-    $this->assertModelMissing($category);
+    $this->assertSoftDeleted($category);
 });
 
-it('does not offer to delete a copy that has been lent', function () {
+it('explains why a copy that is out on loan cannot be deleted', function () {
     $this->actingAs(adminUser());
 
     $copy = makeBookWithCopies(1)->copies->first();
     app(LoanService::class)->borrow(pendingRequestFor(), [$copy->getKey()], librarianUser(), now(), now()->addDays(7));
 
     Livewire::test(EditBookCopy::class, ['record' => $copy->getKey()])
-        ->assertDontSee('Hapus Eksemplar Buku');
+        ->mountAction(TestAction::make(DeleteAction::class)->schemaComponent('form-actions', schema: 'content'))
+        ->callMountedAction();
+
+    $this->assertNotSoftDeleted($copy);
 });
 
 it('shows covers from the public disk by a path that works on any computer', function () {

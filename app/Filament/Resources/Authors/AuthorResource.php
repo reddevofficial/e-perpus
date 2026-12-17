@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Authors;
 
+use App\Filament\Concerns\FindsTrashedRecords;
 use App\Filament\Resources\Authors\Pages\CreateAuthor;
 use App\Filament\Resources\Authors\Pages\EditAuthor;
 use App\Filament\Resources\Authors\Pages\ListAuthors;
@@ -16,6 +17,8 @@ use Filament\Tables\Table;
 
 class AuthorResource extends Resource
 {
+    use FindsTrashedRecords;
+
     protected static ?string $model = Author::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserCircle;

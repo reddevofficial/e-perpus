@@ -20,7 +20,7 @@ new #[Layout('livewire.siswa.layouts.app')] class extends Component
             ->where('student_uuid', $this->studentUuid())
             ->general()
             ->where('status', LoanStatus::Active)
-            ->with(['items.bookCopy.book.author'])
+            ->with(['items.bookCopy', 'items.book.author'])
             ->orderBy('due_date')
             ->get();
 

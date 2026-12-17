@@ -23,7 +23,7 @@ new #[Layout('livewire.siswa.layouts.app')] class extends Component
             'loans' => Loan::query()
                 ->where('student_uuid', $uuid)
                 ->where('status', LoanStatus::Completed)
-                ->with(['items.bookCopy.book'])
+                ->with(['items.bookCopy', 'items.book'])
                 ->orderByDesc('returned_at')
                 ->paginate(10),
             'totalLoans' => Loan::query()->where('student_uuid', $uuid)->count(),

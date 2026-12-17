@@ -30,4 +30,29 @@ class UserPolicy
     {
         return $user->can('users.delete') && ! $user->is($model);
     }
+
+    public function deleteAny(User $user): bool
+    {
+        return $user->can('users.delete');
+    }
+
+    public function restore(User $user, User $model): bool
+    {
+        return $user->can('users.delete');
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        return $user->can('users.delete');
+    }
+
+    public function forceDelete(User $user, User $model): bool
+    {
+        return $user->can('users.delete') && ! $user->is($model);
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->can('users.delete');
+    }
 }

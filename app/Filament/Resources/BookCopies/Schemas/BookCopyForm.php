@@ -10,6 +10,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class BookCopyForm
 {
@@ -19,7 +20,9 @@ class BookCopyForm
             ->components([
                 Select::make('book_id')
                     ->label(__('fields.book'))
-                    ->relationship('book', 'title')
+                    ->relationship('book', 'title', fn (Builder $query, ?BookCopy $record): Builder => $query->where(fn (Builder $query) => $query
+                        ->whereNull('books.deleted_at')
+                        ->orWhere('books.id', $record?->book_id)))
                     ->getOptionLabelFromRecordUsing(fn (Book $record) => trim(($record->isbn ? "[{$record->isbn}] " : '').$record->title))
                     ->searchable(['title', 'isbn'])
                     ->required()

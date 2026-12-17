@@ -43,6 +43,7 @@ class StudentAccountService
      * to the current date of birth unless an explicit password is supplied.
      *
      * @throws StudentWithoutBirthDateException
+     * @throws StudentInactiveException when the account is in the trash
      */
     public function provision(StudentData $student, ?string $password = null): User
     {
@@ -54,7 +55,12 @@ class StudentAccountService
 
         return DB::transaction(function () use ($student, $password): User {
             /** @var User $user */
-            $user = User::query()->firstOrNew(['student_uuid' => $student->uuid]);
+            $user = User::withTrashed()->firstOrNew(['student_uuid' => $student->uuid]);
+
+            // Staff removed this account; signing in must not bring it back.
+            if ($user->trashed()) {
+                throw StudentInactiveException::accountInTrash($student->name);
+            }
 
             $user->name = $student->name;
             $user->email = null;

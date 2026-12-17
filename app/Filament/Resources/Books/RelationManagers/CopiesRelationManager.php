@@ -4,9 +4,8 @@ namespace App\Filament\Resources\Books\RelationManagers;
 
 use App\Enums\BookCondition;
 use App\Enums\BookCopyStatus;
+use App\Filament\Actions\Trash;
 use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -72,15 +71,15 @@ class CopiesRelationManager extends RelationManager
                     ->label(__('fields.notes'))
                     ->limit(60)
                     ->placeholder('—'),
+                Trash::deletedAtColumn(),
             ])
-            ->filters([])
-            ->recordActions([
-                EditAction::make(),
-                DeleteAction::make()
-                    ->visible(fn ($record) => $record->loanItems()->count() === 0),
+            ->filters([
+                Trash::filter(),
             ])
+            ->recordActions(Trash::recordActions())
             ->toolbarActions([
                 CreateAction::make(),
+                ...Trash::toolbarActions(),
             ]);
     }
 }

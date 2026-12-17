@@ -90,7 +90,7 @@ class StudentDashboardService
             ->count();
 
         return [
-            'books_read' => $this->readBooksQuery($uuid)->distinct()->count('book_copies.book_id'),
+            'books_read' => $this->readBooksQuery($uuid)->distinct()->count('loan_items.book_id'),
             'reading' => $activeLoans,
             'saved' => $this->bookmarks->count($uuid),
             'activity' => $this->activityLast30Days($uuid),
@@ -120,7 +120,7 @@ class StudentDashboardService
     {
         $categories = $this->readBooksQuery($uuid)
             ->distinct()
-            ->pluck('book_copies.book_id')
+            ->pluck('loan_items.book_id')
             ->unique()
             ->values();
 
@@ -135,8 +135,7 @@ class StudentDashboardService
         $onLoan = LoanItem::query()
             ->whereNull('returned_at')
             ->whereHas('loan', fn (Builder $query) => $query->where('student_uuid', $uuid))
-            ->join('book_copies', 'book_copies.id', '=', 'loan_items.book_copy_id')
-            ->pluck('book_copies.book_id')
+            ->pluck('loan_items.book_id')
             ->all();
 
         return Book::query()
@@ -231,8 +230,8 @@ class StudentDashboardService
     public function finishedBooks(string $uuid, int $limit = 24): Collection
     {
         $bookIds = $this->readBooksQuery($uuid)
-            ->selectRaw('book_copies.book_id, MAX(loan_items.returned_at) as last_returned_at')
-            ->groupBy('book_copies.book_id')
+            ->selectRaw('loan_items.book_id, MAX(loan_items.returned_at) as last_returned_at')
+            ->groupBy('loan_items.book_id')
             ->orderByDesc('last_returned_at')
             ->limit($limit)
             ->pluck('book_id');
@@ -254,7 +253,7 @@ class StudentDashboardService
         $loans = Loan::query()
             ->where('student_uuid', $uuid)
             ->where('status', LoanStatus::Active)
-            ->with(['items.bookCopy.book'])
+            ->with(['items.book'])
             ->orderBy('due_date')
             ->get();
 
@@ -262,7 +261,7 @@ class StudentDashboardService
 
         foreach ($loans as $loan) {
             $titles = $loan->items
-                ->map(fn ($item) => $item->bookCopy?->book?->title)
+                ->map(fn ($item) => $item->title)
                 ->filter()
                 ->values();
 
@@ -305,7 +304,6 @@ class StudentDashboardService
     {
         return LoanItem::query()
             ->join('loans', 'loans.id', '=', 'loan_items.loan_id')
-            ->join('book_copies', 'book_copies.id', '=', 'loan_items.book_copy_id')
             ->where('loans.student_uuid', $uuid)
             ->whereNotNull('loan_items.returned_at');
     }

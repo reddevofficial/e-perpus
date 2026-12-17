@@ -31,4 +31,29 @@ class AuthorPolicy
     {
         return $user->can('authors.delete');
     }
+
+    public function deleteAny(User $user): bool
+    {
+        return $user->can('authors.delete');
+    }
+
+    public function restore(User $user, Author $author): bool
+    {
+        return $user->can('authors.delete');
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        return $user->can('authors.delete');
+    }
+
+    public function forceDelete(User $user, Author $author): bool
+    {
+        return $user->can('authors.delete');
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->can('authors.delete');
+    }
 }

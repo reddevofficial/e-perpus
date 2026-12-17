@@ -43,7 +43,7 @@ class IssueAdministrator extends Command
             return self::FAILURE;
         }
 
-        $user = User::query()->where('email', $email)->first();
+        $user = User::withTrashed()->where('email', $email)->first();
         $isNew = $user === null;
 
         if ($isNew) {
@@ -65,6 +65,10 @@ class IssueAdministrator extends Command
                 'password' => $password,
                 'is_active' => true,
             ]);
+        }
+
+        if ($user->trashed()) {
+            $user->restore();
         }
 
         $user->forceFill(['is_active' => true])->save();

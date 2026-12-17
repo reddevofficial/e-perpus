@@ -152,7 +152,8 @@ it('follows a textbook from missing to held to returned', function () {
 it('keeps an unreturned textbook listed after the student moves up or the title is deleted', function () {
     $copy = textbookCopy(['XI']);
     lendTextbooks($this->uuid, $this->class, [$copy]);
-    $copy->book->delete();
+    // Refused today, but such rows can exist from before that rule.
+    $copy->book->forceFill(['deleted_at' => now()])->saveQuietly();
 
     $row = app(TextbookService::class)->shelf($this->uuid, 'XII PPLG A')->sole();
 

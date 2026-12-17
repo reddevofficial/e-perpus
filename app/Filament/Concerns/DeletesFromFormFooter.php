@@ -2,14 +2,11 @@
 
 namespace App\Filament\Concerns;
 
-use App\Models\BookCopy;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
-use Filament\Support\Icons\Heroicon;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * Puts deleting in the save row of an edit page, at the far end from "Simpan",
@@ -25,21 +22,11 @@ trait DeletesFromFormFooter
     {
         return [
             ...parent::getFormActions(),
-            RestoreAction::make()
-                ->icon(Heroicon::ArrowUturnLeft)
-                ->extraAttributes(['class' => 'ep-restore']),
-            $this->deleteAction(DeleteAction::make())
+            RestoreAction::make()->extraAttributes(['class' => 'ep-restore']),
+            DeleteAction::make()
                 ->label(__('panel.actions.delete', ['label' => static::getResource()::getModelLabel()]))
-                // A copy that was ever lent stays, as in the table of copies.
-                ->visible(fn (Model $record): bool => ! ($record instanceof BookCopy && $record->hasLoanHistory())),
-            $this->deleteAction(ForceDeleteAction::make()),
+                ->extraAttributes(['class' => 'ep-delete']),
+            ForceDeleteAction::make()->extraAttributes(['class' => 'ep-delete']),
         ];
-    }
-
-    private function deleteAction(Action $action): Action
-    {
-        return $action
-            ->icon(Heroicon::OutlinedTrash)
-            ->extraAttributes(['class' => 'ep-delete']);
     }
 }

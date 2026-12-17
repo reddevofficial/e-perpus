@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Actions\Trash;
 use App\Filament\AvatarProviders\InitialsAvatarProvider;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
@@ -13,6 +14,7 @@ use App\Filament\Widgets\RecentLoans;
 use Filament\Actions\CreateAction;
 use Filament\Enums\ThemeMode;
 use Filament\Enums\UserMenuPosition;
+use Filament\Forms\Components\TextInput;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -140,16 +142,26 @@ class AdminPanelProvider extends PanelProvider
             ->icon(Heroicon::Plus)
             ->extraAttributes(['class' => 'ep-create']));
 
+        Trash::configure();
+
+        // The trash keeps names and numbers taken, which the form alone cannot show.
+        TextInput::configureUsing(fn (TextInput $input): TextInput => $input
+            ->validationMessages(['unique' => __('panel.trash.unique')]));
+
         // An empty list and a search without a match need different advice.
         Table::configureUsing(fn (Table $table): Table => $table
             ->emptyStateHeading(fn (Table $table): string => __(match (true) {
                 $table->hasSearch() => 'panel.empty.no_match_heading',
+                Trash::isOpen($table->getLivewire()) => 'panel.empty.trash_heading',
                 $table->getFilterIndicators() !== [] => 'panel.empty.filtered_heading',
                 default => 'panel.empty.heading',
             }, ['label' => Str::lower($table->getPluralModelLabel())]))
-            ->emptyStateDescription(fn (Table $table): string => $table->getFilterIndicators() === []
-                ? __('panel.empty.description')
-                : __('panel.empty.no_match_description')));
+            ->emptyStateDescription(fn (Table $table): string => __(match (true) {
+                $table->hasSearch() => 'panel.empty.no_match_description',
+                Trash::isOpen($table->getLivewire()) => 'panel.empty.trash_description',
+                $table->getFilterIndicators() !== [] => 'panel.empty.no_match_description',
+                default => 'panel.empty.description',
+            })));
     }
 
     /** A book whose spine is the sidebar, as in the student area: wide while open, thin once collapsed. */

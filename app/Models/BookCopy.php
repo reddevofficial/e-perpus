@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\BookCondition;
 use App\Enums\BookCopyStatus;
+use App\Models\Concerns\HasTrash;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BookCopy extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTrash;
 
     protected $fillable = [
         'book_id',
@@ -30,9 +31,25 @@ class BookCopy extends Model
         ];
     }
 
+    /**
+     * Deleted for good, a copy lets go of its loan records. They stay, with the
+     * title and number it had last.
+     */
+    protected static function booted(): void
+    {
+        static::forceDeleting(function (BookCopy $copy): void {
+            $copy->loanItems()->update([
+                'book_copy_id' => null,
+                'book_title_snapshot' => $copy->book?->title,
+                'inventory_number_snapshot' => $copy->inventory_number,
+            ]);
+        });
+    }
+
     public function book(): BelongsTo
     {
-        return $this->belongsTo(Book::class);
+        // Loan records keep their title when the book is in the trash.
+        return $this->belongsTo(Book::class)->withTrashed();
     }
 
     public function loanItems(): HasMany
@@ -57,6 +74,25 @@ class BookCopy extends Model
     public function hasLoanHistory(): bool
     {
         return $this->loanItems()->exists();
+    }
+
+    public function trashBlocker(): ?string
+    {
+        $loan = $this->openLoanItems()->with('loan')->first()?->loan;
+
+        return $loan
+            ? __('panel.trash.copy_borrowed', ['student' => $loan->student_name_snapshot, 'loan' => $loan->loan_number])
+            : null;
+    }
+
+    public function purgeBlocker(): ?string
+    {
+        return $this->trashBlocker();
+    }
+
+    public function restoreBlocker(): ?string
+    {
+        return $this->book?->trashed() ? __('panel.trash.copy_of_trashed_book', ['title' => $this->book->title]) : null;
     }
 
     public function scopeAvailable(Builder $query): Builder

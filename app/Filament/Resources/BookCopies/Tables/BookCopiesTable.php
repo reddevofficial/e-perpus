@@ -4,17 +4,11 @@ namespace App\Filament\Resources\BookCopies\Tables;
 
 use App\Enums\BookCondition;
 use App\Enums\BookCopyStatus;
-use App\Models\BookCopy;
-use Filament\Actions\BulkAction;
-use Filament\Actions\BulkActionGroup;
+use App\Filament\Actions\Trash;
 use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
-use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Collection;
 
 class BookCopiesTable
 {
@@ -46,6 +40,7 @@ class BookCopiesTable
                     ->limit(60)
                     ->placeholder('—')
                     ->wrap(),
+                Trash::deletedAtColumn(),
             ])
             ->defaultSort('inventory_number')
             ->filters([
@@ -57,49 +52,12 @@ class BookCopiesTable
                     ->relationship('book', 'title')
                     ->searchable()
                     ->preload(),
+                Trash::filter(),
             ])
-            ->recordActions([
-                EditAction::make(),
-                // Copies that already appear in a loan are kept forever so the
-                // circulation history (and the open_copy_id guard) stays intact.
-                DeleteAction::make()
-                    ->visible(fn (BookCopy $record) => ! $record->hasLoanHistory()),
-            ])
+            ->recordActions(Trash::recordActions())
             ->toolbarActions([
                 CreateAction::make(),
-                BulkActionGroup::make([
-                    BulkAction::make('deleteSelected')
-                        ->label(__('fields.delete_selected'))
-                        ->icon('heroicon-o-trash')
-                        ->color('danger')
-                        ->requiresConfirmation()
-                        ->modalDescription(__('fields.hint_copies_that_already_appear_in_a_loan_cannot_be_deleted'))
-                        ->action(function (Collection $records) {
-                            $deleted = 0;
-                            $skipped = 0;
-
-                            /** @var BookCopy $record */
-                            foreach ($records as $record) {
-                                if ($record->hasLoanHistory()) {
-                                    $skipped++;
-
-                                    continue;
-                                }
-
-                                $record->delete();
-                                $deleted++;
-                            }
-
-                            Notification::make()
-                                ->success()
-                                ->title("{$deleted} eksemplar dihapus")
-                                ->body($skipped > 0
-                                    ? "{$skipped} eksemplar dilewati karena sudah memiliki riwayat peminjaman."
-                                    : 'Semua eksemplar yang dipilih sudah dihapus.')
-                                ->send();
-                        })
-                        ->deselectRecordsAfterCompletion(),
-                ]),
+                ...Trash::toolbarActions(),
             ]);
     }
 }

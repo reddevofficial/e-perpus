@@ -31,4 +31,29 @@ class BookCopyPolicy
     {
         return $user->can('book_copies.delete');
     }
+
+    public function deleteAny(User $user): bool
+    {
+        return $user->can('book_copies.delete');
+    }
+
+    public function restore(User $user, BookCopy $copy): bool
+    {
+        return $user->can('book_copies.delete');
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        return $user->can('book_copies.delete');
+    }
+
+    public function forceDelete(User $user, BookCopy $copy): bool
+    {
+        return $user->can('book_copies.delete');
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->can('book_copies.delete');
+    }
 }

@@ -2,10 +2,8 @@
 
 namespace App\Filament\Resources\Publishers\Tables;
 
-use Filament\Actions\BulkActionGroup;
+use App\Filament\Actions\Trash;
 use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -27,16 +25,16 @@ class PublishersTable
                     ->counts('books')
                     ->label(__('fields.books'))
                     ->badge(),
+                Trash::deletedAtColumn(),
             ])
             ->defaultSort('name')
-            ->recordActions([
-                EditAction::make(),
+            ->filters([
+                Trash::filter(),
             ])
+            ->recordActions(Trash::recordActions())
             ->toolbarActions([
                 CreateAction::make(),
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                ...Trash::toolbarActions(),
             ]);
     }
 }

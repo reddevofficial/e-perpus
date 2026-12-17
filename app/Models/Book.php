@@ -3,18 +3,17 @@
 namespace App\Models;
 
 use App\Enums\BookCopyStatus;
+use App\Models\Concerns\HasTrash;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Book extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasTrash;
 
     protected $fillable = [
         'isbn',
@@ -93,15 +92,38 @@ class Book extends Model
             ->contains(fn (string $prefix): bool => str_starts_with($className, $prefix.' '));
     }
 
-    /** Every physical copy loan item, used by borrowing reports. */
-    public function loanItems(): HasManyThrough
+    /** Every time a copy was lent, also copies that are gone by now. Used by borrowing reports. */
+    public function loanItems(): HasMany
     {
-        return $this->hasManyThrough(LoanItem::class, BookCopy::class);
+        return $this->hasMany(LoanItem::class);
     }
 
     public function availableCopies(): HasMany
     {
         return $this->copies()->where('status', BookCopyStatus::Available->value);
+    }
+
+    public function trashBlocker(): ?string
+    {
+        $copies = $this->copies()->count();
+
+        if ($copies === 0) {
+            return null;
+        }
+
+        $borrowed = $this->copies()->whereHas('openLoanItems')->count();
+
+        return __($borrowed > 0 ? 'panel.trash.book_has_borrowed_copies' : 'panel.trash.book_has_copies', [
+            'count' => $copies,
+            'borrowed' => $borrowed,
+        ]);
+    }
+
+    public function purgeBlocker(): ?string
+    {
+        $copies = $this->copies()->withTrashed()->count();
+
+        return $copies > 0 ? __('panel.trash.book_has_trashed_copies', ['count' => $copies]) : null;
     }
 
     /** Search by ISBN, title, author or nomor induk buku. */

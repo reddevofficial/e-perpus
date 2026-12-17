@@ -77,22 +77,22 @@ class TextbookService
             ->whereHas('loan', fn (Builder $query) => $query->where('student_uuid', $studentUuid))
             ->where(fn (Builder $query) => $query
                 ->whereHas('loan', fn (Builder $loan) => $loan->textbooks())
-                ->orWhereHas('bookCopy.book', fn (Builder $book) => $book->textbooks()))
+                ->orWhereHas('book', fn (Builder $book) => $book->textbooks()))
             // A title deleted from the catalogue still has to come back.
-            ->with(['loan', 'bookCopy.book' => fn ($query) => $query->withTrashed()->with('author')])
+            ->with(['loan', 'bookCopy', 'book.author'])
             ->orderByDesc('id')
             ->get()
-            ->filter(fn (LoanItem $item): bool => $item->bookCopy?->book !== null)
+            ->filter(fn (LoanItem $item): bool => $item->book !== null)
             // An open copy wins over an older, returned one of the same title.
             ->sortBy(fn (LoanItem $item): int => $item->isReturned() ? 1 : 0)
-            ->unique(fn (LoanItem $item): int => $item->bookCopy->book_id)
-            ->keyBy(fn (LoanItem $item): int => $item->bookCopy->book_id);
+            ->unique(fn (LoanItem $item): int => $item->book_id)
+            ->keyBy(fn (LoanItem $item): int => $item->book_id);
 
         $required = $this->forClass($className);
 
         $leftOver = $items
             ->reject(fn (LoanItem $item): bool => $item->isReturned())
-            ->map(fn (LoanItem $item): Book => $item->bookCopy->book)
+            ->map(fn (LoanItem $item): Book => $item->book)
             ->except($required->modelKeys());
 
         return $required
@@ -211,10 +211,9 @@ class TextbookService
     private function heldBookIds(string $studentUuid): array
     {
         return LoanItem::query()
-            ->whereNull('loan_items.returned_at')
+            ->whereNull('returned_at')
             ->whereHas('loan', fn (Builder $query) => $query->where('student_uuid', $studentUuid))
-            ->join('book_copies', 'book_copies.id', '=', 'loan_items.book_copy_id')
-            ->pluck('book_copies.book_id')
+            ->pluck('book_id')
             ->map(fn ($id): int => (int) $id)
             ->all();
     }

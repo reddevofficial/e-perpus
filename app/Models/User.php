@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTrash;
 use App\Support\Roles;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -14,7 +16,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable;
+    use HasFactory, HasRoles, HasTrash, Notifiable;
 
     protected $fillable = [
         'name',
@@ -65,6 +67,29 @@ class User extends Authenticatable implements FilamentUser
     public function isLibrarian(): bool
     {
         return $this->hasRole(Roles::Librarian);
+    }
+
+    public function trashBlocker(): ?string
+    {
+        if (auth()->id() === $this->getKey()) {
+            return __('panel.trash.own_account');
+        }
+
+        $borrowed = blank($this->student_uuid) ? 0 : LoanItem::query()
+            ->whereNull('returned_at')
+            ->whereHas('loan', fn (Builder $query) => $query->where('student_uuid', $this->student_uuid))
+            ->count();
+
+        return $borrowed > 0 ? __('panel.trash.student_has_loans', ['count' => $borrowed]) : null;
+    }
+
+    /** Loans and returns name the staff member who handled them. */
+    public function purgeBlocker(): ?string
+    {
+        $handledLoans = $this->loans()->exists()
+            || BookReturn::query()->where('processed_by', $this->getKey())->exists();
+
+        return $handledLoans ? __('panel.trash.staff_has_history') : null;
     }
 
     public function loans()

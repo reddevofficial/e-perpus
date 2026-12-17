@@ -3,17 +3,13 @@
 namespace App\Filament\Resources\Books\Tables;
 
 use App\Enums\BookCopyStatus;
+use App\Filament\Actions\Trash;
 use App\Models\Book;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\RestoreBulkAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
-use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -74,6 +70,7 @@ class BooksTable
                     ->label(__('fields.year'))
                     ->sortable()
                     ->toggleable(),
+                Trash::deletedAtColumn(),
             ])
             ->searchPlaceholder(__('fields.search_books'))
             ->defaultSort('title')
@@ -106,17 +103,12 @@ class BooksTable
                             $query->whereDoesntHave('copies', fn ($q) => $q->where('status', BookCopyStatus::Available));
                         }
                     }),
-                TrashedFilter::make(),
+                Trash::filter(),
             ])
-            ->recordActions([
-                EditAction::make(),
-            ])
+            ->recordActions(Trash::recordActions())
             ->toolbarActions([
                 CreateAction::make(),
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                    RestoreBulkAction::make(),
-                ]),
+                ...Trash::toolbarActions(),
             ]);
     }
 

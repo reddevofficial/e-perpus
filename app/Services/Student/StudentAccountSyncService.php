@@ -39,7 +39,7 @@ class StudentAccountSyncService
         $report = ['inspected' => 0, 'created' => 0, 'existing' => 0, 'failed' => []];
 
         /** @var array<string, true> $known */
-        $known = User::query()
+        $known = User::withTrashed()
             ->whereNotNull('student_uuid')
             ->pluck('student_uuid')
             ->mapWithKeys(fn (string $uuid, int|string $key): array => [strtolower($uuid) => true])

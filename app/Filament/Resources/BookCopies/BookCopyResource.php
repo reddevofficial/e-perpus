@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\BookCopies;
 
+use App\Filament\Concerns\FindsTrashedRecords;
 use App\Filament\Resources\BookCopies\Pages\CreateBookCopy;
 use App\Filament\Resources\BookCopies\Pages\EditBookCopy;
 use App\Filament\Resources\BookCopies\Pages\ListBookCopies;
@@ -18,6 +19,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class BookCopyResource extends Resource
 {
+    use FindsTrashedRecords;
+
     protected static ?string $model = BookCopy::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;

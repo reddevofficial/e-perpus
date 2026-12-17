@@ -2,10 +2,8 @@
 
 namespace App\Filament\Resources\Authors\Tables;
 
-use Filament\Actions\BulkActionGroup;
+use App\Filament\Actions\Trash;
 use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -27,16 +25,16 @@ class AuthorsTable
                     ->label(__('fields.bio'))
                     ->limit(60)
                     ->toggleable(),
+                Trash::deletedAtColumn(),
             ])
             ->defaultSort('name')
-            ->recordActions([
-                EditAction::make(),
+            ->filters([
+                Trash::filter(),
             ])
+            ->recordActions(Trash::recordActions())
             ->toolbarActions([
                 CreateAction::make(),
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                ...Trash::toolbarActions(),
             ]);
     }
 }

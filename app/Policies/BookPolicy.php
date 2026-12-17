@@ -36,4 +36,24 @@ class BookPolicy
     {
         return $user->can('books.delete');
     }
+
+    public function deleteAny(User $user): bool
+    {
+        return $user->can('books.delete');
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        return $user->can('books.delete');
+    }
+
+    public function forceDelete(User $user, Book $book): bool
+    {
+        return $user->can('books.delete');
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->can('books.delete');
+    }
 }

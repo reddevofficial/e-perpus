@@ -57,7 +57,7 @@ class BorrowingRequest extends Model
 
     public function processor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'processed_by');
+        return $this->belongsTo(User::class, 'processed_by')->withTrashed();
     }
 
     public function scannerDevice(): BelongsTo

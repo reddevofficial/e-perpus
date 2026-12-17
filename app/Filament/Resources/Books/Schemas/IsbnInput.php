@@ -69,7 +69,7 @@ class IsbnInput
             ->first();
 
         if ($existing) {
-            self::notify('warning', __('fields.isbn_exists'), $existing->title);
+            self::notify('warning', __('fields.isbn_exists'), $existing->trashed() ? __('panel.trash.in_trash', ['title' => $existing->title]) : $existing->title);
 
             return;
         }
@@ -150,9 +150,14 @@ class IsbnInput
     private static function idByName(string $model, string $name): int
     {
         $plain = trim(str_replace(['.', '-'], ['', ' '], mb_strtolower($name)));
-        $existing = $model::query()
+        $existing = $model::withTrashed()
             ->whereRaw("TRIM(REPLACE(REPLACE(LOWER(name), '.', ''), '-', ' ')) = ?", [$plain])
             ->first();
+
+        // The name is needed again, so it comes out of the trash.
+        if ($existing?->trashed()) {
+            $existing->restore();
+        }
 
         return ($existing ?? $model::firstOrCreate(['name' => $name]))->getKey();
     }

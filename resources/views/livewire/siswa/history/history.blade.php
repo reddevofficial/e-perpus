@@ -10,7 +10,7 @@
             :description="__('siswa.history.empty_desc')" />
     @else
         {{-- The books on this page of the history, standing on a shelf --}}
-        <x-siswa.shelf class="mt-8" :books="$loans->flatMap(fn ($loan) => $loan->items->map(fn ($item) => $item->bookCopy?->book))->filter()->unique('id')" />
+        <x-siswa.shelf class="mt-8" :books="$loans->flatMap(fn ($loan) => $loan->items->map(fn ($item) => $item->book))->filter()->reject(fn ($book) => $book->trashed())->unique('id')" />
 
         {{-- A table from sm up; below that each row stacks and prints its own labels --}}
         <div class="mt-6 rounded-2xl border border-line bg-white px-4 sm:px-5">
@@ -26,14 +26,14 @@
                 <tbody class="divide-y divide-line max-sm:block">
                     @foreach ($loans as $loan)
                         @foreach ($loan->items as $item)
-                            @php($book = $item->bookCopy?->book)
+                            @php($book = $item->book)
                             <tr class="max-sm:flex max-sm:flex-col max-sm:gap-1 max-sm:py-4">
                                 <td class="sm:py-3 sm:pr-4">
                                     <div class="flex items-center gap-4 max-sm:mb-2">
                                         <x-siswa.cover :book="$book" class="aspect-[3/4] w-14 shrink-0 rounded-md" />
                                         <div class="min-w-0">
-                                            <p class="line-clamp-2 font-semibold">{{ $book?->title ?? __('siswa.common.title_unknown') }}</p>
-                                            <p class="mt-0.5 text-sm break-words text-muted">{{ $item->bookCopy?->inventory_number }} · {{ $loan->loan_number }}</p>
+                                            <p class="line-clamp-2 font-semibold">{{ $item->title ?? __('siswa.common.title_unknown') }}</p>
+                                            <p class="mt-0.5 text-sm break-words text-muted">{{ $item->inventory_number }} · {{ $loan->loan_number }}</p>
                                         </div>
                                     </div>
                                 </td>

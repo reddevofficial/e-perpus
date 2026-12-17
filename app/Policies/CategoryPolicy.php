@@ -31,4 +31,29 @@ class CategoryPolicy
     {
         return $user->can('categories.delete');
     }
+
+    public function deleteAny(User $user): bool
+    {
+        return $user->can('categories.delete');
+    }
+
+    public function restore(User $user, Category $category): bool
+    {
+        return $user->can('categories.delete');
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        return $user->can('categories.delete');
+    }
+
+    public function forceDelete(User $user, Category $category): bool
+    {
+        return $user->can('categories.delete');
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->can('categories.delete');
+    }
 }

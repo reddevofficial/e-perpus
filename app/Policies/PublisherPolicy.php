@@ -31,4 +31,29 @@ class PublisherPolicy
     {
         return $user->can('publishers.delete');
     }
+
+    public function deleteAny(User $user): bool
+    {
+        return $user->can('publishers.delete');
+    }
+
+    public function restore(User $user, Publisher $publisher): bool
+    {
+        return $user->can('publishers.delete');
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        return $user->can('publishers.delete');
+    }
+
+    public function forceDelete(User $user, Publisher $publisher): bool
+    {
+        return $user->can('publishers.delete');
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->can('publishers.delete');
+    }
 }
