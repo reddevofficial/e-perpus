@@ -26,7 +26,7 @@ return [
     'action' => [
         'home' => 'Ke beranda',
         'retry' => 'Muat ulang',
-        'dashboard' => 'Buka dashboard',
+        'dashboard' => 'Buka beranda',
         'sign_in' => 'Masuk area siswa',
         'hint' => 'Kode kesalahan :code · bila masalah berlanjut, hubungi petugas perpustakaan.',
     ],

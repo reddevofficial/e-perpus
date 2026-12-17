@@ -27,7 +27,7 @@ return [
         'max_books_per_student' => (int) env('LIBRARY_MAX_BOOKS_PER_STUDENT', 3),
         'loan_duration_days' => (int) env('LIBRARY_LOAN_DURATION_DAYS', 7),
         'max_pending_requests' => (int) env('LIBRARY_MAX_PENDING_REQUESTS', 1),
-        'block_when_overdue' => (bool) env('LIBRARY_BLOCK_WHEN_OVERDUE', true),
+        'block_when_overdue' => (bool) env('LIBRARY_BLOCK_WHEN_OVERDUE', false),
         'allow_multiple_copies_same_book' => (bool) env('LIBRARY_ALLOW_MULTIPLE_COPIES', false),
         // Minutes a pending scan stays actionable. Older requests are cancelled
         // automatically so a student who walked away is not blocked forever.
@@ -37,7 +37,7 @@ return [
 
     'scanner' => [
         // Card scans accepted from one staff member per minute while on the
-        // Borrowing requests page.
+        // Pengunjung or Permintaan Peminjaman page.
         'scans_per_minute' => (int) env('LIBRARY_SCANNER_SCANS_PER_MINUTE', 20),
     ],
 

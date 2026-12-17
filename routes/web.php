@@ -32,6 +32,7 @@ Route::prefix('siswa')->name('siswa.')->group(function (): void {
         Route::livewire('pinjaman', 'siswa.loans')->name('loans');
         Route::livewire('buku-paket', 'siswa.textbooks')->name('textbooks');
         Route::livewire('riwayat', 'siswa.history')->name('history');
+        Route::livewire('kunjungan', 'siswa.visits')->name('visits');
         Route::livewire('bookmark', 'siswa.bookmarks')->name('bookmarks');
         Route::livewire('notifikasi', 'siswa.notifications')->name('notifications');
         Route::livewire('profil', 'siswa.profile')->name('profile');

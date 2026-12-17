@@ -21,11 +21,12 @@ return [
     ],
 
     'nav' => [
-        'dashboard' => 'Dashboard',
+        'dashboard' => 'Beranda',
         'books' => 'Jelajah buku',
         'loans' => 'Buku saya',
         'textbooks' => 'Buku paket',
         'history' => 'Riwayat baca',
+        'visits' => 'Riwayat kunjungan',
         'bookmarks' => 'Bookmark',
         'notifications' => 'Notifikasi',
         'books_short' => 'Jelajah',
@@ -64,7 +65,7 @@ return [
     ],
 
     'dashboard' => [
-        'status_overdue' => ':count buku terlambat. Kembalikan ke meja perpustakaan agar bisa meminjam lagi.',
+        'status_overdue' => ':count buku terlambat. Segera kembalikan ke meja perpustakaan.',
         'status_today' => ':title harus dikembalikan hari ini.',
         'status_due' => ':title perlu dikembalikan dalam :days hari.',
         'status_none' => 'Anda tidak punya pinjaman. Cari buku berikutnya di katalog.',
@@ -172,7 +173,7 @@ return [
         'days_left' => ':count hari lagi',
         'slip' => 'Kembali',
         'returned_on' => 'dikembalikan :date',
-        'footer' => 'Pengembalian dilakukan di meja sirkulasi. Buku yang terlambat membuat Anda tidak bisa meminjam buku baru.',
+        'footer' => 'Pengembalian dilakukan di meja sirkulasi. Kembalikan tepat waktu agar siswa lain juga bisa meminjam.',
     ],
 
     'textbooks' => [
@@ -204,6 +205,19 @@ return [
         'column_borrowed' => 'Dipinjam',
         'column_returned' => 'Dikembalikan',
         'column_condition' => 'Kondisi',
+    ],
+
+    'visits' => [
+        'title' => 'Riwayat kunjungan',
+        'subtitle' => 'Hari-hari Anda datang ke perpustakaan, dicatat saat petugas memindai kartu pelajar Anda.',
+        'total' => ':count total kunjungan',
+        'this_month' => ':count bulan ini',
+        'items' => 'kunjungan',
+        'empty_title' => 'Belum ada kunjungan',
+        'empty_desc' => 'Datang ke perpustakaan dan tunjukkan kartu pelajar Anda. Kunjungan yang dicatat petugas akan muncul di sini.',
+        'column_date' => 'Tanggal',
+        'column_time' => 'Jam datang',
+        'column_purpose' => 'Keperluan',
     ],
 
     'bookmarks' => [

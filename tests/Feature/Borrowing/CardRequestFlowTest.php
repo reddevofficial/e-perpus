@@ -54,7 +54,7 @@ it('creates the same pending request from the desk when the tablet cannot scan',
 
     Livewire::test(ListBorrowingRequests::class)
         ->callAction(TestAction::make('createFromCard')->table(), ['uuid' => attendanceUuid('active')])
-        ->assertHasNoActionErrors();
+        ->callMountedAction(['purpose' => 'borrow']);
 
     $request = BorrowingRequest::sole();
 
@@ -69,7 +69,8 @@ it('does not duplicate a pending request created from the desk', function () {
     pendingRequestFor(attendanceUuid('active'));
 
     Livewire::test(ListBorrowingRequests::class)
-        ->callAction(TestAction::make('createFromCard')->table(), ['uuid' => attendanceUuid('active')]);
+        ->callAction(TestAction::make('createFromCard')->table(), ['uuid' => attendanceUuid('active')])
+        ->callMountedAction(['purpose' => 'borrow']);
 
     $this->assertDatabaseCount('borrowing_requests', 1);
 });

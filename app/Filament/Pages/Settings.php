@@ -81,7 +81,7 @@ class Settings extends Page
                             ->helperText(__('fields.hint_unprocessed_scans_older_than_this_are_cancelled_automat')),
                         Toggle::make('block_overdue')
                             ->label(__('fields.block_new_borrowing_while_a_student_has_overdue_books'))
-                            ->default(true),
+                            ->default(false),
                         Toggle::make('multiple_same_title')
                             ->label(__('fields.allow_multiple_copies_of_the_same_title_in_one_loan'))
                             ->default(false),

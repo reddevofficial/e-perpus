@@ -24,7 +24,7 @@ student goes straight to `/siswa`. The staff panel is not linked from the public
 reached by typing `/petugas`.
 
 ```
-QR scan  ->  UUID verified against attendance DB  ->  pending request
+QR scan  ->  UUID verified against attendance DB  ->  visit recorded (+ pending request when borrowing)
          ->  staff selects book + physical copy  ->  loan created  ->  inventory updated
 ```
 
@@ -35,9 +35,9 @@ verified request into a loan, and the physical copy is locked and re-validated a
 
 - **Staff panel** (`/petugas`) with a role-aware dashboard and four navigation groups:
   Master Data, Circulation, Reports, System.
-- **Card scanning on the Borrowing requests page**: a USB/Bluetooth barcode scanner reads a student
-  QR card as keyboard input and the pending request appears in the table — no typing, no extra
-  screen, with duplicate protection and throttling. A copy's **Nomor Induk Buku** is scanned the same way
+- **Card scanning on the Pengunjung and Permintaan Peminjaman pages**: a USB/Bluetooth barcode scanner
+  reads a student QR card as keyboard input, and staff choose between a visit only and borrowing, with
+  duplicate protection and throttling. Every visit is listed with its arrival time. A copy's **Nomor Induk Buku** is scanned the same way
   on the Loans page to return copies.
 - **Master data**: categories, authors, publishers, books (soft deleted), physical copies with a
   unique **Nomor Induk Buku**, condition, status and notes, and a **read-only students directory** (search, class and

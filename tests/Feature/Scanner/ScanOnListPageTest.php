@@ -8,8 +8,8 @@ use Livewire\Livewire;
 
 /**
  * Card scans land on the pending request list itself: the desk scanner types
- * the card UUID, the page listens for `scan-card` and creates the request, so
- * the new row appears in the table without any extra screen or text input.
+ * the card UUID, the page listens for `scan-card` and, once staff choose to
+ * borrow, creates the request that appears in the table.
  */
 beforeEach(function () {
     setUpAttendanceDatabase();
@@ -21,6 +21,9 @@ it('creates a pending request from a scanned card and shows it in the table', fu
 
     Livewire::test(ListBorrowingRequests::class)
         ->call('scan', attendanceUuid('active'))
+        ->callMountedAction(['purpose' => 'borrow']);
+
+    Livewire::test(ListBorrowingRequests::class)
         ->assertCanSeeTableRecords(BorrowingRequest::query()->get());
 
     $request = BorrowingRequest::query()->sole();
@@ -35,6 +38,9 @@ it('listens on the scan-card browser event', function () {
 
     Livewire::test(ListBorrowingRequests::class)
         ->dispatch('scan-card', uuid: attendanceUuid('active'))
+        ->callMountedAction(['purpose' => 'borrow']);
+
+    Livewire::test(ListBorrowingRequests::class)
         ->assertCanSeeTableRecords(BorrowingRequest::query()->get());
 
     expect(BorrowingRequest::query()->count())->toBe(1);
@@ -44,9 +50,11 @@ it('refuses a second pending request for the same student', function () {
     $this->actingAs(librarianUser());
 
     $page = Livewire::test(ListBorrowingRequests::class)
-        ->call('scan', attendanceUuid('active'));
+        ->call('scan', attendanceUuid('active'))
+        ->callMountedAction(['purpose' => 'borrow']);
 
-    $page->call('scan', attendanceUuid('active'));
+    $page->call('scan', attendanceUuid('active'))
+        ->callMountedAction(['purpose' => 'borrow']);
 
     expect(BorrowingRequest::query()->count())->toBe(1);
 });
@@ -83,7 +91,7 @@ it('no longer serves a separate scan station page', function () {
     $this->get('/scanner/hardware')->assertNotFound();
 });
 
-it('serves the scanner capture script only on the request list', function () {
+it('serves the scanner capture script only on the card pages', function () {
     $this->actingAs(librarianUser());
 
     $this->get('/petugas/borrowing-requests')

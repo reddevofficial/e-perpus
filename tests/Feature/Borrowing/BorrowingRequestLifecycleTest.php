@@ -76,6 +76,7 @@ it('lets a student scan again once their stale request is released', function ()
 
     Livewire::test(ListBorrowingRequests::class)
         ->call('scan', attendanceUuid('active'))
+        ->callMountedAction(['purpose' => 'borrow'])
         ->assertNotified('Permintaan peminjaman dibuat');
 
     expect(BorrowingRequest::query()->pending()->count())->toBe(1)
@@ -85,12 +86,14 @@ it('lets a student scan again once their stale request is released', function ()
 it('still rejects a second scan while the first request is fresh', function () {
     Livewire::test(ListBorrowingRequests::class)
         ->call('scan', attendanceUuid('active'))
+        ->callMountedAction(['purpose' => 'borrow'])
         ->assertNotified('Permintaan peminjaman dibuat');
 
     Cache::flush();
 
     Livewire::test(ListBorrowingRequests::class)
-        ->call('scan', attendanceUuid('active'));
+        ->call('scan', attendanceUuid('active'))
+        ->callMountedAction(['purpose' => 'borrow']);
 
     expect(BorrowingRequest::query()->count())->toBe(1);
 });
@@ -123,5 +126,6 @@ it('releases the pending slot when staff cancel a request', function () {
     // A new scan is accepted immediately, without waiting for the scheduler.
     Livewire::test(ListBorrowingRequests::class)
         ->call('scan', attendanceUuid('active'))
+        ->callMountedAction(['purpose' => 'borrow'])
         ->assertNotified('Permintaan peminjaman dibuat');
 });

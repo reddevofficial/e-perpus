@@ -90,6 +90,7 @@ return [
         'publishers' => 'Penerbit',
         'users' => 'Akun Petugas',
         'book_copies' => 'Eksemplar Buku',
+        'visits' => 'Pengunjung',
         'borrowing_requests' => 'Permintaan Peminjaman',
         'loans' => 'Peminjaman',
         'activity_logs' => 'Log Aktivitas',
@@ -107,6 +108,7 @@ return [
         'publisher' => ['singular' => 'Penerbit', 'plural' => 'Penerbit'],
         'book' => ['singular' => 'Buku', 'plural' => 'Buku'],
         'book_copy' => ['singular' => 'Eksemplar Buku', 'plural' => 'Eksemplar Buku'],
+        'visit' => ['singular' => 'Pengunjung', 'plural' => 'Pengunjung'],
         'borrowing_request' => ['singular' => 'Permintaan Peminjaman', 'plural' => 'Permintaan Peminjaman'],
         'loan' => ['singular' => 'Peminjaman', 'plural' => 'Peminjaman'],
         'user' => ['singular' => 'Akun Petugas', 'plural' => 'Akun Petugas'],
@@ -152,6 +154,9 @@ return [
     ],
 
     'activity' => [
+        'visit' => [
+            'recorded' => 'Kunjungan dicatat',
+        ],
         'borrowing_request' => [
             'created' => 'Permintaan dibuat',
             'cancelled' => 'Permintaan dibatalkan',

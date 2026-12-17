@@ -145,6 +145,7 @@ it('creates a borrowing request end to end from a card scan', function () {
 
     Livewire::test(ListBorrowingRequests::class)
         ->call('scan', ICT_ACTIVE_UUID)
+        ->callMountedAction(['purpose' => 'borrow'])
         ->assertNotified('Permintaan peminjaman dibuat');
 
     expect(BorrowingRequest::query()->pending()->count())->toBe(1);

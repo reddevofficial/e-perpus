@@ -25,9 +25,10 @@ Livewire components (Tailwind + Alpine.js), so JavaScript must be enabled in the
 
 | Page | Contents |
 | --- | --- |
-| Dashboard (`/siswa`) | Greeting, four derived statistics (books finished, currently reading, bookmarks, 30-day activity), a featured hero of the most borrowed title, recommended books and a ranked “Buku populer” list |
+| Beranda (`/siswa`) | Greeting, four derived statistics (books finished, currently reading, bookmarks, 30-day activity), a featured hero of the most borrowed title, recommended books and a ranked “Buku populer” list |
 | Buku saya | Active loans, borrowed date and due date, `Terlambat N hari` badge, titles with covers, `x / limit` counter |
 | Riwayat baca | Returned items (paginated) with return condition and total loan count |
+| Riwayat kunjungan (`/siswa/kunjungan`) | Days the student was in the library with arrival time and purpose, newest first, plus totals for all time and this month |
 | Bookmark | Books the student saved by pressing the bookmark icon on any card; the empty state explains how to add one |
 | Notifikasi | Reminders derived from real loans: overdue items and items due within three days (no notifications table, so nothing is marked read) |
 | Profil & pengaturan | Identity from the attendance database (name, NISN, NIPD, class, date of birth), the student photo from the attendance website, loan counters, and account guidance |
@@ -41,15 +42,18 @@ If a card is lost or a password must change, the librarian runs
 
 ### 1. Scan the student card
 
-Open **Circulation → Borrowing requests** and leave it open — that is also where the request will
-appear. The iWare barcode/QR scanner types the card identifier into the page; staff never type
-anything and never click a text box. On every scan the page:
+Open **Sirkulasi → Pengunjung** or **Sirkulasi → Permintaan Peminjaman** and leave it open; scanning
+works the same on both. The iWare barcode/QR scanner types the card identifier into the page; staff
+never click a text box. On every scan the page validates the UUID against the attendance database and
+opens a dialog with the student's name and class. Nothing is saved until staff choose:
 
-- validates the UUID against the attendance database,
-- checks that the student may borrow,
-- creates a **pending request**,
-- adds the new pending request to the table straight away, and
-- shows a short notification with the student name and request number.
+| Button | Result |
+| --- | --- |
+| **Hanya Pengunjung** | The visit is recorded and the Pengunjung page opens |
+| **Pinjam Buku** | The visit is recorded, a **pending request** is created and the Permintaan Peminjaman page opens |
+| **Batal** | The dialog closes and nothing is saved, for a card scanned by mistake |
+
+Scanning another card while the dialog is open replaces the student in it.
 
 A scan does not reserve a copy and does not create a loan. If the student walks away, staff can
 press **Cancel** on the request (or simply wait): unprocessed requests expire automatically after
@@ -70,7 +74,7 @@ php artisan library:check-card <uuid>        # verdict + reason, read-only
 php artisan library:check-card <uuid> --json # same, for scripts
 ```
 
-Notifications on the Borrowing requests page:
+Notifications after a scan:
 
 | Message | Cause | Fix |
 | --- | --- | --- |
@@ -78,14 +82,22 @@ Notifications on the Borrowing requests page:
 | *Card not recognized* | UUID not in the attendance database | Check the card and `library:check-card` output |
 | *Student is not active* | `status != aktif` in the attendance database | Contact the attendance admin |
 | *Already requested* | The student already has a pending request | Process or cancel the existing request |
-| *Borrowing not allowed* | Overdue copies or the borrowing limit | Return the overdue books / finish the current loan |
+| *Peminjaman belum bisa dibuat* | The borrowing limit is reached, or overdue blocking is switched on | Return books first; the visit is recorded anyway |
 | *Verification unavailable* | Attendance database unreachable | Check the `absensi` connection; do not lend manually |
 | *Too many scans* | Scan throttle (default 20/min per staff member) | Wait a minute |
 | *Scan failed* | Unexpected server error | Try again, then check `storage/logs/laravel.log` |
 
-If the scanner itself cannot be used on the spot, staff can create the identical request from the
-desk: **Circulation → Borrowing requests → New request from card**, paste the UUID, and continue
-with *Process* as usual. It uses the same service, validation and duplicate protection.
+If the scanner itself cannot be used on the spot, press **Pengunjung baru dari kartu** or
+**Permintaan baru dari kartu** and paste the UUID. The same dialog opens, with the same validation
+and duplicate protection.
+
+#### The visitor list
+
+**Sirkulasi → Pengunjung** lists each student once per day with the **first** arrival time; a repeat
+scan only reports when the student arrived. *Keperluan* shows **Meminjam** while the visit has a
+pending or completed request, and returns to **Berkunjung** when that request is cancelled, rejected
+or expires. The list opens on **Hari ini**; the *Periode* filter also offers this month, a date range
+and everything.
 
 ### 2. Process the request
 
@@ -97,7 +109,7 @@ with *Process* as usual. It uses the same service, validation and duplicate prot
 6. Press **Create loan**.
 
 The loan is created, copies move to `borrowed`, and the request disappears from the pending list.
-If the student has reached the limit, has overdue books, or a copy was taken in the meantime, the
+If the student has reached the limit, or a copy was taken in the meantime, the
 process is refused with an explanation and nothing is changed.
 
 ### 3. Return books
@@ -115,17 +127,16 @@ to `maintenance` instead of `available`, so it cannot be lent again until repair
 ### 4. Overdue books
 
 Loans whose due date has passed are highlighted and listed under the **Overdue** filter. Students
-with overdue items are blocked when scanning until they return them (configurable in Settings).
+with overdue items may keep borrowing; Settings has a switch to block them until they return the books.
 
 ## Barcode / QR scanner setup
 
-Scanning happens on the **Borrowing requests** page, so it needs no pairing, no camera and no
+Scanning happens on the **Pengunjung** and **Permintaan Peminjaman** pages, so it needs no pairing, no camera and no
 HTTPS — a signed-in staff account is enough.
 
 1. Sign in to `/admin` on the desk computer with a librarian or administrator account.
-2. Open **Circulation → Borrowing requests** (an account without `borrowing_requests.process`
-   cannot open it).
-3. Leave that page open and focused. The listener exists only on this page, and keystrokes typed
+2. Open **Sirkulasi → Pengunjung** or **Sirkulasi → Permintaan Peminjaman**.
+3. Leave that page open and focused. The listener exists only on these pages, and keystrokes typed
    into a visible input, search box or dialog are ignored, so nobody is hijacked while working.
 4. Configure the scanner (once, with the scanner's manual or vendor tool):
 
@@ -137,8 +148,7 @@ HTTPS — a signed-in staff account is enough.
 | Keyboard layout | US / English (the UUID is plain hexadecimal) |
 | Repeat / continuous mode | Off (single trigger per scan) |
 
-5. Trigger a scan with a student card. The request appears in the table and a *Borrowing request
-   created* notification is shown, within a second.
+5. Trigger a scan with a student card. The dialog with the student's name appears within a second.
 
 Notes:
 
@@ -148,8 +158,7 @@ Notes:
 - Nothing is written to the attendance database; the card is only trusted for the UUID, and name,
   number and class always come from the attendance record.
 - The old public `/scanner` tablet page and the separate scan station page have been removed: the
-  Borrowing requests page is the single place to scan. Camera and paste entry are available through
-  **New request from card**.
+  two pages above are the only places to scan a card.
 
 ## Master data
 
@@ -229,7 +238,7 @@ total late loans, total copies not returned, total students, plus student name, 
 title, borrowing date, due date and days late. The dashboard shows the same data in a compact
 widget.
 
-A loan is late only when the due date is **before today** in the library timezone (`Asia/Jakarta`
+A loan is late only when the due date is **before today** in the library timezone (`Asia/Makassar`
 by default); a book due today is still on time. The report never changes loan status — a loan
 stays `active` until the copy is actually returned.
 

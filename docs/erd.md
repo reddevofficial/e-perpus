@@ -20,6 +20,8 @@ erDiagram
     BOOKS ||--o{ LOAN_ITEMS : "through copies"
 
     SCANNER_DEVICES ||--o{ BORROWING_REQUESTS : scans
+    BORROWING_REQUESTS |o--o{ VISITS : "reason of"
+    USERS ||--o{ VISITS : records
 
     BORROWING_REQUESTS ||--o| LOANS : becomes
     LOANS ||--o{ LOAN_ITEMS : contains
@@ -114,6 +116,19 @@ erDiagram
         timestamp processed_at
         text rejection_reason
         bigint scanner_device_id FK   -- legacy, NULL for scan-station requests
+        timestamps
+    }
+
+    VISITS {
+        bigint id PK
+        uuid student_uuid "unique together with visit_date"
+        string student_name_snapshot
+        string student_number_snapshot
+        string student_class_snapshot
+        date visit_date
+        timestamp visited_at
+        bigint borrowing_request_id FK
+        bigint recorded_by FK
         timestamps
     }
 

@@ -19,4 +19,6 @@ return [
     'completed' => 'Selesai',
     'general' => 'Umum',
     'textbook' => 'Buku paket',
+    'visit' => 'Berkunjung',
+    'borrow' => 'Meminjam',
 ];

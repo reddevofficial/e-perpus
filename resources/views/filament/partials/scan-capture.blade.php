@@ -2,10 +2,11 @@
     $route = request()->route()?->getName();
 
     // Two desk scanners, two payloads:
-    //  - Borrowing requests page → student card, which carries a UUID.
+    //  - Visitors and borrowing requests pages → student card, which carries a UUID.
     //  - Loans page → the copy's nomor induk buku, a short free-form
     //    code (e.g. INV-000123).
     $mode = match ($route) {
+        'filament.admin.resources.visits.index',
         'filament.admin.resources.borrowing-requests.index' => 'card',
         'filament.admin.resources.loans.index' => 'copy',
         default => null,
@@ -23,6 +24,7 @@
 
             let buffer = '';
             let timer = null;
+            let scannedAt = 0;
 
             const flush = () => {
                 const value = buffer.trim();
@@ -37,6 +39,7 @@
                     const match = value.match(uuidPattern);
 
                     if (match) {
+                        scannedAt = Date.now();
                         window.Livewire.dispatch('scan-card', { uuid: match[0].toLowerCase() });
                     }
 
@@ -46,6 +49,7 @@
                 // Copy codes: keep letters/digits/dashes as scanned (case is
                 // significant for the lookup), reject anything else.
                 if (copyPattern.test(value)) {
+                    scannedAt = Date.now();
                     window.Livewire.dispatch('scan-book', { code: value });
                 }
             };
@@ -63,6 +67,13 @@
 
                 if (event.key === 'Enter' || event.key === 'Tab') {
                     flush();
+
+                    // This key ends the scan. It must not press the focused button of
+                    // a dialog that still belongs to the previous card or copy.
+                    if (Date.now() - scannedAt < 500) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
 
                     return;
                 }

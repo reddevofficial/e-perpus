@@ -35,6 +35,7 @@ final class Roles
         'students.view',
 
         // Circulation
+        'visits.view', 'visits.create',
         'borrowing_requests.view', 'borrowing_requests.process', 'borrowing_requests.reject',
         'loans.view', 'loans.create', 'loans.return',
 
@@ -55,6 +56,7 @@ final class Roles
         'books.view', 'books.create', 'books.update',
         'book_copies.view', 'book_copies.create', 'book_copies.update',
         'students.view',
+        'visits.view', 'visits.create',
         'borrowing_requests.view', 'borrowing_requests.process', 'borrowing_requests.reject',
         'loans.view', 'loans.create', 'loans.return',
         'reports.view',

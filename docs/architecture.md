@@ -42,15 +42,15 @@ Rules enforced throughout the codebase:
 ## Circulation workflow
 
 1. **Scan** — the desk USB/Bluetooth barcode scanner types the card UUID while staff are on
-   **Circulation → Borrowing requests**. A small capture script on that page (injected only there)
-   buffers the keystrokes and dispatches Livewire's `scan-card` event. `ListBorrowingRequests::scan()`
-   enforces a strict UUID format, throttles per staff member per minute and creates the pending
-   request, so it appears in the table the staff member is already looking at. No text box, no
-   separate page and no device pairing is involved.
+   **Sirkulasi → Pengunjung** or **Permintaan Peminjaman**. A small capture script on those pages
+   buffers the keystrokes and dispatches Livewire's `scan-card` event. The `ScansStudentCards`
+   concern enforces a strict UUID format, throttles per staff member per minute and asks whether the
+   student only visits or also borrows. Nothing is written before that answer. `VisitService` then
+   records the visit (one per student per day) and, for a borrower, creates and links the request.
 2. **Verify** — `StudentLookupService` reads the student from the `absensi` connection. Unknown,
    inactive or unreachable attendance data stops the flow (fail closed).
-3. **Eligibility** — `BorrowingEligibilityService` blocks students with overdue copies and
-   students already at the borrowing limit.
+3. **Eligibility** — `BorrowingEligibilityService` blocks students already at the borrowing limit and,
+   when the setting is on, students with overdue copies. The visit is kept either way.
 4. **Pending request** — `BorrowingRequestService` stores a request with student snapshots.
    A unique `pending_key` column (the UUID while pending, `NULL` afterwards) prevents two
    concurrent scans from creating duplicates. No stock is touched. Pending requests older than
@@ -73,6 +73,7 @@ Rules enforced throughout the codebase:
 | `Student\StudentLookupService` | Configurable attendance query, UUID validation, caching, fail-closed errors, health check |
 | `Borrowing\BorrowingEligibilityService` | Limits, overdue blocking, max copies, duplicate-title rule |
 | `Borrowing\BorrowingRequestService` | Scan → pending request, duplicate protection |
+| `Visits\VisitService` | Daily visit per student, first arrival time, link to the borrowing request |
 | `Borrowing\LoanService` | Request → loan, row locking, inventory update |
 | `Return\ReturnService` | Partial/full returns, condition handling, loan completion |
 | `Settings\SettingsService` | Cached typed settings with config fallbacks |
@@ -144,8 +145,9 @@ the new permission.
 
 ## Card scanning security
 
-- The listener only exists on **Circulation → Borrowing requests**, which needs a signed-in active
-  account with `borrowing_requests.process`, so every scan is attributable to a named staff member.
+- The listener only exists on the Pengunjung and Permintaan Peminjaman pages, which need a signed-in
+  active account. Recording a visit needs `visits.create` and borrowing needs
+  `borrowing_requests.process`, so every scan is attributable to a named staff member.
 - Scans are throttled per staff member (default 20/min) with the `scanner.scans_per_minute`
   setting; keystrokes typed into any form field, search box or modal input are ignored.
 - Only a UUID is accepted; unknown identifiers never return student data.

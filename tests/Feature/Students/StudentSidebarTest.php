@@ -70,8 +70,8 @@ it('groups the sidebar links and keeps the profile and logout reachable', functi
         ->assertSee('lg:pl-80', false)
         ->assertSee('siswa-nav', false)
         ->assertSeeInOrder([
-            'Dashboard', 'Jelajah buku', 'Notifikasi',
-            'Bacaan saya', 'Buku saya', 'Riwayat baca', 'Bookmark',
+            'Beranda', 'Jelajah buku', 'Notifikasi',
+            'Bacaan saya', 'Buku saya', 'Riwayat baca', 'Riwayat kunjungan', 'Bookmark',
             'Profil & pengaturan', 'Keluar',
         ]);
 });
@@ -81,7 +81,7 @@ it('marks only the current section in the sidebar', function (string $route, str
 
     expect(currentSidebarLinks($html))->toBe([['page', $label]]);
 })->with([
-    ['siswa.dashboard', 'Dashboard'],
+    ['siswa.dashboard', 'Beranda'],
     ['siswa.books', 'Jelajah buku'],
     ['siswa.bookmarks', 'Bookmark'],
 ]);
@@ -123,7 +123,7 @@ it('marks the current page in the mobile bottom bar', function (string $route, a
 
     expect(currentLinks($html, '//nav[@id="siswa-bottom-nav"]'))->toBe($expected);
 })->with([
-    ['siswa.dashboard', [['page', 'Dashboard']]],
+    ['siswa.dashboard', [['page', 'Beranda']]],
     ['siswa.books', [['page', 'Jelajah']]],
     ['siswa.loans', [['page', 'Buku saya']]],
     ['siswa.history', [['page', 'Riwayat']]],
@@ -157,6 +157,7 @@ it('keeps the remaining pages and logout in the mobile menu sheet', function (st
         ->and($current[0][1])->toContain($label);
 })->with([
     ['siswa.textbooks', 'Buku paket'],
+    ['siswa.visits', 'Riwayat kunjungan'],
     ['siswa.bookmarks', 'Bookmark'],
     ['siswa.profile', 'Profil & pengaturan'],
 ]);

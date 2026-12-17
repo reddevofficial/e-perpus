@@ -8,6 +8,7 @@ use App\Exceptions\CopyUnavailableException;
 use App\Models\Loan;
 use App\Models\LoanItem;
 use App\Services\Borrowing\LoanService;
+use App\Services\Settings\SettingsService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -118,7 +119,9 @@ it('cannot lend more copies than the configured limit', function () {
     expect($book->copies->first()->refresh()->status)->toBe(BookCopyStatus::Available);
 });
 
-it('blocks a student with overdue copies at processing time', function () {
+it('blocks a student with overdue copies at processing time when the rule is on', function () {
+    app(SettingsService::class)->set('borrowing.block_when_overdue', true);
+
     activeLoanForStudent(attendanceUuid('active'), 1, [
         'borrowed_at' => now()->subDays(20),
         'due_date' => now()->subDays(10)->toDateString(),

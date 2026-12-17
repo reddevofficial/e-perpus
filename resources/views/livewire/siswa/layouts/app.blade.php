@@ -22,6 +22,7 @@
         request()->routeIs('siswa.loans') => __('siswa.nav.loans'),
         request()->routeIs('siswa.textbooks') => __('siswa.nav.textbooks'),
         request()->routeIs('siswa.history') => __('siswa.nav.history'),
+        request()->routeIs('siswa.visits') => __('siswa.nav.visits'),
         request()->routeIs('siswa.bookmarks') => __('siswa.nav.bookmarks'),
         request()->routeIs('siswa.notifications') => __('siswa.nav.notifications'),
         request()->routeIs('siswa.profile') => __('siswa.app.profile_settings'),
@@ -53,6 +54,7 @@
                 ['route' => 'siswa.loans', 'surface' => 'bg-spine-mustard', 'label' => __('siswa.nav.loans'), 'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
                 ['route' => 'siswa.textbooks', 'surface' => 'bg-spine-cream', 'label' => __('siswa.nav.textbooks'), 'icon' => 'M3 20h18M5 20V7.5h4V20M9 20V4h5v16M14.5 8.6l3.4-1 3 12.1'],
                 ['route' => 'siswa.history', 'surface' => 'bg-spine-sky', 'label' => __('siswa.nav.history'), 'icon' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
+                ['route' => 'siswa.visits', 'surface' => 'bg-spine-mint', 'label' => __('siswa.nav.visits'), 'icon' => 'M12 21s7-6.1 7-11.5a7 7 0 10-14 0C5 14.9 12 21 12 21zm0-9a2.5 2.5 0 100-5 2.5 2.5 0 000 5z'],
                 ['route' => 'siswa.bookmarks', 'surface' => 'bg-blush', 'label' => __('siswa.nav.bookmarks'), 'icon' => 'M6 4.75A1.75 1.75 0 017.75 3h8.5A1.75 1.75 0 0118 4.75V21l-6-3.6L6 21V4.75z'],
             ],
         ],
@@ -66,7 +68,7 @@
         'siswa.loans' => __('siswa.nav.loans'),
         'siswa.history' => __('siswa.nav.history_short'),
     ];
-    $sheetRoutes = ['siswa.textbooks', 'siswa.bookmarks'];
+    $sheetRoutes = ['siswa.textbooks', 'siswa.visits', 'siswa.bookmarks'];
 
     $inMenu = request()->routeIs('siswa.profile', ...$sheetRoutes);
     $bottomIndex = collect($bottomRoutes)->keys()->search(fn (string $route): bool => request()->routeIs($route, $route.'.*'));
@@ -342,7 +344,7 @@
                     @foreach ($sheetRoutes as $sheetRoute)
                         @php($item = $navItems[$sheetRoute])
                         @php($active = request()->routeIs($item['route']))
-                        <li style="--i: {{ $loop->iteration }}" class="motion-safe:group-data-open/sheet:animate-sheet-item">
+                        <li style="--i: {{ $loop->iteration }}" class="last:odd:col-span-2 motion-safe:group-data-open/sheet:animate-sheet-item">
                             <a href="{{ route($item['route']) }}" wire:navigate
                                @class(['flex h-full min-h-32 flex-col justify-between gap-4 rounded-2xl p-4 text-ink transition-[scale] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700', $item['surface'], 'ring-2 ring-brand-700' => $active])
                                @if ($active) aria-current="page" @endif>
@@ -357,7 +359,7 @@
                     @endforeach
                 </ul>
 
-                <form method="POST" action="{{ route('siswa.logout') }}" style="--i: 3" class="motion-safe:group-data-open/sheet:animate-sheet-item">
+                <form method="POST" action="{{ route('siswa.logout') }}" style="--i: {{ count($sheetRoutes) + 1 }}" class="motion-safe:group-data-open/sheet:animate-sheet-item">
                     @csrf
                     <button type="submit" class="{{ $sheetRow }} text-rose-700 active:bg-rose-50">
                         <span class="grid size-11 shrink-0 place-items-center rounded-full bg-rose-50">

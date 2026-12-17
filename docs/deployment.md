@@ -71,7 +71,7 @@ sudo find storage bootstrap/cache -type f -exec chmod 664 {} \;
 | `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` |
 | `APP_URL` | `https://perpustakaan.sekolah.sch.id` |
-| `APP_TIMEZONE` | `Asia/Jakarta` |
+| `APP_TIMEZONE` | `Asia/Makassar` (WITA); arrival times of visitors use it |
 | `APP_LOCALE` | `id` |
 | `SESSION_DRIVER` | `database` |
 | `SESSION_SECURE_COOKIE` | `true` |
@@ -119,7 +119,7 @@ Consult [attendance-integration.md](attendance-integration.md) and run
 | `LIBRARY_MAX_BOOKS_PER_STUDENT` | 3 |
 | `LIBRARY_LOAN_DURATION_DAYS` | 7 |
 | `LIBRARY_MAX_PENDING_REQUESTS` | 1 |
-| `LIBRARY_BLOCK_WHEN_OVERDUE` | true |
+| `LIBRARY_BLOCK_WHEN_OVERDUE` | false |
 | `LIBRARY_ALLOW_MULTIPLE_COPIES` | false |
 | `LIBRARY_SCANNER_RESET_SECONDS` | 6 |
 | `LIBRARY_SCANNER_DUPLICATE_SECONDS` | 10 |
@@ -206,6 +206,7 @@ git pull
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 php artisan migrate --force
+php artisan db:seed --class=RolePermissionSeeder --force   # new menus stay hidden without their permissions
 php artisan optimize
 sudo systemctl reload php8.3-fpm
 ```

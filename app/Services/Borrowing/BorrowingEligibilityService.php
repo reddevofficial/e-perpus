@@ -63,7 +63,7 @@ class BorrowingEligibilityService
      */
     public function assertStudentMayBorrow(string $studentUuid, int $additionalCopies = 0): void
     {
-        if ($this->settings->getBool('borrowing.block_when_overdue', true) && $this->hasOverdueCopies($studentUuid)) {
+        if ($this->settings->getBool('borrowing.block_when_overdue', false) && $this->hasOverdueCopies($studentUuid)) {
             throw BorrowingNotAllowedException::overdueBooks();
         }
 
